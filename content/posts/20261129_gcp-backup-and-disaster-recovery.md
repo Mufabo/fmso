@@ -1,7 +1,7 @@
 ---
 title: "Backup and Disaster Recovery in Google Cloud"
 date: 2026-11-29
-draft: true
+draft: false
 description: "How to protect workloads on Google Cloud: zones and regions as failure domains, RPO and RTO, snapshots and Persistent Disk replication, Cloud Storage soft delete and locks, database backups and PITR, the Backup and DR Service with immutable vaults, quotas, capacity and SLAs, and the account-level disasters most plans forget."
 summary: "In April 2023 a water leak took down most of Google Cloud's Paris region. In 2024 a misconfigured deletion wiped a customer's private cloud in two regions at once. Here is what zones, regions and backups in GCP actually protect you from, and what they don't."
 tags: ["gcp", "google cloud", "backup", "disaster recovery", "cloud", "storage"]
