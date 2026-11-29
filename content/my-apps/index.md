@@ -45,3 +45,19 @@ several devices, it can sync your data through a private GitHub Gist.
 
 [Open the app](https://mufabo.github.io/habit-tracker/) ·
 [Source on GitHub](https://github.com/Mufabo/habit-tracker)
+
+## Direkt
+
+![Direkt: a map of Germany and its neighbours dotted with train stations, with a search box asking "where can I go without changing trains?"](direkt.png)
+
+A map of every station you can reach from a given station without
+changing trains, in the spirit of the old direkt.bahn.guru. Search for a
+station or click any dot on the map, and it highlights everywhere a
+direct train goes, with the fastest travel time and how many trains run
+a day. It covers long-distance trains (ICE, IC, EC, night trains,
+FlixTrain) and regional trains (RE, RB, S-Bahn). It needs no Deutsche
+Bahn API: all connections are precomputed from the open GTFS timetable
+published by gtfs.de and rebuilt every week.
+
+[Open the app](https://mufabo.github.io/direkt/) ·
+[Source on GitHub](https://github.com/Mufabo/direkt)
