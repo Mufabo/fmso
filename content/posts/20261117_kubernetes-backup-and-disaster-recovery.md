@@ -1,11 +1,10 @@
 ---
 title: "Kubernetes Backup and Disaster Recovery"
 date: 2026-11-17
-draft: true
+draft: false
 description: "How to back up a Kubernetes cluster and get it back after a disaster: RPO and RTO, where cluster state lives, rebuilding from Git, etcd snapshots and restores, Velero for objects and volumes, application-consistent database backups, immutable off-site storage and restore drills."
 summary: "High availability protects you from a dead node. It does nothing for a deleted namespace, a corrupted etcd, a ransomware attack or a lost cloud account. Here is what to back up in a Kubernetes cluster, the tools that do it, and how to make sure the restore actually works."
 tags: ["kubernetes", "backup", "disaster recovery", "etcd", "velero", "storage"]
-categories: ["Programming"]
 ---
 
 Kubernetes is good at surviving small failures. A container crashes and the kubelet restarts it. A node dies and its Pods are rescheduled elsewhere. Run three control plane nodes and you can lose one without noticing. It's easy to conclude that a cluster with enough replicas looks after itself.
@@ -57,14 +56,14 @@ So Git is the foundation, and the next two layers fill the gaps.
 
 ## Layer 2: etcd snapshots
 
-etcd is the cluster's database. Every object the API server knows about is stored there, so a snapshot of etcd is a complete, point-in-time copy of the cluster's API state. On a **self-managed** cluster (kubeadm, k3s, RKE2, bare metal), this is the most important backup you can take. On a **managed** cluster (EKS, GKE, AKS), you don't have access to etcd at all: the provider runs and backs it up, and you rely on layers 1 and 3 instead.
+etcd is the cluster's database. Every object the API server knows about is stored there, so a snapshot of etcd is a complete, point-in-time copy of the cluster's API state. On a **self-managed** cluster (kubeadm, k3s, RKE2, bare metal), this is the most important backup you can take. On a **managed** cluster (EKS, GKE, AKS), you don't have access to etcd at all. The provider runs and backs it up, but those backups exist for the provider's own recovery: you can't use them to undo your own `kubectl delete`. On a managed cluster, layers 1 and 3 are your backups.
 
 ### Taking a snapshot
 
 `etcdctl snapshot save` streams a consistent snapshot from a running member. It needs the etcd client certificates, which on a kubeadm cluster live in `/etc/kubernetes/pki/etcd/`:[^3]
 
 ```bash
-ETCDCTL_API=3 etcdctl \
+etcdctl \
   --endpoints=https://127.0.0.1:2379 \
   --cacert=/etc/kubernetes/pki/etcd/ca.crt \
   --cert=/etc/kubernetes/pki/etcd/server.crt \
@@ -72,13 +71,13 @@ ETCDCTL_API=3 etcdctl \
   snapshot save /var/backups/etcd-$(date +%Y%m%d-%H%M).db
 ```
 
-If `etcdctl` isn't installed on the host, run it inside the etcd Pod, as shown in [the kubeadm upgrade post](/posts/20261107_kubeadm-cluster-upgrade/). Then check the file:
+If `etcdctl` isn't installed on the host, run it inside the etcd Pod with `kubectl exec`. Then check the file:
 
 ```bash
 etcdutl snapshot status /var/backups/etcd-20261117-0300.db --write-out=table
 ```
 
-`status` reports the snapshot's hash, revision, number of keys and size. A snapshot that won't open here won't restore either. Since etcd v3.5, the offline operations (`status` and `restore`) belong to `etcdutl`; the `etcdctl` versions are deprecated.[^4]
+`status` reports the snapshot's hash, revision, number of keys and size. A snapshot that won't open here won't restore either. The split between the two tools is deliberate: `etcdctl` talks to a running cluster, so it takes the snapshot, while `etcdutl` works offline on data files. The `etcdctl snapshot status` and `snapshot restore` commands were deprecated in v3.5 and removed in v3.6, so older guides that use them no longer work.[^4][^13]
 
 A few things to get right:
 
@@ -86,7 +85,7 @@ A few things to get right:
 - **Automate it.** A CronJob or a systemd timer on a control plane node, every hour or every few hours depending on your RPO, with old snapshots pruned.
 - **Get it off the node.** A snapshot sitting in `/var/backups` on the control plane node dies with that node. Copy it to object storage immediately (more on where below).
 - **Back up `/etc/kubernetes/` too.** The cluster's CA and certificates aren't in etcd. Without the original CA, a restored cluster issues new certificates, and every kubeconfig and every node's kubelet stops trusting it.
-- **Treat it as a secret.** An etcd snapshot contains every Secret in the cluster. If you've enabled [encryption at rest](/posts/20261112_kubernetes-secrets/), the Secrets in the snapshot are encrypted, which is good, but then you also need the `EncryptionConfiguration` file or access to the KMS key. A snapshot whose Secrets you can't decrypt restores a cluster in which no workload can read its credentials.
+- **Treat it as a secret.** An etcd snapshot contains every Secret in the cluster. If you've enabled encryption at rest, the Secrets in the snapshot are encrypted, which is good, but then you also need the `EncryptionConfiguration` file or access to the KMS key. A snapshot whose Secrets you can't decrypt restores a cluster in which no workload can read its credentials.
 
 ### Restoring a snapshot
 
@@ -180,7 +179,7 @@ That keeps thirty days of nightly backups of everything except system namespaces
 
 Velero backs up the object tarball the same way every time. For volume **data**, it has three methods, and choosing between them is the most important decision in a Velero setup:[^6][^7]
 
-1. **CSI snapshots.** Velero asks the CSI driver for a `VolumeSnapshot` of each PVC, using the snapshot machinery described in [the storage post](/posts/20261117_persistent-storage-in-kubernetes/). Fast and cheap, but the snapshot stays **in the storage system**, usually in the same cloud account and region as the volume. Lose the account or the region and you lose the snapshots with it.
+1. **CSI snapshots.** Velero asks the CSI driver for a `VolumeSnapshot` of each PVC, using the Kubernetes volume snapshot API. Fast and cheap, but the snapshot stays **in the storage system**, usually in the same cloud account and region as the volume. Lose the account or the region and you lose the snapshots with it.
 2. **CSI snapshot data movement.** Velero takes a CSI snapshot, mounts it, and uploads its contents to the backup bucket, then deletes the local snapshot. Enable it per backup with `--snapshot-move-data`. Slower, but the data now lives wherever your bucket lives, which can be another region or another provider. This is usually the right default for disaster recovery.
 3. **File system backup.** The node agent reads the files straight from the volume mounted in the running Pod and uploads them with Kopia. It works with any volume type, even ones without snapshot support like `hostPath` or some NFS setups, but it isn't a point-in-time copy: files change while they're being read. Opt in per Pod with the annotation `backup.velero.io/backup-volumes: <volume-name>`, or for everything with `--default-volumes-to-fs-backup`.
 
@@ -190,20 +189,24 @@ Whichever you choose, the method doesn't make the data **consistent**. For that,
 
 A snapshot of a disk under a running database captures whatever was on the disk at that instant, including half-written pages. Most databases recover from that, the way they recover from a power cut, but "most" and "usually" are not words you want in a recovery plan.
 
-Velero **backup hooks** run commands inside a container before and after its volumes are backed up. Configure them with Pod annotations:[^8]
+Velero **backup hooks** run commands inside a container before and after its volumes are backed up. Configure them with Pod annotations. The pattern in the Velero docs freezes the file system with `fsfreeze`:[^8]
 
 ```yaml
 metadata:
   annotations:
-    pre.hook.backup.velero.io/container: mysql
-    pre.hook.backup.velero.io/command: >-
-      ["/bin/sh", "-c", "mysql -uroot -p\"$MYSQL_ROOT_PASSWORD\" -e 'FLUSH TABLES WITH READ LOCK; SELECT SLEEP(30);' &"]
-    post.hook.backup.velero.io/container: mysql
-    post.hook.backup.velero.io/command: >-
-      ["/bin/sh", "-c", "mysql -uroot -p\"$MYSQL_ROOT_PASSWORD\" -e 'UNLOCK TABLES;'"]
+    pre.hook.backup.velero.io/container: fsfreeze
+    pre.hook.backup.velero.io/command: '["/sbin/fsfreeze", "--freeze", "/var/lib/data"]'
+    post.hook.backup.velero.io/container: fsfreeze
+    post.hook.backup.velero.io/command: '["/sbin/fsfreeze", "--unfreeze", "/var/lib/data"]'
 ```
 
-For a filesystem, `fsfreeze` before and after does the same job for any application. Freezing pauses writes, so keep the window short: with CSI snapshots, the freeze only has to last until the snapshot is taken, which is usually seconds.
+Three things to know about this:
+
+- **It needs a sidecar.** `fsfreeze` must run in a container that mounts the same volume and is allowed to freeze it, which in practice means a small privileged sidecar (here named `fsfreeze`). The application image usually has neither the tool nor the privileges.
+- **Hooks don't run in a shell.** The command is executed directly, so pipes, `&&` and variable expansion only work if you call `/bin/sh -c` explicitly.
+- **A frozen file system isn't a consistent application.** The freeze guarantees that the file system on the snapshot is clean. It doesn't flush what a database holds in memory, so the database still sees the equivalent of a power cut, just on an undamaged file system. Freezing also blocks all writes, so keep the window short: with CSI snapshots, it only has to last until the snapshot is taken, which is usually seconds.
+
+Hooks that lock a database from a shell command are tempting, and usually wrong. In MySQL, for example, `FLUSH TABLES WITH READ LOCK` only holds the lock while that client session stays open. A pre-hook that runs it and returns has already released the lock, and a post-hook's `UNLOCK TABLES` runs in a new session that holds nothing. For real application consistency, use the database's own backup tools, described next.
 
 ### Restoring
 
@@ -219,11 +222,17 @@ Useful options:
 - `--namespace-mappings shop:shop-restored` restores into a new namespace, so you can inspect the old state next to the current one.
 - `--existing-resource-policy update`: by default, Velero **skips** objects that already exist in the cluster and only reports them as warnings. With `update`, it updates them to match the backup instead.[^9]
 
-To move workloads to a new cluster, install Velero there, point it at the same bucket with the backup location set to read-only, so the new cluster can't delete or overwrite the old cluster's backups, and restore from it.
+To move workloads to a new cluster, install Velero there, point it at the same bucket with the backup location set to read-only, so the new cluster can't delete or overwrite the old cluster's backups, and restore from it:
+
+```bash
+velero backup-location set default --access-mode=ReadOnly
+```
+
+Set it back to `ReadWrite` once the new cluster should start taking its own backups.
 
 ### Managed alternatives
 
-The cloud providers offer managed backup services for their Kubernetes products, such as Backup for GKE.[^10] They do much the same job as Velero, back up to the provider's own storage and spare you running another component. The trade-off is that the backups live with the same provider, which matters for the scenarios below.
+The cloud providers offer managed backup services for their Kubernetes products, such as Backup for GKE.[^10] They do much the same job as Velero, back up to the provider's own storage and spare you running another component. The trade-off is that the backups live with the same provider, which matters for the scenarios below. For how this fits into a wider plan on Google Cloud, see [Backup and Disaster Recovery in Google Cloud](/posts/20261129_gcp-backup-and-disaster-recovery/).
 
 ## Databases need their own backups
 
@@ -269,7 +278,7 @@ A backup you've never restored is a hope, not a backup. Backup jobs fail quietly
 
 So practise:
 
-- **Monitor backups.** Velero exposes Prometheus metrics, including the time of the last successful backup per schedule. Alert when it's older than your RPO.
+- **Monitor backups.** Velero exposes Prometheus metrics, including `velero_backup_last_successful_timestamp`, the time of the last successful backup per schedule. Alert when it's older than your RPO.
 - **Restore regularly.** Spin up a scratch cluster, restore last night's backup into it, and check that the application starts and the data is there. Automate this if you can.
 - **Run a drill.** At least once a year, play through a full disaster: the cluster is gone, start from nothing, with a stopwatch running. Your real RTO is whatever the stopwatch says, not what the design document says.
 - **Write the runbook during the drill.** The person restoring at 3 a.m. may not be the person who set up the backups. Every step that needed tribal knowledge in the drill belongs in the runbook.
@@ -287,7 +296,7 @@ Velero:     scheduled backups with TTL; restore per namespace, into new namespac
             or into another cluster; existing objects are skipped unless told otherwise
 Volumes:    CSI snapshot (fast, same account) | data movement (copies to bucket, DR)
             | file system backup (any volume, not point-in-time)
-Consistent: hooks to flush and freeze; databases via their operator with PITR
+Consistent: fsfreeze hooks for clean file systems; databases via their operator with PITR
 Storage:    another region, another account, Object Lock, encrypted, keys recoverable
 Outside:    images, DNS, IAM, managed databases need their own recovery path
 Test:       alert on backup age, restore regularly, drill a full rebuild, keep a runbook
@@ -296,7 +305,7 @@ Test:       alert on backup age, restore regularly, drill a full rebuild, keep a
 ## References
 
 [^1]: See [Infrastructure as Code](/posts/20261116_infrastructure-as-code/) on this blog for managing the cluster's own infrastructure as code.
-[^2]: [Secrets](https://kubernetes.io/docs/concepts/configuration/secret/), Kubernetes documentation. See also [Secrets in Kubernetes](/posts/20261112_kubernetes-secrets/) on this blog.
+[^2]: [Secrets](https://kubernetes.io/docs/concepts/configuration/secret/), Kubernetes documentation.
 [^3]: [Operating etcd clusters for Kubernetes](https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/), Kubernetes documentation: backing up and restoring an etcd cluster.
 [^4]: [Disaster recovery](https://etcd.io/docs/v3.6/op-guide/recovery/), etcd documentation (v3.6).
 [^5]: [How Velero Works](https://velero.io/docs/main/how-velero-works/), Velero documentation.
@@ -304,6 +313,7 @@ Test:       alert on backup age, restore regularly, drill a full rebuild, keep a
 [^7]: [File System Backup](https://velero.io/docs/main/file-system-backup/), Velero documentation.
 [^8]: [Backup Hooks](https://velero.io/docs/main/backup-hooks/), Velero documentation.
 [^9]: [Restore Reference](https://velero.io/docs/main/restore-reference/), Velero documentation.
-[^10]: [About Backup for GKE](https://cloud.google.com/kubernetes-engine/docs/add-on/backup-for-gke/concepts/backup-for-gke), Google Cloud documentation.
+[^10]: [About Backup for GKE](https://docs.cloud.google.com/kubernetes-engine/docs/add-on/backup-for-gke/concepts/backup-for-gke), Google Cloud documentation.
 [^11]: [Backup](https://cloudnative-pg.io/documentation/current/backup/) and [Recovery](https://cloudnative-pg.io/documentation/current/recovery/), CloudNativePG documentation.
 [^12]: [Locking objects with Object Lock](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html), Amazon S3 User Guide.
+[^13]: [Announcing etcd v3.6.0](https://etcd.io/blog/2025/announcing-etcd-3.6/), etcd blog.

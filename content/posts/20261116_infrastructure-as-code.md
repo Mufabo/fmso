@@ -1,7 +1,7 @@
 ---
 title: "Infrastructure as Code: Principles, Tools and Practice in 2026"
 date: 2026-11-16
-draft: true
+draft: false
 description: "What Infrastructure as Code actually is, why it matters, how declarative tools like Terraform and OpenTofu work under the hood (state, plans, drift), how to structure, test and secure IaC, and what the tool landscape looks like after the Terraform license change and the IBM acquisition."
 summary: "Infrastructure as Code means your servers, networks and cloud accounts are defined in version-controlled files and changed through the same review process as application code. Here are the core ideas, a worked OpenTofu example, the practices that keep it sane, and where the tools stand in 2026."
 tags: ["infrastructure as code", "terraform", "opentofu", "pulumi", "crossplane", "devops", "platform engineering"]
@@ -352,7 +352,7 @@ Once a team is bigger than one person, `apply` should happen in one controlled p
                          merge ──► apply the saved plan ──► state updated in backend
 ```
 
-Atlantis (open source), HCP Terraform, Spacelift, env0, Scalr and Terragrunt's own platform all implement variants of this loop. If you already run Tekton or GitHub Actions, a plain pipeline does the job too. Give the pipeline its cloud credentials through OIDC federation rather than long-lived access keys, and give humans read-only access to production consoles. The follow-up post on [CI/CD for Infrastructure as Code]({{< relref "20261116_cicd-for-infrastructure-as-code" >}}) builds this pipeline end to end, with multiple environments and version control.
+Atlantis (open source), HCP Terraform, Spacelift, env0, Scalr and Terragrunt's own platform all implement variants of this loop. If you already run Tekton or GitHub Actions, a plain pipeline does the job too. Give the pipeline its cloud credentials through OIDC federation rather than long-lived access keys, and give humans read-only access to production consoles. The follow-up post on CI/CD for Infrastructure as Code builds this pipeline end to end, with multiple environments and version control.
 
 ### Drift detection
 
