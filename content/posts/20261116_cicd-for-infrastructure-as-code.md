@@ -1,11 +1,10 @@
 ---
 title: "CI/CD for Infrastructure as Code: Version Control, Pipelines and Multiple Environments"
 date: 2026-11-16
-draft: true
+draft: false
 description: "How to run Infrastructure as Code like software: structuring the Git repository, versioning modules, separating dev, staging and production, promoting changes between environments, and building a plan-review-apply pipeline with GitHub Actions, OIDC and approval gates."
 summary: "Infrastructure as Code only pays off when changes flow through version control and an automated pipeline. Here is how to lay out the repository, keep environments separate but alike, promote changes from dev to prod, and build a pipeline that applies exactly what was reviewed."
 tags: ["infrastructure as code", "ci/cd", "opentofu", "terraform", "github actions", "gitops", "devops", "platform engineering"]
-categories: ["Programming"]
 ---
 
 In the [Infrastructure as Code post]({{< relref "20261116_infrastructure-as-code" >}}) I ended with "run it from a pipeline, not a laptop" and a small diagram. This post fills that in. It covers three things that are tightly linked:
@@ -22,7 +21,7 @@ The examples use OpenTofu and GitHub Actions on AWS, but the ideas carry over to
 
 The goal is simple to state: **the main branch describes what exists**. If it's in `main`, it's deployed (or about to be); if it's not in `main`, it shouldn't exist. Every other practice in this post serves that sentence.
 
-Two things live in Git and two things don't:
+What goes into Git and what stays out:
 
 | In Git | Not in Git |
 |---|---|
@@ -38,8 +37,11 @@ A starting `.gitignore`:
 *.tfplan
 plan.bin
 crash.log
-*.auto.tfvars    # if you use these for local secrets
+# if you use these for local secrets:
+*.auto.tfvars
 ```
+
+Comments in `.gitignore` must be on their own line. Git reads `*.auto.tfvars  # local secrets` as one pattern, comment included, and that pattern matches nothing.
 
 ### Repository layout
 
@@ -116,7 +118,7 @@ The pattern that works is **trunk-based development**: short-lived feature branc
 ```
 
 - **pre-commit hooks** (for example `pre-commit-terraform`) to run `fmt`, `validate` and a linter before code even leaves a laptop.
-- **Pin CI actions** to commit SHAs. The pipeline that applies to production has very powerful credentials, so treat its dependencies as carefully as your own code.
+- **Pin CI actions** to commit SHAs, with the version as a comment, as the examples below do. A tag can be moved to point at different code; a SHA can't. Renovate and Dependabot can update pinned SHAs for you. The pipeline that applies to production has very powerful credentials, so treat its dependencies as carefully as your own code.
 
 ### Rollback is a revert, not an undo
 
@@ -211,7 +213,7 @@ Many teams combine them: version promotion for shared modules owned by a platfor
 
 There are two schools:
 
-- **Merge-then-apply**: the pull request shows a plan; after review and merge, the pipeline on `main` applies. `main` always reflects what was intended, and this is often recommended as the safer approach.[^4]
+- **Merge-then-apply**: the pull request shows a plan; after review and merge, the pipeline on `main` applies. `main` always reflects what was reviewed, and nothing reaches the cloud before it has been merged. The downside is that a failed apply is only discovered once the change is already in `main`, and has to be fixed with a follow-up pull request.
 - **Apply-then-merge**: you apply from the pull request (typically by commenting `atlantis apply`), confirm it worked, and merge afterwards. This is Atlantis's model: plan when the PR is opened, apply on comment, release the lock on merge.[^5] Atlantis locks the directory and workspace on plan until the pull request is merged or closed,[^6] so two PRs can't fight over the same state. The advantage is that a failed apply is discovered *before* the change lands in `main`.
 
 Both work. The example below uses merge-then-apply because it fits naturally with GitHub's environment protection rules.
@@ -237,10 +239,23 @@ Don't store cloud access keys in CI secrets. GitHub Actions, GitLab CI and most 
 
 | Role | Used by | Permissions |
 |---|---|---|
-| `tofu-plan` (per account) | PR plans, pre-apply plans | Read-only on resources; read state; write the lock file |
+| `tofu-plan` (per account) | PR plans, pre-apply plans, drift checks | Read-only on resources; read state; write the lock file |
 | `tofu-apply` (per account) | Apply jobs | What the infrastructure needs, nothing more |
 
-The trust policy is where the real protection is. GitHub's OIDC token includes a `sub` claim that identifies what's running, for example `repo:acme/infra:pull_request` for a PR, or `repo:acme/infra:environment:prod` for a job bound to the `prod` environment. Let the prod apply role trust **only** `repo:acme/infra:environment:prod`, and restrict the `prod` GitHub environment to the `main` branch with required reviewers. Then nothing — not a PR from a fork, not a feature branch, not a modified workflow file on a branch — can get prod write credentials without passing the approval gate.
+The trust policy is where the real protection is. GitHub's OIDC token includes a `sub` claim that identifies what's running, and its value depends on the job:[^7]
+
+- `repo:acme/infra:pull_request` for a pull request,
+- `repo:acme/infra:ref:refs/heads/main` for a job on `main` that isn't bound to an environment,
+- `repo:acme/infra:environment:prod` for a job bound to the `prod` environment.
+
+Repositories created after 15 July 2026 use a format that also contains the owner and repository IDs (`repo:acme@<owner-id>/infra@<repo-id>:...`), so take the exact value from GitHub's documentation or from a real token. The trust policies then follow:
+
+- `tofu-plan` trusts both `pull_request` (PR plans) and `ref:refs/heads/main` (pre-apply plans and the nightly drift check). Trusting only one of them breaks the other.
+- `tofu-apply` in the prod account trusts **only** `environment:prod`.
+
+Finally, restrict the `prod` GitHub environment to the `main` branch, add required reviewers, and turn on **Prevent self-review**, so the person who merged a change can't also approve its deployment.[^10] Then nothing — not a PR from a fork, not a feature branch, not a modified workflow file on a branch — can get prod write credentials without passing the approval gate.
+
+Read access is a different matter. The PR plans below assume `tofu-plan` in the prod account, and that role can read prod state, which often holds secrets such as generated passwords. A plan also runs code: data sources like `external` execute programs. So anyone who can push a branch to the repository can read prod state with a crafted pull request. (Pull requests from forks don't get an OIDC token by default, so this is about people with push access.) Decide it deliberately: accept it because everyone with push access is trusted, drop prod from the PR plan matrix and rely on the pre-apply plan, or bind the prod PR plan to an environment with its own reviewers.
 
 ### A GitHub Actions example
 
@@ -261,16 +276,17 @@ permissions:
   pull-requests: write
 
 env:
-  TOFU_VERSION: "1.13.2"
+  TOFU_VERSION: "1.13.10"
 
 jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: opentofu/setup-opentofu@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         with:
           tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
       - run: tofu fmt -check -recursive infra
       - name: Validate and test modules
         run: |
@@ -280,7 +296,7 @@ jobs:
             echo "::endgroup::"
           done
       - name: Scan for misconfigurations
-        uses: aquasecurity/trivy-action@<pinned-sha>
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: config
           scan-ref: infra
@@ -298,11 +314,12 @@ jobs:
           - { env: staging, account: "222222222222" }
           - { env: prod,    account: "333333333333" }
     steps:
-      - uses: actions/checkout@v4
-      - uses: opentofu/setup-opentofu@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         with:
           tofu_version: ${{ env.TOFU_VERSION }}
-      - uses: aws-actions/configure-aws-credentials@v4
+          tofu_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: arn:aws:iam::${{ matrix.account }}:role/tofu-plan
           aws-region: eu-central-1
@@ -319,6 +336,8 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 ```
 
+The checks job has no cloud credentials, so `tofu test` there can only run tests that use `command = plan` or mock providers. Tests with `command = apply` create real resources and belong in a sandbox account (see "Between staging and prod" below). `tofu_wrapper: false` turns off the setup action's wrapper script, so `tofu` behaves exactly as on a laptop, which matters once the pipeline parses exit codes.
+
 `-lock=false` is acceptable here because a PR plan is speculative and never applied; it also means PR plans don't block real applies. To post the plan as a PR comment instead of a job summary, use `actions/github-script` or a purpose-built tool such as `tfcmt`. For a real repository with several components, add a step that works out which `live/` directories changed (and which are affected by a changed module) and feed that into the matrix instead of hard-coding it.
 
 **Reusable workflow: plan and apply one environment.**
@@ -333,7 +352,7 @@ on:
       account:     { type: string, required: true }
 
 env:
-  TOFU_VERSION: "1.13.2"
+  TOFU_VERSION: "1.13.10"
   DIR: infra/live/${{ inputs.environment }}/app
 
 jobs:
@@ -342,11 +361,12 @@ jobs:
     outputs:
       changes: ${{ steps.plan.outputs.changes }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: opentofu/setup-opentofu@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         with:
           tofu_version: ${{ env.TOFU_VERSION }}
-      - uses: aws-actions/configure-aws-credentials@v4
+          tofu_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: arn:aws:iam::${{ inputs.account }}:role/tofu-plan
           aws-region: eu-central-1
@@ -361,7 +381,7 @@ jobs:
           [ "$code" -eq 1 ] && exit 1
           echo "changes=$([ "$code" -eq 2 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           { echo '```'; tofu show -no-color plan.bin; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.plan.outputs.changes == 'true'
         with:
           name: plan-${{ inputs.environment }}
@@ -374,15 +394,16 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}   # prod has required reviewers
     steps:
-      - uses: actions/checkout@v4
-      - uses: opentofu/setup-opentofu@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         with:
           tofu_version: ${{ env.TOFU_VERSION }}
-      - uses: aws-actions/configure-aws-credentials@v4
+          tofu_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: arn:aws:iam::${{ inputs.account }}:role/tofu-apply
           aws-region: eu-central-1
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: plan-${{ inputs.environment }}
           path: ${{ env.DIR }}
@@ -435,6 +456,8 @@ jobs:
 
 The `concurrency` group serialises runs on `main`, and `cancel-in-progress: false` matters: cancelling a job in the middle of an apply leaves you with a half-applied change and possibly a stale lock.
 
+Two side effects are worth knowing. A run that waits for the prod approval holds the group, so every later merge waits too, including its dev apply. And GitHub keeps only one *pending* run per group: when a third run arrives, the waiting second one is cancelled.[^11] Since every run applies the whole of `main`, the newest run still brings all environments up to date. But if prod approvals tend to take hours, move the prod stage into a workflow of its own with its own concurrency group.
+
 To finish the setup, create GitHub environments `dev`, `staging` and `prod`; give `prod` required reviewers and a deployment branch rule that only allows `main`; and configure the IAM trust policies as described above.
 
 ### Between staging and prod: verify
@@ -459,8 +482,8 @@ For application infrastructure, some teams create a full environment per pull re
 
 Hand-written pipelines like the one above are perfectly viable, and they're the best way to understand what's going on. When the number of root modules grows, a dedicated tool saves a lot of glue code:
 
-- **Atlantis**: open source (Apache 2.0), self-hosted, runs Terraform, OpenTofu and Terragrunt from pull request comments; v0.42.0 was released in April 2026.[^5]
-- **Digger**: open source, runs inside your existing CI (GitHub Actions) instead of as a separate server, with per-project apply requirements such as "approved and mergeable" for prod directories.[^8]
+- **Atlantis**: open source (Apache 2.0), self-hosted, runs Terraform, OpenTofu and Terragrunt from pull request comments, and is actively maintained with frequent releases.[^5]
+- **Digger** (being renamed OpenTaco): open source, runs inside your existing CI (GitHub Actions) instead of as a separate server, with per-project `apply_requirements` such as `approved` and `mergeable` for prod directories.[^8]
 - **Terragrunt** and Gruntwork's commercial pipelines product, which launched a free tier alongside Terragrunt 1.0.[^9]
 - **Commercial platforms**: HCP Terraform, Spacelift, env0 and Scalr handle runs, state, policy, drift detection and approvals as a service.
 
@@ -486,12 +509,13 @@ Hand-written pipelines like the one above are perfectly viable, and they're the 
 
 ## References
 
-[^1]: [Manage Workspaces Overview](https://developer.hashicorp.com/terraform/cli/v1.16.x/workspaces), HashiCorp Terraform documentation.
-[^2]: [Terragrunt v1.0.0 release notes](https://newreleases.io/project/github/gruntwork-io/terragrunt/release/v1.0.0), Gruntwork; [Terragrunt 1.0 Released](https://www.gruntwork.io/blog/terragrunt-1-0-released), Gruntwork blog.
+[^1]: [Manage Workspaces Overview](https://developer.hashicorp.com/terraform/cli/workspaces), HashiCorp Terraform documentation.
+[^2]: [Terragrunt v1.0.0 release notes](https://github.com/gruntwork-io/terragrunt/releases/tag/v1.0.0), GitHub, 30 March 2026; [Terragrunt 1.0 Released](https://www.gruntwork.io/blog/terragrunt-1-0-released), Gruntwork blog.
 [^3]: [The Road to 1.0: Terragrunt Stacks](https://www.gruntwork.io/blog/the-road-to-terragrunt-1-0-stacks), Gruntwork blog.
-[^4]: [Terraform Pull Request Automation: A Complete Guide](https://scalr.com/learning-center/terraform-pull-request-automation-101/), Scalr, March 2026.
-[^5]: [Atlantis Terraform Guide](https://env0.com/blog/atlantis-terraform-guide), env0, 2026.
-[^6]: [Atlantis: Terraform Pull Request Automation](https://www.runatlantis.io/), Atlantis documentation (locking).
-[^7]: [How to Use AWS OIDC Authentication with OpenTofu](https://oneuptime.com/blog/post/2026-03-20-aws-oidc-authentication-opentofu/view), OneUptime, March 2026.
-[^8]: [How to Use OpenTofu with Digger for PR Automation](https://oneuptime.com/blog/post/2026-03-20-opentofu-with-digger-pr-automation/view), OneUptime, March 2026.
+[^5]: [Atlantis documentation](https://www.runatlantis.io/docs/) and [Atlantis releases](https://github.com/runatlantis/atlantis/releases), GitHub.
+[^6]: [Locking](https://www.runatlantis.io/docs/locking), Atlantis documentation.
+[^7]: [OpenID Connect reference](https://docs.github.com/en/actions/reference/security/oidc), GitHub documentation.
+[^8]: [digger.yml reference](https://docs.digger.dev/ce/reference/digger.yml), Digger documentation.
 [^9]: [Gruntwork Newsletter: Spring 2026](https://www.gruntwork.io/blog/gruntwork-newsletter-spring-2026), Gruntwork blog.
+[^10]: [Deployments and environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments), GitHub documentation.
+[^11]: [Control the concurrency of workflows and jobs](https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/control-the-concurrency-of-workflows-and-jobs), GitHub documentation.
