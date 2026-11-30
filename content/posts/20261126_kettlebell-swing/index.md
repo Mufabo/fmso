@@ -1,11 +1,10 @@
 ---
 title: "The Kettlebell Swing: Technique, Bell Weights, Programs and What the Studies Show"
-date: 2026-11-26
+date: 2026-11-30
 draft: true
 description: "How to do a hardstyle kettlebell swing, which bell to buy, six sample programs, and what the research on swings actually measured."
 summary: "In a six-week study of swings versus jump squats, half-squat strength rose about 10% and jump height about 20% across both groups. The study detected no difference between the groups. A practical guide to the swing: technique, common faults, bell weights, programs and the studies behind it."
 tags: ["kettlebell", "kettlebell swing", "strength training", "conditioning", "exercise", "evidence"]
-categories: ["Health"]
 ---
 
 In a 2012 study, young men did kettlebell swings for 12 minutes, twice a week, for six weeks: 30 seconds of swings, 30 seconds of rest, with a 12 or 16 kg bell. A second group did jump squats, a well-established power exercise, instead. Across both groups, half-squat strength rose about 10% and jump height about 20%. The study detected no difference between the groups.[^4]
@@ -18,7 +17,7 @@ This post covers how to perform the swing, what weight to start with, six sample
 
 The swing is a **hip hinge** done explosively. You push your hips back with a fairly straight back and only a little knee bend, then snap them forward to stand tall. That snap sends the bell forward and up to about chest height. Your arms don't lift the bell; they connect it to your hips.
 
-What follows is the **hardstyle** or Russian swing, as taught by StrongFirst and the RKC. The bell floats to roughly chest height. The CrossFit-style "American" swing goes overhead; it adds shoulder demand and makes the hip work less clear, so I leave it out here.
+What follows is the **hardstyle** or Russian swing, as taught by StrongFirst and the RKC. The bell floats to roughly chest height. The CrossFit-style "American" swing goes overhead; it shifts work from the hips to the shoulders and upper back, so I leave it out here.
 
 The swing belongs in the deadlift family, not the squat family. Mark Wildman's demo shows this well: hips go back, shins stay nearly vertical, and the spine stays in line from the crown of the head to the tailbone.
 
@@ -31,7 +30,7 @@ The swing belongs in the deadlift family, not the squat family. Mark Wildman's d
 ### 1. Set up
 
 - Stand with your feet about shoulder width apart, toes straight ahead or turned out slightly. This is not a wide sumo stance.
-- Place the bell on the floor about a foot (30–45 cm) in front of you.
+- Place the bell on the floor a foot or so (30–45 cm) in front of you.
 - Hinge: push your hips back until you can reach the handle with straight arms. Your back stays flat, your shins stay nearly vertical, and your hips sit higher than your knees.
 - Grab the handle and **tilt the bell toward you**, so it becomes an extension of your arms.
 - Pull your shoulders away from your ears and "lock in" your lats, as if you were trying to bend the handle. Keep your whole foot on the floor, with your weight over your midfoot and heels, and keep it there for the rest of the set.
@@ -85,8 +84,8 @@ This is the most common fault. Instead of pushing the hips back, people drop the
 Squat University's Aaron Horschig shows a lifter whose swing combined three faults:
 
 - the bottom was a squat;
-- on the way up, he scooped his hips forward;
-- at the top, he leaned back.
+- on the way up, the hips scooped forward;
+- at the top, the torso leaned back.
 
 The lifter had reported back pain for several months, and Horschig attributes it to the scoop into the top position. A short clip can't establish that, but the form correction is worth copying either way: slide the hands down toward the knees to practise a pure hinge, shift the weight back onto the whole foot, and finish in a straight line from head to heels.
 
@@ -140,7 +139,7 @@ Typical starting weights for the two-hand swing:
 | **Women** | 8 kg | 12 kg | 16 kg |
 | **Men** | 12–16 kg | 16–20 kg | 24 kg |
 
-These match common coaching guidance[^9] and the loads used in studies: 16 kg for men and 8 kg for women,[^2][^3][^5] or 12–16 kg depending on body weight.[^4]
+These match common coaching guidance[^9] and the loads used in studies: 16 kg for men[^3][^5] and 8 kg for women,[^5] or 12–16 kg depending on body weight.[^4]
 
 To make progress, move to the next bell size, one step up from your current bell (usually 4 kg heavier: 8 → 12 → 16 → 20 → 24 kg), once you can do five clean sets of 10 with your current bell. Expect your first sets with the new bell to be shorter again.
 
@@ -219,7 +218,7 @@ My take: swings are a good tool for hip power and decent for strength, especiall
 ### Conditioning and heart rate
 
 - **Farrar et al. (2010).** 10 men did as many two-hand swings as they could in 12 minutes with a 16 kg bell, averaging 265. Heart rate averaged 87% of maximum, but oxygen uptake only 65% of VO2max. Heart rate overstates how aerobic swings are.[^1]
-- **Hulsey et al. (2012).** 10 minutes of swings (35 s on / 25 s off) compared with treadmill running at the same perceived effort. Heart rate and perceived effort were the same, but running burned 25–39% more energy. Heart rate during the swings averaged about 90% of age-predicted maximum, which falls within the American College of Sports Medicine's (ACSM) intensity range for aerobic training. That describes the intensity of a single session; the study didn't measure any change in fitness.[^5]
+- **Hulsey et al. (2012).** 13 young adults (11 men, 2 women) did 10 minutes of swings (35 s on / 25 s off) and, on another day, treadmill running at the same perceived effort. Heart rate and perceived effort were the same, but running burned 25–39% more energy. Heart rate during the swings averaged about 90% of age-predicted maximum, which falls within the American College of Sports Medicine's (ACSM) intensity range for aerobic training. That describes the intensity of a single session; the study didn't measure any change in fitness.[^5]
 - **Falatic et al. (2015).** This was a snatch study, not a swing study, but it's often quoted. Women soccer players added 20 minutes of 15 s on / 15 s off kettlebell snatches, three times a week for 4 weeks. VO2max went up about 6%; a circuit-training group didn't improve.[^7]
 
 ### Back pain and the lower back
@@ -241,7 +240,7 @@ My take: swings are a good tool for hip power and decent for strength, especiall
   - deadlift 1RM rose by 16 kg;
   - resting heart rate fell by 7 beats per minute.
 
-  There was no randomised control group, and the lead author is a kettlebell instructor (which he declares).[^15]
+  There was no randomised control group, and the lead author is a kettlebell instructor, a conflict of interest the paper declares.[^15]
 - **Chen et al. (2018).** 33 women aged 65–75 with sarcopenia. Eight weeks of kettlebell training, twice a week, increased muscle mass, grip strength and back strength compared with controls, and the gains persisted after 4 weeks of detraining.[^18]
 
 ### What we don't know
