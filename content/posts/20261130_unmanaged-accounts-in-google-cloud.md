@@ -126,6 +126,24 @@ What this means depends on how you connect Entra to Google Cloud:
 
 An unmanaged account with no access to company resources is mostly a social engineering and reputation risk. The serious risk starts when one of them gets an IAM role, a billing account or shared data, and because the address looks legitimate, that happens without anyone noticing. With Entra in place, the fix is the same as before, just with Entra as the reference list: migrate accounts that match an active Entra user so that from then on they sign in through Entra, evict the rest after removing their access, and enforce domain-restricted sharing.
 
+### Deleting the user in AD or Entra doesn't delete the Google account
+
+A common assumption is that offboarding in the directory takes care of everything. For an unmanaged account it doesn't. The two accounts share nothing but an email string, and Google's guide says plainly: "You cannot control the lifecycle of the consumer account."[^1] The person who created it "has full control of the account and any data created by using the account."[^10]
+
+Directory sync doesn't help either. Provisioning from Entra (or from Active Directory with Google Cloud Directory Sync) works one way, writing changes from your directory into Cloud Identity.[^8] An unmanaged account was never in Cloud Identity, so there's nothing for the sync to suspend or delete. When the user is removed in AD:
+
+- The Google account keeps its own password and keeps working, together with any IAM roles, billing accounts and Drive data it holds. Google's guide names exactly this risk: "An employee who leaves the company might continue to use the user account to access corporate resources."[^1]
+- Deleting the mailbox only takes away a recovery option. It doesn't sign the owner out.
+- Google may eventually delete the account under its inactive-account policy, which covers personal accounts that haven't "been used within a 2-year period".[^11] That is two years, and only if the owner never signs in. Don't count on it.
+
+So offboarding needs one extra step on the Google side: look for the person's address in your IAM policies and remove what you find, then evict the account if you no longer want it to carry your domain.
+
+```sh
+gcloud asset search-all-iam-policies \
+  --scope=organizations/ORG_ID \
+  --query="policy:alice@example.com"
+```
+
 ## Preventing new ones
 
 Cleaning up once doesn't stop employees from creating new consumer accounts tomorrow. Three things help:
@@ -145,6 +163,7 @@ Cleaning up once doesn't stop employees from creating new consumer accounts tomo
 7. Find Gmail principals in your IAM policies, replace them with managed accounts, and remove the old bindings.
 8. Enforce domain-restricted sharing on the organization.
 9. Provision every new employee a managed account on day one, and re-run the review regularly.
+10. Add an IAM search for the leaver's address to your offboarding process. Deleting them in AD or Entra doesn't touch an unmanaged Google account.
 
 None of this is technically hard. The difficult part is that it depends on people clicking a button in an email, which is why Google's own guidance is mostly about communication and patience. The sooner you start, the fewer accounts there are to chase.
 
@@ -157,3 +176,5 @@ None of this is technically hard. The difficult part is that it depends on peopl
 [^7]: [Restricting identities by domain](https://docs.cloud.google.com/organization-policy/restrict-domains), Google Cloud documentation.
 [^8]: [Federating Google Cloud with Microsoft Entra ID](https://docs.cloud.google.com/architecture/identity/federating-gcp-with-azure-active-directory), Google Cloud Architecture Center.
 [^9]: [Workforce Identity Federation](https://docs.cloud.google.com/iam/docs/workforce-identity-federation), Google Cloud documentation.
+[^10]: [Overview of Google identity management](https://docs.cloud.google.com/architecture/identity/overview-google-authentication), Google Cloud Architecture Center.
+[^11]: [Inactive Google Account Policy](https://support.google.com/accounts/answer/12418290), Google Account Help.
