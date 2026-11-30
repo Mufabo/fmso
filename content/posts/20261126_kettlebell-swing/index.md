@@ -1,7 +1,7 @@
 ---
 title: "The Kettlebell Swing: Technique, Bell Weights, Programs and What the Studies Show"
 date: 2026-11-30
-draft: true
+draft: false
 description: "How to do a hardstyle kettlebell swing, which bell to buy, six sample programs, and what the research on swings actually measured."
 summary: "In a six-week study of swings versus jump squats, half-squat strength rose about 10% and jump height about 20% across both groups. The study detected no difference between the groups. A practical guide to the swing: technique, common faults, bell weights, programs and the studies behind it."
 tags: ["kettlebell", "kettlebell swing", "strength training", "conditioning", "exercise", "evidence"]
