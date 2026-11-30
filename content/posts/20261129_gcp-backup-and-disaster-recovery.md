@@ -1,6 +1,6 @@
 ---
 title: "Backup and Disaster Recovery in Google Cloud"
-date: 2026-11-29
+date: 2026-11-30
 draft: false
 description: "How to protect workloads on Google Cloud: zones and regions as failure domains, RPO and RTO, snapshots and Persistent Disk replication, Cloud Storage soft delete and locks, database backups and PITR, the Backup and DR Service with immutable vaults, quotas, capacity and SLAs, and the account-level disasters most plans forget."
 summary: "In April 2023 a water leak took down most of Google Cloud's Paris region. In 2024 a misconfigured deletion wiped a customer's private cloud in two regions at once. Here is what zones, regions and backups in GCP actually protect you from, and what they don't."
@@ -118,7 +118,7 @@ Managed databases have their own backup mechanisms, and they are almost always b
 
 ### Cloud SQL
 
-- **Automated backups** run daily and are kept for 7 backups by default (configurable). **Point-in-time recovery** (PITR) uses transaction logs to restore to any second within the log retention window.[^17] Turn PITR on: it turns "we lost everything since 2 a.m." into "we lost nothing before the bad `DELETE`".
+- **Automated backups** run daily, default to multi-region storage nearest the instance (unless you pin them to a single region), and are kept for 7 backups by default (configurable). **Point-in-time recovery** (PITR) uses transaction logs to restore to any second within the log retention window.[^17] Turn PITR on: it turns "we lost everything since 2 a.m." into "we lost nothing before the bad `DELETE`".
 - **High availability** keeps a standby in a second zone and fails over automatically. That's zonal protection, not backup.
 - **Cross-region read replicas** can be promoted in a regional outage, giving warm DR with an RPO of the replication lag.
 - **Deleting the instance** has historically been the sharpest edge: by default, Cloud SQL deletes all of an instance's backups along with it. You can enable **retained backups**, which survive instance deletion, or take a **final backup** at deletion time.[^18] Enable retained backups on every instance that matters. And enable deletion protection.
@@ -154,13 +154,13 @@ The failures that hurt most in the cloud are rarely hardware. They are at the le
 **Project deletion.** Deleting a project schedules it for deletion and shuts down its resources; you can restore it within 30 days, after which it's removed permanently.[^27] Put a **lien** on production projects to block deletion until someone deliberately removes the lien:
 
 ```bash
-gcloud alpha resource-manager liens create \
+gcloud resource-manager liens create \
     --project=prod-payments \
     --restrictions=resourcemanager.projects.delete \
     --reason="Production: remove lien before deletion"
 ```
 
-**Key destruction.** If you encrypt data with customer-managed keys (CMEK) in Cloud KMS, destroying the key makes the data unreadable, including the backups encrypted with it. Destruction is scheduled, 30 days by default, so there's a window to undo it.[^28] Back up keys in the same spirit as data: restrict `cloudkms.cryptoKeyVersions.destroy` to very few people, alert on scheduled destructions, and keep in mind that a backup encrypted with a destroyed key is not a backup.
+**Key destruction and key ring location.** If you encrypt data with customer-managed keys (CMEK) in Cloud KMS, destroying the key makes the data unreadable, including the backups encrypted with it. Destruction is scheduled, 30 days by default (configurable down to 24 hours), so there's a window to undo it—though an attacker with KMS admin rights can shorten that window to a single day before scheduling destruction.[^28] Watch key ring location too: if your snapshots or backups are encrypted with a key ring in `europe-west3` and that region goes offline, Cloud KMS there is unreachable and you can't decrypt the backups in `europe-west4`. Use a multi-region (`eu`, `us`) or `global` key ring for cross-region backups, restrict `cloudkms.cryptoKeyVersions.destroy` to very few people, and alert on scheduled destructions.
 
 **Compromised credentials.** An attacker with owner rights on the production project can delete everything in it. The defence is separation: backups in a different project, ideally in a different folder with different admins, written by a service account that can create but not delete, and protected by locked retention. Organization policies such as restricting resource locations, and alerting on deletion events from Cloud Audit Logs, help as well.
 
@@ -249,7 +249,7 @@ The restore needs four things, and each one can fail.
    - **Disk types:** not every family supports the same ones. Some newer families only take Hyperdisk, some older ones only Persistent Disk. You may have to restore the snapshot onto a different disk type.
    - **Disk and network interfaces:** C3D attaches disks over NVMe and uses the gVNIC network driver. Make sure the image has those drivers, and mount disks by UUID or label in `/etc/fstab` rather than by device name, which can change between families.
 
-The restore itself, into the reservation:
+The restore itself, into the reservation (the snapshot from `europe-west3` is readable in `europe-west4-a` because default snapshots live in the `eu` multi-region; pass `--provisioned-iops` and `--provisioned-throughput` on the data disk so Hyperdisk doesn't fall back to baseline defaults during database recovery):
 
 ```bash
 gcloud compute disks create db-boot-restored \
@@ -260,7 +260,9 @@ gcloud compute disks create db-boot-restored \
 gcloud compute disks create db-data-restored \
     --zone=europe-west4-a \
     --source-snapshot=db-data-20261129 \
-    --type=hyperdisk-balanced
+    --type=hyperdisk-balanced \
+    --provisioned-iops=20000 \
+    --provisioned-throughput=1000
 
 gcloud compute instances create db-restored \
     --zone=europe-west4-a \
@@ -298,7 +300,7 @@ A backup you haven't restored is a hypothesis. Restore drills turn it into a fac
 - [ ] Firestore, Spanner and BigQuery backup and PITR settings checked; none of them protects you by default for long.
 - [ ] Cloud Storage soft delete left on; versioning with lifecycle rules where data changes.
 - [ ] Critical backups in a separate project, in a locked backup vault or a bucket with locked retention.
-- [ ] Liens on production projects; KMS key destruction restricted and monitored.
+- [ ] Liens on production projects; cross-region backups use multi-region or global KMS key rings, with key destruction restricted and monitored.
 - [ ] Quotas in the DR region raised to production levels, and rechecked as production grows.
 - [ ] Reservations in the DR region for workloads whose RTO can't wait for free capacity.
 - [ ] Organization policies, VPC Service Controls and firewall rules allow the DR region.
