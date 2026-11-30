@@ -2,9 +2,9 @@
 title: "Unmanaged Accounts in Google Cloud"
 date: 2026-11-30
 draft: true
-description: "What unmanaged (consumer) Google accounts are, why they appear when you set up Cloud Identity or Google Workspace, the risks they pose to a Google Cloud organization, and how to find, migrate, evict and prevent them."
+description: "What unmanaged (consumer) Google accounts are, why they appear when you set up Cloud Identity or Google Workspace, the risks they pose to a Google Cloud organization, how to find, migrate, evict and prevent them, and what changes when your identities live in Entra ID."
 summary: "Long before your company set up Cloud Identity, employees were signing up for Google services with their work email. Those accounts still exist, you don't control them, and some of them may hold IAM roles in your projects."
-tags: ["gcp", "google cloud", "identity", "iam", "security", "cloud identity"]
+tags: ["gcp", "google cloud", "identity", "iam", "security", "cloud identity", "entra id"]
 ---
 
 Every Google Cloud organization starts with a domain: you verify `example.com` in Cloud Identity or Google Workspace, and from then on you create and manage user accounts for that domain. The catch is that Google accounts for `example.com` addresses may already exist. Anyone can create a Google account with any email address they can receive mail on, so over the years employees have signed up for Google Ads, YouTube, Analytics, a Cloud free trial or a shared Google Doc using `alice@example.com`.
@@ -103,6 +103,29 @@ If you provision users automatically, through Google Cloud Directory Sync, an Id
 
 Google's architecture guide recommends avoiding conflicting accounts when you want to migrate, because they push users to a confusing choice.[^4] So decide on the setting before you turn on provisioning, not after.
 
+## If you use Entra ID
+
+Many companies don't manage identities in Google at all. Users live in Microsoft Entra ID, and Google Cloud is just one more application. It's tempting to think unmanaged Google accounts are then someone else's problem, since Entra is the source of truth. The opposite is true: **an unmanaged Google account never signs in through Entra**. It has its own Google password, so none of your Entra controls apply to it.
+
+| Entra control | Managed Google account (SAML SSO) | Unmanaged account `alice@example.com` |
+|---|---|---|
+| Disable the user when they leave | Sign-in to Google fails | Keeps working |
+| Conditional Access, MFA, device compliance | Enforced at every sign-in | Not applied; MFA is the owner's choice |
+| Password policy, leaked-credential detection | Applies (Google never sees the password) | Doesn't apply |
+| Sign-in logs | In Entra | Neither in Entra nor in your Google directory |
+
+With SAML single sign-on, Google Cloud delegates authentication to Entra.[^8] But SSO only covers accounts in your Cloud Identity or Workspace directory. A consumer account isn't in that directory, so Google never redirects it to Entra. That means offboarding in Entra does nothing to it. If the account holds an IAM role or is attached to a billing account, a former employee keeps that access. If its password is phished, you have no sign-in logs to investigate; you only see what the account does inside your projects, in Cloud Audit Logs.
+
+The same table also explains why these accounts are easy to overlook. In an IAM policy, `user:alice@example.com` looks exactly like an account that Entra controls. Reviewers assume the controls are there.
+
+What this means depends on how you connect Entra to Google Cloud:
+
+- **Provisioning and SSO into Cloud Identity.** The usual setup syncs Entra users into Cloud Identity and uses Entra for SAML sign-in. Google's federation guide notes that when provisioning creates a user whose address a consumer account already uses, that consumer account is evicted.[^8] So the moment you turn on provisioning, the **Conflicting accounts management** setting decides whether users get a transfer invitation or simply lose the address. Migrate first if you want to keep their data. Also invite users to migrate only after they exist in Entra; otherwise SSO locks them out of their freshly migrated account.[^4]
+- **UPN versus email.** Entra identifies users by UPN, Cloud Identity by email address, and you choose how to map one to the other.[^8] If UPNs differ from mail addresses (`a.smith@corp.example.com` vs `alice@example.com`), the transfer tool's list won't line up with Entra one-to-one. Match on the mail attribute when you compare.
+- **Workforce Identity Federation.** Here Entra users access Google Cloud without Google accounts at all; nothing is synced into Cloud Identity.[^9] Federated users appear in IAM as `principal://iam.googleapis.com/locations/global/workforcePools/POOL_ID/subject/…` or as `principalSet://…` groups. That makes the check easy: in such an organization, any `user:…@example.com` binding cannot be one of your federated users, and needs explaining.
+
+An unmanaged account with no access to company resources is mostly a social engineering and reputation risk. The serious risk starts when one of them gets an IAM role, a billing account or shared data, and because the address looks legitimate, that happens without anyone noticing. With Entra in place, the fix is the same as before, just with Entra as the reference list: migrate accounts that match an active Entra user so that from then on they sign in through Entra, evict the rest after removing their access, and enforce domain-restricted sharing.
+
 ## Preventing new ones
 
 Cleaning up once doesn't stop employees from creating new consumer accounts tomorrow. Three things help:
@@ -132,3 +155,5 @@ None of this is technically hard. The difficult part is that it depends on peopl
 [^5]: [Evicting unwanted consumer accounts](https://docs.cloud.google.com/architecture/identity/evicting-consumer-accounts), Google Cloud Architecture Center.
 [^6]: [Transfer unmanaged personal accounts: conflicting accounts management](https://knowledge.workspace.google.com/admin/users/find-and-add-unmanaged-users), Google Workspace Admin Help. See also [Conflict accounts management tool](https://workspaceupdates.googleblog.com/2023/08/conflict-accounts-management-tool.html), Google Workspace Updates.
 [^7]: [Restricting identities by domain](https://docs.cloud.google.com/organization-policy/restrict-domains), Google Cloud documentation.
+[^8]: [Federating Google Cloud with Microsoft Entra ID](https://docs.cloud.google.com/architecture/identity/federating-gcp-with-azure-active-directory), Google Cloud Architecture Center.
+[^9]: [Workforce Identity Federation](https://docs.cloud.google.com/iam/docs/workforce-identity-federation), Google Cloud documentation.
