@@ -1,14 +1,14 @@
 ---
 title: "Zinc Supplements: Forms, Doses and What the Science Says"
-date: 2026-10-30
+date: 2026-11-30
 draft: false
-description: "Which form of zinc to take, how much, what the trials show for colds, eyes, acne, blood sugar, fertility and gut health, and where the risks start."
+description: "Which form of zinc to take, how much, what trials show for colds, eyes, acne, hair, wounds, fertility and gut health, and where risks start."
 summary: "Zinc helps people who are low in it and people with a fresh cold, and does little for anyone else. A research-backed guide to forms, doses, effects and risks."
 tags: ["zinc", "supplements", "nutrition", "evidence"]
 categories: ["Health"]
 ---
 
-Zinc is one of the best-studied supplements, and the research points to a simple rule: it helps people who are low in zinc and people with a fresh cold, and does little for anyone else. This post covers which forms to buy, how much to take, what the trials actually show, and where the risks start.
+Zinc is one of the best-studied supplements, and the clinical evidence draws a fairly clear line: it helps if you are deficient, probably shortens a cold if you start early, and at high doses slows one eye disease; for most other uses it offers little. This guide breaks down which forms absorb best, what doses the trials used, where the evidence holds up, and when zinc starts to cause problems.
 
 *This post is general information, not medical advice. If you have a health condition or take medications, talk to your doctor or pharmacist before supplementing.*
 
@@ -22,9 +22,9 @@ Adults need 8–11 mg of zinc a day, and most should stay at or below 40 mg a da
 | Women 19+ | 8 mg | 40 mg |
 | Pregnancy (19+) | 11 mg | 40 mg |
 | Breastfeeding (19+) | 12 mg | 40 mg |
-| Teens 14–18 | 9–13 mg | 34 mg |
+| Teens 14–18 | 9–11 mg* | 34 mg |
 
-Source: U.S. Food and Nutrition Board, via the NIH ODS fact sheet.[^1] The upper limit was set from the dose that begins to disturb copper status. It does not apply to people taking zinc under medical supervision.
+\*9 mg for girls, 11 mg for boys; rises to 12 mg in pregnancy and 13 mg while breastfeeding. Source: U.S. Food and Nutrition Board, via the NIH ODS fact sheet.[^1] The upper limit was set from the dose that begins to disturb copper status. It does not apply to people taking zinc under medical supervision.
 
 The best food sources are oysters (about 28–32 mg per 3 oz), beef (about 3.8 mg per 3 oz), crab, pork, cheese and fortified cereals. Beans, nuts and whole grains contain zinc too, but their phytates bind it and cut absorption. Depending on how plant-heavy a diet is, the body absorbs anywhere from about 5% to over 50% of dietary zinc.
 
@@ -37,21 +37,21 @@ Citrate, gluconate and bisglycinate are all good choices, and oxide is the weake
 | Zinc citrate | ~31% | About 61% absorbed in healthy adults, the same as gluconate[^2] |
 | Zinc gluconate | ~14% | About 61% absorbed; widely used in cold lozenges |
 | Zinc acetate | ~30% | Releases free zinc ions easily; the strongest cold-lozenge evidence[^3] |
-| Zinc bisglycinate | ~20–27% | A chelate often chosen for gentler digestion; few head-to-head human absorption trials |
-| Zinc picolinate | ~20% | One small 1987 study suggested better absorption;[^4] not replicated |
+| Zinc bisglycinate | ~20–28% | A chelate often chosen for gentler digestion; few head-to-head human absorption trials. Look for "unbuffered" or "fully reacted" labels—some blends cut costs by mixing in zinc oxide |
+| Zinc picolinate | ~20% | One small 1987 study suggested better absorption using indirect markers (hair, urine and red blood cells, not serum);[^4] not replicated |
 | Zinc sulfate | ~23% | Standard medical form; WHO lists it for childhood diarrhea; more stomach upset |
 | Zinc oxide | ~80% | About 50% absorbed; some people absorb almost none[^2] |
-| Zinc carnosine (polaprezinc) | ~23% | Used for its local effect on the stomach and gut lining rather than for absorption; an approved ulcer drug in Japan (see the [gut section](#zinc-carnosine-and-gut-permeability) below) |
+| Zinc carnosine (polaprezinc) | ~23% | Used for its local effect on the stomach and gut lining rather than for absorption; an approved ulcer drug in Japan (see [gut permeability](#gut-permeability-zinc-carnosine) below) |
 
 Elemental percentages are calculated from each compound's molecular weight and vary with the hydrate form used.
 
 The key absorption study is a randomized crossover trial of 15 young adults given 10 mg zinc without food. Median absorption was 61.3% from citrate, 60.9% from gluconate and 49.9% from oxide, and three participants absorbed little or nothing from oxide.[^2] The authors suggest insoluble oxide may dissolve poorly in people with low stomach acid.
 
-Two practical points. Taking 25 mg or more of supplemental iron at the same time reduces zinc absorption.[^1] And as zinc intake rises, the fraction absorbed falls, so megadoses deliver less than their label suggests.
+Three practical points. Taking zinc on an empty stomach maximizes absorption, but taking it with a meal—even if food modestly trims absorption—is usually the better trade-off to avoid nausea. Taking 25 mg or more of supplemental iron at the same time also reduces zinc absorption.[^1] And as zinc intake rises, the fraction absorbed falls, so megadoses deliver less than their label suggests.
 
-## What zinc actually does: the evidence by use
+## The evidence by use
 
-The best evidence is for treating colds early, slowing macular degeneration and treating diarrhea in children who are low in zinc. Benefits for acne, blood sugar and testosterone are smaller or limited to people who start out deficient.
+The best evidence is for treating colds early, slowing macular degeneration and treating diarrhea in children who are low in zinc. Benefits for acne, blood sugar and testosterone are smaller or limited to people who start out deficient, and trials for hair loss and wound healing have yet to show clear gains in people with normal zinc levels.
 
 | Use | Dose studied (elemental zinc) | Result | Strength of evidence |
 | --- | --- | --- | --- |
@@ -60,7 +60,9 @@ The best evidence is for treating colds early, slowing macular degeneration and 
 | Intermediate macular degeneration (AMD) | 80 mg/day (oxide) + 2 mg copper, with antioxidants | ~25% lower risk of advanced AMD over 5 years | Strong (large RCTs) |
 | Diarrhea in children, low-income settings | 10–20 mg/day for 10–14 days | About half a day shorter; fewer cases persisting past 7 days | Moderate (Cochrane) |
 | Acne | Often ~30 mg/day | Fewer inflammatory papules | Low to moderate |
-| Type 2 diabetes | Mostly 20–50 mg/day | Modest drops in fasting glucose and HbA1c | Low to moderate |
+| Hair loss | ~50 mg/day in small studies | Low blood zinc linked to alopecia areata; no solid trial proof supplements regrow hair unless deficient | Very low |
+| Wound healing (chronic ulcers) | Oral zinc sulfate (various doses) | No clear healing benefit in Cochrane reviews of leg or pressure ulcers unless deficient | Low to very low |
+| Type 2 diabetes | Various daily doses | Modest drops in fasting glucose and HbA1c | Low to moderate |
 | Testosterone and male fertility | ~30–45 mg/day | Testosterone rises only in deficient men; no gain in sperm quality or live births in the largest trial | Strong for no fertility benefit (large RCT); low for testosterone |
 
 ### Colds: the strongest everyday use, with a live debate
@@ -71,7 +73,7 @@ In three high-dose acetate trials (80–92 mg/day), lozenges shortened nasal dis
 
 The 2024 Cochrane review was more cautious. Across 34 trials and 8,526 people, zinc may shorten colds by about 2 days, but made little or no difference to preventing them. The authors rated the evidence low to very low certainty and noted more mild side effects such as bad taste and nausea.[^7] Hemilä and Chalker argued that Cochrane pooled very different products and used a poor scale for cold duration; reanalyzing its lozenge trials, they found adult colds shortened by 37%.[^8]
 
-Practical takeaways from the trials: dissolve lozenges slowly in the mouth rather than swallowing them, and avoid products with citric acid or citrate, which bind zinc and stop it being released.
+Practical takeaways from the trials: dissolve lozenges slowly in the mouth rather than swallowing them, and avoid lozenges containing citric acid or citrate, which bind zinc and stop it being released. The effective doses exceed the 40 mg upper limit, but that limit was set from copper depletion with ongoing daily intake, and the high-dose trials reported only minor side effects over courses of less than two weeks.[^6]
 
 ### Macular degeneration (AREDS)
 
@@ -85,42 +87,52 @@ A 2016 Cochrane review of 33 trials in 10,841 children found zinc shortened diar
 
 A 2020 meta-analysis found people with acne had slightly lower serum zinc than controls, and zinc treatment reduced inflammatory papules compared with placebo or other comparators.[^12] Trials were small and varied in dose and form, and oral zinc is generally weaker than standard acne treatments.
 
+### Hair loss
+
+Hair loss is a classic sign of severe zinc deficiency, because hair-follicle cells divide rapidly and rely on zinc for DNA and protein synthesis.[^1] Observational studies also find lower blood zinc in people with certain hair disorders: a 2025 meta-analysis of 34 studies (4,931 people) found significantly lower serum zinc in people with alopecia areata than in healthy controls,[^13] and a clinic study of 312 patients found low zinc levels more often in both alopecia areata and telogen effluvium.[^14]
+
+Association, however, is not proof that supplements regrow hair. Intervention evidence is thin. In a small uncontrolled study of 15 people with alopecia areata and low serum zinc, 50 mg/day of zinc gluconate for 12 weeks led to regrowth in 9 participants, but the result was not statistically significant.[^15] An older double-blind trial of zinc sulfate in alopecia areata found no benefit,[^16] and dermatology reviews conclude there is no good trial evidence supporting zinc supplements for pattern hair loss or general shedding unless you are correcting a documented deficiency.[^17]
+
+### Wound healing
+
+Zinc is essential for collagen synthesis, immune defense and tissue repair, so genuine zinc deficiency slows wound healing.[^1] Even so, clinical trials of routine oral zinc for chronic wounds have largely disappointed. A Cochrane review of six small trials (183 participants) found no evidence that oral zinc sulfate improves the healing of arterial or venous leg ulcers.[^18] Likewise, a 2024 Cochrane review of 33 trials (7,920 participants) rated the evidence on whether zinc—alone or combined with protein, arginine and antioxidants—helps heal pressure ulcers as very uncertain.[^19]
+
+For healthy adults with everyday cuts or surgical wounds, extra oral zinc has not been shown to speed healing. Topical zinc oxide ointments remain useful as protective skin barriers (such as for diaper rash), while oral zinc is mainly worth considering when poor nutrition or deficiency is suspected.
+
 ### Blood sugar and type 2 diabetes
 
-A meta-analysis of 32 trials found zinc (mean 35 mg/day) lowered fasting glucose, insulin resistance and HbA1c in adults with type 2 diabetes.[^13] The NIH Office of Dietary Supplements still judges the evidence insufficient to recommend zinc for preventing or managing diabetes, because trials are small and inconsistent.
+A meta-analysis of 32 placebo-controlled trials (1,700 participants, with and without diabetes) found that zinc lowered fasting glucose, insulin resistance and HbA1c, with the clearest effect on fasting glucose in people with diabetes.[^20] The NIH Office of Dietary Supplements still judges the evidence insufficient to recommend zinc for preventing or managing diabetes, because other trials have had conflicting results.[^1]
 
 ### Testosterone and fertility
 
-Zinc matters for testosterone only when you are short of it. In a small study, restricting zinc in young men cut testosterone sharply over 20 weeks, and supplementing marginally deficient older men roughly doubled their levels.[^14] In zinc-sufficient men, a high-dose zinc/magnesium product (ZMA) did not change testosterone.[^15]
+Zinc matters for testosterone only when you are short of it. In a small study, restricting zinc in young men cut testosterone sharply over 20 weeks, and supplementing marginally deficient older men roughly doubled their levels.[^21] In zinc-sufficient men, a high-dose zinc/magnesium product (ZMA) did not change testosterone.[^22]
 
-For fertility, the picture is similar: a link with low zinc, but no proven benefit from supplements. Infertile men have lower zinc in their seminal fluid than fertile men on average, and pooled small trials suggested supplements improved sperm motility, shape and semen volume.[^16]
+For fertility, the picture is similar: a link with low zinc, but no proven benefit from supplements. Infertile men have lower zinc in their seminal fluid than fertile men on average, and pooled small trials suggested supplements improved sperm motility, shape and semen volume.[^23]
 
-The largest and best-designed trial did not confirm this. In the Folic Acid and Zinc Supplementation Trial (FAZST), 2,370 couples seeking infertility treatment were randomized so the man took 30 mg zinc plus 5 mg folic acid, or placebo, daily for 6 months. Live birth rates were 34% versus 35%, and sperm count, motility and shape did not differ. The supplement group had more stomach upset and slightly more sperm DNA fragmentation.[^17] The authors concluded the combination should not be recommended for male infertility. Zinc may still help a man who is genuinely deficient, which a doctor can check.
+The largest and best-designed trial did not confirm this. In the Folic Acid and Zinc Supplementation Trial (FAZST), 2,370 couples seeking infertility treatment were randomized so the man took 30 mg zinc plus 5 mg folic acid, or placebo, daily for 6 months. Live birth rates were 34% versus 35%, and sperm count, motility and shape did not differ. The supplement group had more stomach upset and slightly more sperm DNA fragmentation.[^24] The authors concluded the combination should not be recommended for male infertility. Zinc may still help a man who is genuinely deficient, which a doctor can check.
 
-For women, routine zinc in pregnancy does not reduce low birthweight or stillbirth but may slightly lower the risk of preterm birth.[^18] Prenatal vitamins usually already contain enough.
+For women, routine zinc in pregnancy does not reduce low birthweight or stillbirth but may slightly lower the risk of preterm birth.[^25] Prenatal vitamins usually already contain enough.
 
-## Zinc carnosine and gut permeability
+### Gut permeability (zinc carnosine)
 
-Zinc carnosine (polaprezinc) is the one zinc form with human evidence for protecting the gut lining, but that evidence comes from two very small studies. It bonds zinc to carnosine, a small dipeptide, and has been an approved anti-ulcer drug in Japan since 1994.[^19] Proposed mechanisms include raising heat shock proteins and antioxidant effects in the mucosa.
+Zinc carnosine (polaprezinc)—zinc bonded to a small dipeptide—has been an approved anti-ulcer drug in Japan since 1994.[^26] Its evidence for protecting the gut barrier in healthy people, however, rests on just two tiny crossover trials from the same research group:
 
-| Study | Who | Regimen | Result |
-| --- | --- | --- | --- |
-| Mahmood et al., *Gut* 2007[^20] | 10 healthy volunteers, crossover | 37.5 mg twice daily or placebo for 7 days, with the painkiller indomethacin for the last 5 | Indomethacin tripled gut permeability on placebo; no significant rise with zinc carnosine |
-| Davison et al., *Am J Clin Nutr* 2016[^21] | 8 volunteers, double-blind crossover | 37.5 mg twice daily, colostrum, both, or placebo for 14 days, then hard exercise | Exercise raised body temperature 2°C and tripled permeability; zinc carnosine or colostrum alone cut the rise by 70% at day 14; the combination added further benefit and already cut it by 30% at day 2 |
+- **NSAID-induced gut injury (10 healthy adults):** Taking 37.5 mg twice daily for 7 days prevented the threefold jump in gut permeability normally triggered by the painkiller indomethacin.[^27]
+- **Heavy-exercise heat stress (8 healthy adults):** Zinc carnosine (37.5 mg twice daily) and bovine colostrum each cut the exercise-induced rise in permeability by 70% after 14 days. Taking both together worked faster, cutting the rise by 30% after just 2 days.[^28]
 
-The 2016 trial is the only one to test zinc carnosine with bovine colostrum (20 g/day), a natural source of growth factors. In parallel cell experiments, a 2°C temperature rise doubled cell death and weakened the cell barrier three- to fourfold. Each supplement alone reduced that damage by 35–50%, and the pair together worked best.[^22] The authors point to higher heat shock protein 70 and stronger tight junctions between gut cells. The combination has not been tested by an independent group.
+Plain zinc has been tested too: in a small uncontrolled study of 12 people with Crohn's disease in remission, zinc sulfate (110 mg three times a day) for 8 weeks brought raised gut permeability back down.[^29]
 
-The standard dose of 37.5 mg twice daily supplies roughly 16–17 mg of elemental zinc a day, which counts toward the 40 mg upper limit.
+The standard dose of 37.5 mg twice daily supplies roughly 16–17 mg of elemental zinc, which counts toward the 40 mg upper limit.
 
-The caveats are large. Both trials enrolled ten people or fewer and came from the same research group. They measured a urine marker of permeability over days to weeks, not symptoms or long-term health. And they tested healthy people under a specific short-term stressor, so they say nothing about vague "leaky gut" complaints, IBS or food sensitivities. Zinc carnosine is a reasonable short-term experiment for endurance athletes with gut symptoms. Anyone on long-term NSAIDs should ask their doctor about established stomach-protecting drugs first.
+The caveats are large. Neither zinc carnosine study has been replicated by an independent group, and both measured a short-term urine marker in healthy volunteers under acute stress rather than clinical symptoms. They say nothing about IBS, food sensitivities or vague "leaky gut" complaints. Zinc carnosine is a reasonable short-term experiment for endurance athletes with exercise-induced gut symptoms; anyone on long-term NSAIDs should ask their doctor about established stomach-protecting drugs first.
 
 ## Who is most likely to benefit
 
 Most people who eat meat, seafood or dairy get enough zinc, but about 15% of U.S. adults fall below the average requirement.[^1] The groups most at risk are:
 
-- **Vegetarians and vegans**, because phytates in legumes and whole grains block absorption. Soaking, sprouting and fermenting help.[^23]
-- **People with gut disorders**: 15–40% of people with inflammatory bowel disease are zinc-deficient, as are about half of people newly diagnosed with celiac disease. Bariatric surgery also raises the risk.
-- **People with alcohol use disorder**, of whom 30–50% have low zinc status.
+- **Vegetarians and vegans**, because phytates in legumes and whole grains block absorption. Soaking, sprouting and fermenting help.[^30]
+- **People with gut disorders**: 15–40% of people with inflammatory bowel disease are zinc-deficient, and about half of people newly diagnosed with celiac disease are at high risk of low zinc. Bariatric surgery also raises the risk.[^1]
+- **People with alcohol use disorder**, of whom 30–50% have low zinc status.[^1]
 - **Pregnant and breastfeeding women**, whose needs rise by 3–4 mg/day.
 - **Older adults**, who often have marginal intakes.
 - **Children with sickle cell disease** and exclusively breastfed infants over 6 months.
@@ -131,9 +143,9 @@ A blood test can help, but serum zinc varies with time of day, inflammation and 
 
 Short courses of zinc are safe for most people; the real danger is long-term high doses that drain copper.
 
-- **Stomach upset.** Nausea, cramps, vomiting and a metallic taste are the common side effects, usually within 3–10 hours of a large dose. Taking zinc with food helps.
-- **Copper deficiency.** Doses of 50 mg/day or more taken for weeks can block copper absorption, lower HDL cholesterol and even weaken immunity.[^1] Severe copper deficiency causes anemia, low white cell counts and nerve damage such as myelopathy, which may not fully recover. Case reports link it to heavy, years-long use of zinc-containing denture creams.[^24] If you take high doses long term, a combined zinc-copper product is sensible.
-- **Nasal zinc.** In 2009 the FDA told consumers to stop using three zinc nasal cold products after more than 130 reports of lost sense of smell, which may be permanent. Doctors had described the problem in patients years earlier.[^25] The warning did not cover zinc taken by mouth.
+- **Stomach upset.** Nausea, vomiting, stomach pain, headaches and loss of appetite are the common side effects of high doses,[^1] and lozenges often leave a bad taste.[^7] Taking zinc with food helps.
+- **Copper deficiency.** Doses of 50 mg/day or more taken for weeks can block copper absorption, lower HDL cholesterol and even weaken immunity.[^1] Severe copper deficiency causes anemia, low white cell counts and nerve damage such as myelopathy, which may not fully recover. Case reports link it to heavy, years-long use of zinc-containing denture creams.[^31] If you take high doses long term, a combined zinc-copper product is sensible (AREDS showed that taking 2 mg of copper alongside 80 mg of zinc in the same regimen still prevents copper deficiency).[^9]
+- **Nasal zinc.** In 2009 the FDA told consumers to stop using three zinc nasal cold products after more than 130 reports of lost sense of smell, which may be permanent.[^32] Doctors had described the problem in patients years earlier.[^33] The warning did not cover zinc taken by mouth.
 
 ### Drug interactions
 
@@ -149,21 +161,9 @@ Source: NIH ODS.[^1]
 
 ## Daily or weekly?
 
-Weekly zinc works in children who are short of it, but it has not been properly tested in healthy adults, so daily dosing remains the safer default.
+Weekly zinc works in young children in low-income settings. In India, 50 mg once a week cut diarrhea as much as 10 mg given five days a week.[^34] In Vietnam, a weekly micronutrient supplement with 17 mg zinc raised blood zinc as much as a daily one.[^35] In Bangladesh, 70 mg weekly reduced pneumonia compared with placebo and did not lower serum copper.[^36] It has not, however, been properly tested in healthy adults, so daily dosing remains the safer default.
 
-| Study | Who | Regimen | Result |
-| --- | --- | --- | --- |
-| Brooks et al., *Lancet* 2005[^26] | 1,621 infants, urban Bangladesh | 70 mg once weekly vs placebo, 12 months | Fewer pneumonia cases (199 vs 286); 2 deaths vs 14; copper and hemoglobin unaffected |
-| Gupta et al., 2003[^27] | 280 children, rural India | 10 mg on 5 days a week vs 50 mg weekly vs placebo, 16 weeks | Diarrhea halved in both zinc groups; daily and weekly equal |
-| Thu et al., *Am J Clin Nutr* 1999[^28] | 163 children, Vietnam | Multinutrient with 5 mg zinc on 5 days a week vs 17 mg weekly | Blood zinc rose equally with daily and weekly |
-
-Three reasons to be cautious about applying this to adults:
-
-- **Absorption falls as the dose rises.** One big weekly dose is absorbed less efficiently than the same total split across seven days.
-- **A matching weekly dose is large.** Replacing 10–15 mg/day means 70–100 mg at once, above the 40 mg daily upper limit and more likely to cause nausea. The limit is meant for regular daily intake, so a single weekly dose is not known to be harmful, just untested.
-- **Adherence.** Even in the Bangladesh trial, the authors warned a weekly schedule might be hard to keep outside a study.
-
-Weekly dosing does have one possible advantage: a much lower total intake, which may reduce the copper-depletion risk seen with long-term daily high doses. It does not suit cold treatment, which depends on frequent lozenges through the day, or the AREDS formula, which was tested as a daily regimen.
+Three practical snags limit weekly dosing for adults. First, fractional absorption drops as the dose climbs, so one large pill delivers less usable zinc than the same total split across the week. Second, matching 10–15 mg/day requires 70–105 mg at once—above the 40 mg daily upper limit and far more likely to trigger nausea (the limit targets chronic daily intake, so a weekly dose is untested rather than proven harmful). Third, weekly regimens are easy to forget, and they do not fit protocols like cold lozenges or AREDS that rely on daily dosing.
 
 ## Bottom line
 
@@ -190,19 +190,27 @@ Skip zinc nasal sprays, separate zinc from antibiotics, and check with a doctor 
 [^10]: AREDS2 Research Group. [Lutein + zeaxanthin and omega-3 fatty acids for age-related macular degeneration: the AREDS2 randomized clinical trial](https://pubmed.ncbi.nlm.nih.gov/23644932/). *JAMA*. 2013;309:2005–2015.
 [^11]: Lazzerini M, Wanzira H. [Oral zinc for treating diarrhoea in children](https://pubmed.ncbi.nlm.nih.gov/27996088/). *Cochrane Database Syst Rev*. 2016;12:CD005436.
 [^12]: Yee BE, Richards P, Sui JY, Marsch AF. [Serum zinc levels and efficacy of zinc treatment in acne vulgaris: a systematic review and meta-analysis](https://pubmed.ncbi.nlm.nih.gov/32860489/). *Dermatol Ther*. 2020;33(6):e14252.
-[^13]: Wang X, Wu W, Zheng W, et al. [Zinc supplementation improves glycemic control for diabetes prevention and management: a systematic review and meta-analysis of randomized controlled trials](https://pubmed.ncbi.nlm.nih.gov/31161192/). *Am J Clin Nutr*. 2019;110:76–90.
-[^14]: Prasad AS, Mantzoros CS, Beck FW, Hess JW, Brewer GJ. [Zinc status and serum testosterone levels of healthy adults](https://pubmed.ncbi.nlm.nih.gov/8875519/). *Nutrition*. 1996;12(5):344–348.
-[^15]: Koehler K, Parr MK, Geyer H, et al. [Serum testosterone and urinary excretion of steroid hormone metabolites after administration of a high-dose zinc supplement](https://link.springer.com/article/10.1038/sj.ejcn.1602899). *Eur J Clin Nutr*. 2009;63:65–70.
-[^16]: Zhao J, Dong X, Hu X, et al. [Zinc levels in seminal plasma and their correlation with male infertility: a systematic review and meta-analysis](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4773819/). *Sci Rep*. 2016;6:22386.
-[^17]: Schisterman EF, Sjaarda LA, Clemons T, et al. [Effect of folic acid and zinc supplementation in men on semen quality and live birth among couples undergoing infertility treatment: a randomized clinical trial](https://jamanetwork.com/journals/jama/article-abstract/2758450). *JAMA*. 2020;323(1):35–48.
-[^18]: Ota E, Mori R, Middleton P, et al. [Zinc supplementation for improving pregnancy and infant outcome](https://pubmed.ncbi.nlm.nih.gov/25927101/). *Cochrane Database Syst Rev*. 2015:CD000230.
-[^19]: Li M, Sun Z, Zhang H, Liu Z. [Recent advances on polaprezinc for medical use (review)](https://pmc.ncbi.nlm.nih.gov/articles/PMC8549086). *Exp Ther Med*. 2021;22(6):1445.
-[^20]: Mahmood A, FitzGerald AJ, Marchbank T, et al. [Zinc carnosine, a health food supplement that stabilises small bowel integrity and stimulates gut repair processes](https://pmc.ncbi.nlm.nih.gov/articles/PMC1856764). *Gut*. 2007;56(2):168–175.
-[^21]: Davison G, Marchbank T, March DS, Thatcher R, Playford RJ. [Zinc carnosine works with bovine colostrum in truncating heavy exercise–induced increase in gut permeability in healthy volunteers](https://pubmed.ncbi.nlm.nih.gov/27357095/). *Am J Clin Nutr*. 2016;104(2):526–536.
-[^22]: Playford R, Davison G, Marchbank T, March D, Thatcher R. [Randomised trial: the nutriceutical zinc carnosine works with bovine colostrum in truncating heavy exercise induced increase in gut permeability](https://gut.bmj.com/content/65/Suppl_1/A14.3) (conference abstract OC-023). *Gut*. 2016;65(Suppl 1):A14.
-[^23]: Foster M, Chu A, Petocz P, Samman S. [Effect of vegetarian diets on zinc status: a systematic review and meta-analysis of studies in humans](https://pubmed.ncbi.nlm.nih.gov/23595983/). *J Sci Food Agric*. 2013;93:2362–2371.
-[^24]: Nations SP, Boyer PJ, Love LA, et al. [Denture cream: an unusual source of excess zinc, leading to hypocupremia and neurologic disease](https://pubmed.ncbi.nlm.nih.gov/18525032/). *Neurology*. 2008;71:639–643.
-[^25]: Jafek BW, Linschoten MR, Murrow BW. [Anosmia after intranasal zinc gluconate use](https://pubmed.ncbi.nlm.nih.gov/15283486/). *Am J Rhinol*. 2004;18(3):137–141.
-[^26]: Brooks WA, Santosham M, Naheed A, et al. [Effect of weekly zinc supplements on incidence of pneumonia and diarrhoea in children younger than 2 years in an urban, low-income population in Bangladesh: randomised controlled trial](https://pubmed.ncbi.nlm.nih.gov/16168782/). *Lancet*. 2005;366(9490):999–1004.
-[^27]: Gupta DN, Mondal SK, Ghosh S, et al. [Impact of zinc supplementation on diarrhoeal morbidity in rural children of West Bengal, India](https://pubmed.ncbi.nlm.nih.gov/12839279/). *Acta Paediatr*. 2003;92(5):531–536.
-[^28]: Thu BD, Schultink W, Dillon D, et al. [Effect of daily and weekly micronutrient supplementation on micronutrient deficiencies and growth in young Vietnamese children](https://agris.fao.org/search/en/records/65dfd8cd0f3e94b9e5dccd06). *Am J Clin Nutr*. 1999;69(1):80–86.
+[^13]: Wu R, Li Y, Peng H, et al. [Association between serum trace elements level and alopecia areata: a systematic review and meta-analysis](https://pubmed.ncbi.nlm.nih.gov/39739356/). *J Cosmet Dermatol*. 2025;24(1):e16740.
+[^14]: Kil MS, Kim CW, Kim SS. [Analysis of serum zinc and copper concentrations in hair loss](https://pubmed.ncbi.nlm.nih.gov/24371385/). *Ann Dermatol*. 2013;25(4):405–409.
+[^15]: Park H, Kim CW, Kim SS, Park CW. [The therapeutic effect and the changed serum zinc level after zinc supplementation in alopecia areata patients who had a low serum zinc level](https://pubmed.ncbi.nlm.nih.gov/20523772/). *Ann Dermatol*. 2009;21(2):142–146.
+[^16]: Ead RD. [Oral zinc sulphate in alopecia areata: a double blind trial](https://pubmed.ncbi.nlm.nih.gov/7016162/). *Br J Dermatol*. 1981;104(4):483–484.
+[^17]: Almohanna HM, Ahmed AA, Tsatalis JP, Tosti A. [The role of vitamins and minerals in hair loss: a review](https://pubmed.ncbi.nlm.nih.gov/30547302/). *Dermatol Ther (Heidelb)*. 2019;9(1):51–70.
+[^18]: Wilkinson EAJ. [Oral zinc for arterial and venous leg ulcers](https://pubmed.ncbi.nlm.nih.gov/25202988/). *Cochrane Database Syst Rev*. 2014;(9):CD001273.
+[^19]: Langer G, Wan CS, Fink A, Schwingshackl L, Schoberer D. [Nutritional interventions for preventing and treating pressure ulcers](https://pubmed.ncbi.nlm.nih.gov/38345088/). *Cochrane Database Syst Rev*. 2024;2(2):CD003216.
+[^20]: Wang X, Wu W, Zheng W, et al. [Zinc supplementation improves glycemic control for diabetes prevention and management: a systematic review and meta-analysis of randomized controlled trials](https://pubmed.ncbi.nlm.nih.gov/31161192/). *Am J Clin Nutr*. 2019;110:76–90.
+[^21]: Prasad AS, Mantzoros CS, Beck FW, Hess JW, Brewer GJ. [Zinc status and serum testosterone levels of healthy adults](https://pubmed.ncbi.nlm.nih.gov/8875519/). *Nutrition*. 1996;12(5):344–348.
+[^22]: Koehler K, Parr MK, Geyer H, et al. [Serum testosterone and urinary excretion of steroid hormone metabolites after administration of a high-dose zinc supplement](https://link.springer.com/article/10.1038/sj.ejcn.1602899). *Eur J Clin Nutr*. 2009;63:65–70.
+[^23]: Zhao J, Dong X, Hu X, et al. [Zinc levels in seminal plasma and their correlation with male infertility: a systematic review and meta-analysis](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4773819/). *Sci Rep*. 2016;6:22386.
+[^24]: Schisterman EF, Sjaarda LA, Clemons T, et al. [Effect of folic acid and zinc supplementation in men on semen quality and live birth among couples undergoing infertility treatment: a randomized clinical trial](https://jamanetwork.com/journals/jama/article-abstract/2758450). *JAMA*. 2020;323(1):35–48.
+[^25]: Ota E, Mori R, Middleton P, et al. [Zinc supplementation for improving pregnancy and infant outcome](https://pubmed.ncbi.nlm.nih.gov/25927101/). *Cochrane Database Syst Rev*. 2015:CD000230.
+[^26]: Li M, Sun Z, Zhang H, Liu Z. [Recent advances on polaprezinc for medical use (review)](https://pmc.ncbi.nlm.nih.gov/articles/PMC8549086). *Exp Ther Med*. 2021;22(6):1445.
+[^27]: Mahmood A, FitzGerald AJ, Marchbank T, et al. [Zinc carnosine, a health food supplement that stabilises small bowel integrity and stimulates gut repair processes](https://pmc.ncbi.nlm.nih.gov/articles/PMC1856764). *Gut*. 2007;56(2):168–175.
+[^28]: Davison G, Marchbank T, March DS, Thatcher R, Playford RJ. [Zinc carnosine works with bovine colostrum in truncating heavy exercise–induced increase in gut permeability in healthy volunteers](https://pubmed.ncbi.nlm.nih.gov/27357095/). *Am J Clin Nutr*. 2016;104(2):526–536.
+[^29]: Sturniolo GC, Di Leo V, Ferronato A, D'Odorico A, D'Incà R. [Zinc supplementation tightens "leaky gut" in Crohn's disease](https://pubmed.ncbi.nlm.nih.gov/11383597/). *Inflamm Bowel Dis*. 2001;7(2):94–98.
+[^30]: Foster M, Chu A, Petocz P, Samman S. [Effect of vegetarian diets on zinc status: a systematic review and meta-analysis of studies in humans](https://pubmed.ncbi.nlm.nih.gov/23595983/). *J Sci Food Agric*. 2013;93:2362–2371.
+[^31]: Nations SP, Boyer PJ, Love LA, et al. [Denture cream: an unusual source of excess zinc, leading to hypocupremia and neurologic disease](https://pubmed.ncbi.nlm.nih.gov/18525032/). *Neurology*. 2008;71:639–643.
+[^32]: U.S. Food and Drug Administration. [Warnings on Three Zicam Intranasal Zinc Products](https://web.archive.org/web/20090619081214/http://www.fda.gov:80/ForConsumers/ConsumerUpdates/ucm166931.htm). Consumer Update, June 2009 (archived).
+[^33]: Jafek BW, Linschoten MR, Murrow BW. [Anosmia after intranasal zinc gluconate use](https://pubmed.ncbi.nlm.nih.gov/15283486/). *Am J Rhinol*. 2004;18(3):137–141.
+[^34]: Gupta DN, Mondal SK, Ghosh S, et al. [Impact of zinc supplementation on diarrhoeal morbidity in rural children of West Bengal, India](https://pubmed.ncbi.nlm.nih.gov/12839279/). *Acta Paediatr*. 2003;92(5):531–536.
+[^35]: Thu BD, Schultink W, Dillon D, et al. [Effect of daily and weekly micronutrient supplementation on micronutrient deficiencies and growth in young Vietnamese children](https://pubmed.ncbi.nlm.nih.gov/9925127/). *Am J Clin Nutr*. 1999;69(1):80–86.
+[^36]: Brooks WA, Santosham M, Naheed A, et al. [Effect of weekly zinc supplements on incidence of pneumonia and diarrhoea in children younger than 2 years in an urban, low-income population in Bangladesh: randomised controlled trial](https://pubmed.ncbi.nlm.nih.gov/16168782/). *Lancet*. 2005;366(9490):999–1004.
