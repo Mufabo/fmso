@@ -35,41 +35,51 @@ is generated output — it is `.gitignore`d and safe to delete at any time.
 Create a post with:
 
 ```sh
-hugo new posts/my-first-post.md
+hugo new posts/20260715_my-first-post.md
 ```
 
-This generates `content/posts/my-first-post.md` from the archetype in
-`archetypes/posts.md`, pre-filled with front matter:
+File names follow `YYYYMMDD_kebab-slug.md` (no spaces; the file name
+becomes the URL). The prefix is the creation date and stays as it is
+when the post is edited later.
+
+This generates `content/posts/20260715_my-first-post.md` from the
+archetype in `archetypes/posts.md`, pre-filled with front matter:
 
 ```yaml
 ---
-title: 'My First Post'
+title: '20260715_my First Post'
 date: 2026-07-15T10:00:00+00:00
 draft: true
 tags: []
 ---
 ```
 
-Write normal Markdown below the front matter. Everything the stylesheet
-supports is demonstrated in the sample post "A tour of the typography".
+The generated `title` includes the date prefix, so replace it with the
+real title. Write normal Markdown below the front matter. Optional
+`description` and `summary` fields feed the page's meta description.
+Cite sources as linked footnotes (`text.[^1]` plus
+`[^1]: [Title](https://example.com), Author.` at the end of the post).
 
 A few things to know:
 
 - **Drafts.** While `draft: true` is set, the post appears in
   `hugo server -D` previews but is never included in a real build.
-  Remove the line (or set it to `false`) to publish.
+  Set it to `false` to publish. `hugo list drafts` shows what won't ship.
 - **Tags.** Fill the list like `tags: [writing, hugo]`. Tag pages and
   the tag index are generated automatically.
-- **Dates.** Posts are sorted and grouped by year on the home page using
-  the `date` field. A post dated in the future won't be published until
-  that date passes (or build with `hugo --buildFuture`).
+- **Dates.** `date` is the date the post was last edited: whenever you
+  change a post, set `date` to that day (leave the file name prefix
+  alone). Posts are sorted and grouped by year on the home page using
+  this field, so an edited post moves to the top. A post dated in the
+  future won't be published until that date passes (or build with
+  `hugo --buildFuture`).
 - **Images.** Put shared images in `static/` (e.g.
   `static/img/photo.jpg`, referenced as `/img/photo.jpg`). For images
   that belong to one post, use a page bundle: create
   `content/posts/my-post/index.md` and drop the image next to it, then
   reference it by filename.
-- **Delete the samples.** The three posts in `content/posts/` and the
-  placeholder text in `content/about.md` are examples.
+- **Table of contents.** Any post with headings gets a "Contents"
+  sidebar built from its `##`/`###` headings.
 
 ## 3. Host on GitHub Pages
 
@@ -79,7 +89,9 @@ The site is built and deployed by GitHub Actions from the public repo
 
 ### How it works
 
-`.github/workflows/deploy.yaml` runs on every push to `main`:
+`.github/workflows/deploy.yaml` runs on every push to `main` on the
+GitHub remote (`git push fmso main`; the `origin` remote on Codeberg
+doesn't deploy):
 
 1. `actions/checkout` — checks out the source.
 2. `peaceiris/actions-hugo` — installs Hugo extended, pinned to the same
