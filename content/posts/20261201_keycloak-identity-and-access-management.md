@@ -1,7 +1,7 @@
 ---
 title: "Keycloak: What It Is, What It's Good For, and When to Pick Something Else"
 date: 2026-12-01
-draft: true
+draft: false
 description: "An introduction to Keycloak, the open-source identity and access management server: realms, clients, roles, identity brokering and LDAP federation, how an OIDC login works, what it is good for, what it costs to run, a five-minute Docker setup and a production checklist."
 summary: "Every application wants a login page, and every login page wants MFA, password resets and offboarding. Keycloak takes all of that out of your apps and puts it in one place. Here is what it does, where it shines and where it is overkill."
 tags: ["keycloak", "identity", "iam", "oidc", "saml", "sso", "security", "kubernetes"]
