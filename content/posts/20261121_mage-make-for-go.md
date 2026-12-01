@@ -1,7 +1,7 @@
 ---
 title: "Mage: Make for Go, Written in Go"
-date: 2026-11-21
-draft: true
+date: 2026-12-01
+draft: false
 description: "A practical introduction to Mage, the Make-style build tool where targets are plain Go functions: installation, writing a magefile, dependencies, namespaces, the sh helpers, CI usage and how it compares to Make."
 summary: "Mage replaces your Makefile with ordinary Go functions. No tabs, no shell quirks, works the same on Linux, macOS and Windows. Here is how to set it up, write targets with dependencies, and run it in CI."
 tags: ["go", "mage", "make", "build tools", "ci/cd"]
@@ -157,10 +157,10 @@ func Deploy(env string,
 ```
 
 ```bash
-mage deploy staging -dryrun
+mage deploy -dryrun staging
 ```
 
-The trailing comment on the parameter is used as the flag's help text.[^1]
+Flags must precede positional arguments because Mage uses Go's standard `flag` package, which stops scanning for flags at the first non-flag argument. The trailing comment on the parameter is used as the flag's help text.[^1]
 
 ## Dependencies
 
@@ -201,12 +201,12 @@ func compile(goos, goarch string) error {
 	if goos == "windows" {
 		out += ".exe"
 	}
-	return sh.RunWith(map[string]string{"GOOS": goos, "GOARCH": goarch, "CGO_ENABLED": "0"},
+	return sh.RunWithV(map[string]string{"GOOS": goos, "GOARCH": goarch, "CGO_ENABLED": "0"},
 		"go", "build", "-o", out, "./cmd/app")
 }
 ```
 
-Arguments count toward identity: `mg.F(compile, "linux", "amd64")` and `mg.F(compile, "darwin", "arm64")` are different dependencies and both run, in parallel, while two identical calls run only once.[^5] That gives you a parallel cross-compile in a dozen lines, which is noticeably more awkward to write in Make.
+Arguments count toward identity: `mg.F(compile, "linux", "amd64")` and `mg.F(compile, "darwin", "arm64")` are different dependencies and both run, in parallel, while two identical calls run only once.[^5] Mage tells calls apart by JSON-encoding their arguments, and `mg.F` only accepts `string`, `int`, `bool` and `time.Duration`. Any other parameter type, `float64` included, makes `mg.F` panic when it's called.[^9] That gives you a parallel cross-compile in a dozen lines, which is noticeably more awkward to write in Make.
 
 ## The `sh` helpers
 
@@ -216,10 +216,11 @@ You could use `os/exec` directly, but the `sh` package wraps the common cases:[^
 |---|---|
 | `sh.Run(cmd, args...)` | Run a command. Output is only shown in verbose mode (`-v`). |
 | `sh.RunV(cmd, args...)` | Run a command and always show its output. |
-| `sh.RunWith(env, cmd, args...)` | Run with extra environment variables. |
+| `sh.RunWith(env, cmd, args...)` | Run with extra environment variables (output hidden unless `-v`). |
+| `sh.RunWithV(env, cmd, args...)` | Run with extra environment variables and always show output. |
 | `sh.Output(cmd, args...)` | Run and return stdout as a string. |
 | `sh.RunCmd(cmd, args...)` | Return a reusable function with some arguments pre-filled. |
-| `sh.Rm(path)` | Delete a file or directory tree; a missing path isn't an error. |
+| `sh.Rm(path)` | Delete a file or directory tree (`os.RemoveAll`, cross-platform); a missing path isn't an error. |
 | `sh.Copy(dst, src)` | Copy a file. |
 
 Two of these deserve a closer look.
@@ -279,7 +280,7 @@ A default target runs when you type `mage` with nothing after it, and aliases gi
 ```go
 var Default = Build
 
-var Aliases = map[string]interface{}{
+var Aliases = map[string]any{
 	"b": Build,
 	"t": Test,
 }
@@ -300,7 +301,7 @@ import (
 	//mage:import
 	_ "github.com/example/buildtools/golang"
 	//mage:import docker
-	"github.com/example/buildtools/container"
+	_ "github.com/example/buildtools/container"
 )
 ```
 
@@ -308,7 +309,7 @@ Exported targets from `golang` land in the root namespace (`mage lint`), and tho
 
 ## Skipping work that's already done
 
-`go build` and `go test` have their own caches, so most Go steps are already cheap to repeat. For steps that aren't (code generation from protobuf files, downloading a tool, building a frontend bundle), the `github.com/magefile/mage/target` package gives you Make's timestamp check in Go:
+`go build` and `go test` have their own caches, so most Go steps are already cheap to repeat. For steps that aren't (code generation from protobuf files, downloading a tool, building a frontend bundle), the `github.com/magefile/mage/target` package gives you Make's timestamp check in Go:[^10]
 
 ```go
 import "github.com/magefile/mage/target"
@@ -326,12 +327,21 @@ func Proto() error {
 
 ## Running Mage in CI
 
-In CI you want a fast, pinned setup. Two options:
+In CI you want a fast, pinned setup. Three options:
 
-**Install and run.** In GitHub Actions, for example:
+**Use a `go.mod` tool dependency.** If you tracked Mage with `go get -tool`, CI already knows the exact version and `actions/setup-go` caches it automatically:
 
 ```yaml
-- uses: actions/setup-go@v5
+- uses: actions/setup-go@v6
+  with:
+    go-version-file: go.mod
+- run: go tool mage -v lint test build
+```
+
+**Install and run.** If Mage isn't in `go.mod`, pin the version in `go install`:
+
+```yaml
+- uses: actions/setup-go@v6
   with:
     go-version-file: go.mod
 - run: go install github.com/magefile/mage@v1.17.2
@@ -340,7 +350,7 @@ In CI you want a fast, pinned setup. Two options:
 
 Running several targets in one call is cheaper than separate steps because shared dependencies run only once. `-v` (or `MAGEFILE_VERBOSE=1`) makes `sh.Run` print command output, which you usually want in CI logs.[^8]
 
-**Compile once, ship the binary.** `mage -compile ./bin/mage-ci` produces a static binary containing all your targets, and `-goos`/`-goarch` cross-compile it.[^2] The result runs without Go installed, which is handy for a deploy stage running in a minimal image.
+**Compile once, ship the binary.** `mage -compile ./bin/mage-ci` produces a static binary containing all your targets, and `-goos`/`-goarch` cross-compile it.[^2] The result removes the need for the `go` and `mage` toolchains (though any external binaries your targets shell out to, such as `docker` or `buf`, still need to be installed), which is handy for a deploy stage running in a minimal image.
 
 Some other flags and variables that come up:[^2][^8]
 
@@ -359,7 +369,7 @@ Mage isn't the only Make alternative. A quick comparison of the common choices f
 | Pre-installed | On most Unix systems | No | No | No |
 | Windows | Painful | Native | Good | Good |
 | File-based rebuilds | Built in | `target` package | Built in (checksums/timestamps) | No |
-| Parallel deps | `make -j` | `mg.Deps` | Built in | No |
+| Parallel deps | `make -j` | `mg.Deps` | Built in | `[parallel]` attribute |
 | Real logic (loops, errors, data) | Awkward | Full Go | Limited | Limited |
 
 **Make** wins on ubiquity: it's already there, everyone has seen a Makefile, and for five targets that each run one command, a Makefile is shorter than the equivalent magefile.
@@ -375,6 +385,7 @@ The cost is a little more boilerplate per target, an extra tool to install (or t
 - **Forgetting the build tag.** Without `//go:build mage`, your magefile's `package main` collides with the rest of the root package and `go build ./...` breaks, or worse, the magefile's imports leak into your module's normal build.
 - **`sh.Run` hides output.** If a command fails and you can't see why, either run with `-v` or use `sh.RunV`. This catches out almost everyone once.
 - **Calling targets directly instead of via `mg.Deps`.** `Build()` called as a plain function runs every time and isn't parallelised. Use `mg.Deps(Build)` to get the run-once guarantee.
+- **Calling `os.Chdir` inside a target.** Unlike Make, where each recipe runs in its own subprocess, `mg.Deps` runs targets as goroutines inside one process. Changing the working directory mutates it for every other target running concurrently. Pass directory flags to commands (such as `go -C`) or use `exec.Cmd.Dir` instead.
 - **Expecting shell syntax.** `sh.Run("go test ./... | tee out.txt")` tries to execute a binary with that whole string as its name. Split arguments, and handle pipes in Go.
 - **Magefile dependencies in `go.mod`.** Imports in your magefile (`github.com/magefile/mage/mg` and anything else) become dependencies of your module. That's usually fine, but keep the magefile's imports lean, or give `magefiles/` its own `go.mod` if you'd rather keep them separate.
 
@@ -434,3 +445,5 @@ If your Makefile is ten lines, keep it. If it has grown its own dialect of shell
 [^6]: [Package sh](https://pkg.go.dev/github.com/magefile/mage/sh), pkg.go.dev.
 [^7]: [Importing Targets](https://magefile.org/importing/), Mage documentation.
 [^8]: [Environment Variables](https://magefile.org/environment/), Mage documentation.
+[^9]: [mg/fn.go at v1.17.2](https://github.com/magefile/mage/blob/v1.17.2/mg/fn.go), magefile/mage on GitHub.
+[^10]: [Package target](https://pkg.go.dev/github.com/magefile/mage/target), pkg.go.dev.
