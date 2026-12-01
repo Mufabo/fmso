@@ -144,6 +144,12 @@ func Release(version string) error {
 Since 1.16, pointer types become **optional flags**. They're `nil` when not given, and a `*bool` flag can be passed without a value to mean `true`:[^4]
 
 ```go
+import (
+	"fmt"
+
+	"github.com/magefile/mage/sh"
+)
+
 // Deploy deploys to the given environment.
 func Deploy(env string,
 	dryrun *bool, // only print what would be deployed
@@ -157,10 +163,10 @@ func Deploy(env string,
 ```
 
 ```bash
-mage deploy -dryrun staging
+mage deploy staging -dryrun
 ```
 
-Flags must precede positional arguments because Mage uses Go's standard `flag` package, which stops scanning for flags at the first non-flag argument. The trailing comment on the parameter is used as the flag's help text.[^1]
+Positional arguments come first and flags after them; `mage deploy -dryrun staging` would pass `-dryrun` as the environment name. `mage -h deploy` prints the expected order (`mage deploy <env> [-dryrun=<bool>]`), and the trailing comment on the parameter is used as the flag's help text.[^1]
 
 ## Dependencies
 
@@ -188,6 +194,13 @@ The rules are worth knowing because they're what makes this better than calling 
 Dependencies don't have to be exported, so you can keep helper steps out of `mage -l`. For dependencies with arguments, wrap them in `mg.F`:
 
 ```go
+import (
+	"fmt"
+
+	"github.com/magefile/mage/mg"
+	"github.com/magefile/mage/sh"
+)
+
 func All() {
 	mg.Deps(
 		mg.F(compile, "linux", "amd64"),
@@ -242,9 +255,13 @@ func Build() error {
 
 ```go
 var (
-	goCmd  = sh.RunCmd("go")
+	goTest = sh.RunCmd("go", "test") // "go test" pre-filled
 	docker = sh.RunCmd("docker")
 )
+
+func Short() error {
+	return goTest("-short", "./...")
+}
 
 func Image() error {
 	mg.Deps(Build)
