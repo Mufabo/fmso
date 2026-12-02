@@ -1,16 +1,16 @@
 ---
 title: "Strength Training With Only Exercise Snacks: What the Research Says About Greasing the Groove"
-date: 2026-11-06
-draft: true
+date: 2026-12-02
+draft: false
 description: "Can you build real strength without ever doing a workout? What frequency research, micro-dose eccentric studies and resistance exercise snack trials say about grease-the-groove style training."
 summary: "One 3-second lowering effort a day, five days a week, made arms over 10% stronger in four weeks. Cramming the same work into one weekly session did nothing. A research-backed look at building strength from snacks alone."
 tags: ["exercise snacks", "grease the groove", "strength training", "calisthenics", "evidence"]
 categories: ["Health"]
 ---
 
-In a 2022 study, young adults did one maximal lowering contraction of the biceps a day, five days a week. Each rep took three seconds. After four weeks, the total training time was one minute, and their arm strength had gone up by more than 10% (Sato et al., 2022)[^11].
+In a 2022 study, young adults did one maximal lowering contraction of the biceps a day, five days a week. Each rep took three seconds. After four weeks, the total training time was one minute, and their arm strength had gone up by more than 10%.[^11]
 
-A follow-up was even more striking. Six of those contractions a day, five days a week, made people stronger. The same 30 contractions crammed into one session per week did not (Yoshida et al., 2022)[^15].
+A follow-up was even more striking. Six of those contractions a day, five days a week, made people stronger. The same 30 contractions crammed into one session per week did not.[^15]
 
 That is the core question of this post: can you get meaningfully stronger with nothing but short, frequent bouts spread through the day, and no workouts at all? Strength coaches have a name for one version of this, "greasing the groove." Exercise scientists call another version resistance exercise snacks. The two ideas come from different worlds but are converging on the same answer.
 
@@ -18,7 +18,7 @@ For the cardio side of exercise snacks (stair sprints, VO2max and the UK Biobank
 
 ## Two traditions, one idea
 
-**Greasing the groove (GTG).** Pavel Tsatsouline popularised the term in the late 1990s and in his book *The Naked Warrior* (Tsatsouline, 2003)[^14]. The recipe is simple:
+**Greasing the groove (GTG).** Pavel Tsatsouline popularised the term in the late 1990s and in his book *The Naked Warrior*.[^14] The recipe is simple:
 
 - pick one or two movements you want to get better at, such as pull-ups or push-ups;
 - do many sets spread across the day, often every hour or so;
@@ -41,9 +41,9 @@ If early strength is largely neural learning, then practising more often should 
 
 The broadest evidence comes from meta-analyses of ordinary gym programmes that compared training a muscle once, twice, three or more times a week.
 
-**Grgic et al. (2018), *Sports Medicine*[^4].** Across 22 studies, strength gains rose with frequency. Effect sizes were 0.74, 0.82, 0.93 and 1.08 for training 1, 2, 3 and 4 or more times a week. But most high-frequency groups also did more total work. When the analysis was limited to studies that matched weekly volume, frequency no longer had a significant effect. The authors' practical reading: higher frequency is a convenient way to fit in more total volume, and it may matter more for multi-joint lifts, which have a bigger skill component.
+**Grgic et al. (2018), *Sports Medicine*.[^4]** Across 22 studies, strength gains rose with frequency. Effect sizes were 0.74, 0.82, 0.93 and 1.08 for training 1, 2, 3 and 4 or more times a week. But most high-frequency groups also did more total work. When the analysis was limited to studies that matched weekly volume, frequency no longer had a significant effect. The authors' practical reading: higher frequency is a convenient way to fit in more total volume, and it may matter more for multi-joint lifts, which have a bigger skill component.
 
-**Ralston et al. (2018), *Sports Medicine – Open*[^8].** A separate meta-analysis of 12 studies reached a similar conclusion. When volume was equated, training once a week and three or more times a week produced similar strength gains, with only a non-significant trend favouring higher frequency.
+**Ralston et al. (2018), *Sports Medicine – Open*.[^8]** A separate meta-analysis of 12 studies reached a similar conclusion. When volume was equated, training once a week and three or more times a week produced similar strength gains, with only a non-significant trend favouring higher frequency.
 
 **Splitting the day's work in two (Häkkinen & Kallinen, 1994)[^5].** Ten trained female athletes did three weeks of normal strength training, then three weeks in which the same daily volume was split into two sessions. Maximal strength and muscle cross-sectional area increased significantly only in the split period, and individual strength gains tracked changes in muscle activation. It is a tiny, uncontrolled study, but it is one of the few to test splitting a fixed daily dose.
 
@@ -90,7 +90,7 @@ The limits matter: one exercise, moderate loads, young men, eight weeks. Still, 
 
 These trials are closest to what most people would actually do: no equipment, at home or at work.
 
-**Sedentary young women, 75 minutes a week (Shang et al., 2026, *Frontiers in Physiology*)[^13].** Sixty women aged 18–25 who sat at least 8 hours a day were randomised to an app-guided snack programme or to their usual routine for eight weeks. The snack group did 1-minute bouts of squats, jumping jacks, wall sits, squat jumps and lunges, 30 minutes apart, 10–11 times a day, every day, at an effort of at least 7 out of 10. The app checked form and logged each bout; adherence was reported as 100%.
+**Sedentary young women, 75 minutes a week (Shang et al., 2026, *Frontiers in Physiology*)[^13].** Sixty women aged 18–25 who sat at least 8 hours a day were randomised to an app-guided snack programme or to their usual routine for eight weeks. The snack group did 1-minute bouts of squats, jumping jacks, wall sits, squat jumps and lunges, 30 minutes apart, 10–11 times a day, every day, at an effort of at least 7 out of 10. The app checked form and logged each bout; adherence was reported as 100%. Perfect adherence to 10–11 bouts a day for eight weeks is hard to believe, so treat the results as a best case.
 
 | Outcome | Snack group | Control |
 | --- | --- | --- |
@@ -103,15 +103,15 @@ All differences between groups were statistically significant. Note the pattern:
 
 **Office workers, 10 minutes a workday (Brandt et al., 2024, *Frontiers in Public Health*)[^1].** Women with desk jobs who did little or no resistance training did 10 minutes of bodyweight exercise snacks during working hours, five days a week, for 12 weeks. The snack group gained 0.42 kg of muscle mass while controls lost 0.16 kg. Strength did not differ significantly between groups, although trunk and upper-body push strength trended in the snack group's favour. Participants chose their own group rather than being randomised, so treat this as a pilot.
 
-**Older adults.** The Bath pilot (Perkin et al., 2019)[^7] had healthy older adults do two 5-minute snacks a day for 28 days and found better sit-to-stand performance (+31%), leg power and thigh muscle size. An Australian trial (Fyfe et al., 2022)[^3] randomised older adults to 9-minute snacks once, twice or three times a day for four weeks. Adherence was 97%, 82% and 81% respectively, which is a useful reality check: more snacks per day means more missed snacks. The 2026 *British Journal of Sports Medicine* meta-analysis found that snacks improved muscular endurance in older adults but not maximal strength (Rodríguez et al., 2026)[^9]. My [exercise snacks]({{< relref "20261031_exercise-snacks.md" >}}) post covers these trials in more detail.
+**Older adults.** The Bath pilot[^7] had healthy older adults do two 5-minute snacks a day for 28 days and found better sit-to-stand performance (+31%), leg power and thigh muscle size. An Australian trial[^3] randomised older adults to 9-minute snacks once, twice or three times a day for four weeks. Adherence was 97%, 82% and 81% respectively, which is a useful reality check: more snacks per day means more missed snacks. The 2026 *British Journal of Sports Medicine* meta-analysis found that snacks improved muscular endurance in older adults but not maximal strength.[^9] My [exercise snacks]({{< relref "20261031_exercise-snacks.md" >}}) post covers these trials in more detail.
 
-**Bodyweight progressions can match weights.** A related, non-snack study is useful here. Moderately trained men who did progressively harder push-up variations three times a week for four weeks improved their bench press 1RM similarly to men who trained on the bench press itself (Kotarsky et al., 2018)[^6]. Bodyweight work can build real strength, but only if the exercise keeps getting harder.
+**Bodyweight progressions can match weights.** A related, non-snack study is useful here. Moderately trained men who did progressively harder push-up variations three times a week for four weeks improved their bench press 1RM similarly to men who trained on the bench press itself.[^6] Bodyweight work can build real strength, but only if the exercise keeps getting harder.
 
 ## What about greasing the groove itself?
 
 I could not find a peer-reviewed trial that tests GTG as Pavel describes it: many easy, submaximal sets of one movement through the day, compared against a normal programme. Some blog posts cite such studies, but I couldn't verify them. GTG's support is indirect:
 
-- **Supported:** early strength gains are largely neural (Sale, 1988[^10]; Folland & Williams, 2007[^2]); high frequency allows lots of practice without much fatigue (Grgic et al., 2018)[^4]; spreading work out can beat cramming it, at least for very low volumes (Yoshida et al., 2022[^15]; Yoshida et al., 2024[^16]); splitting a session into bouts doesn't lose much (Zhai et al., 2026)[^17].
+- **Supported:** early strength gains are largely neural;[^10][^2] high frequency allows lots of practice without much fatigue;[^4] spreading work out can beat cramming it, at least for very low volumes;[^15][^16] splitting a session into bouts doesn't lose much.[^17]
 - **Not tested:** whether sets at around 50% of maximum, never close to failure, build as much strength as harder snacks; how long progress continues before it stalls; whether gains in, say, pull-up reps transfer to other strength measures.
 
 GTG is a plausible, well-grounded method, not a proven one. The strongest positive snack trials used harder efforts than classic GTG prescribes.
@@ -119,7 +119,7 @@ GTG is a plausible, well-grounded method, not a proven one. The strongest positi
 ## What snacks-only training probably won't do
 
 - **Build much muscle.** In the Nosaka/Nakamura studies, muscle size followed total volume, not frequency. A meta-analysis by Schoenfeld, Grgic and Krieger (2019)[^12] found the same for hypertrophy in general: when weekly volume is matched, frequency doesn't matter much. Snacks can still help if they add volume you wouldn't otherwise do, but easy GTG sets add little growth stimulus.
-- **Give broad strength.** Gains are specific. Squat snacks make you better at squats and leg extension, not at pulling a heavy weight off the floor (Shang et al., 2026)[^13].
+- **Give broad strength.** Gains are specific. Squat snacks make you better at squats and leg extension, not at pulling a heavy weight off the floor.[^13]
 - **Progress forever with bodyweight.** Air squats stop being a strength stimulus quickly. Without harder variations or added load, gains will plateau.
 - **Replace heavy training for advanced lifters.** Nearly all positive trials used untrained or recreationally trained people over 4–12 weeks.
 
@@ -139,11 +139,11 @@ This is my reading of the studies above, not a tested programme. It combines GTG
 **Two kinds of snack.**
 
 1. **Groove snacks (GTG).** One set at about half your current max reps, crisp and fast, no grinding. Several times a day, at least 15–30 minutes apart (most snack studies used an hour or more). Good for the movement you most want to improve, such as pull-ups.
-2. **Hard snacks.** One or two sets at an effort of about 7–8 out of 10, or a single slow negative (3–5 seconds lowering) of a variation you can't yet do for reps. Once or twice a day per movement. This mirrors the effort in the Shang trial[^13] and the eccentric focus of the Nosaka work[^11].
+2. **Hard snacks.** One or two sets at an effort of about 7–8 out of 10, or a single slow negative (3–5 seconds lowering) of a variation you can't yet do for reps. Once or twice a day per movement. This mirrors the effort in the Shang trial[^13] and the eccentric focus of the Nosaka work.[^11]
 
 **Weekly structure.**
 
-- At least 3 days a week per movement, ideally 5. Two days a week did nothing in the micro-dose eccentric studies[^16].
+- Aim for 3–5 days a week per movement. With a single contraction per session, two days a week did nothing in the micro-dose eccentric studies,[^16] so if your snacks are that tiny, go for frequency. With more work per day, twice a week also builds strength, as the conventional frequency research shows.[^4][^8]
 - Rotate: for example, push and squat in the morning, pull and hinge in the afternoon.
 - Total time: typically 5–15 minutes a day, spread across 4–10 snacks.
 
@@ -157,15 +157,13 @@ This is my reading of the studies above, not a tested programme. It combines GTG
 
 ## Bottom line
 
-- **You can get stronger with snacks only**, especially if you are currently untrained. Randomised trials show gains in leg strength, endurance and power from bodyweight snacks (Shang et al., 2026)[^13], and splitting a squat session into three bouts worked about as well as one session (Zhai et al., 2026)[^17].
-- **Frequency matters most at very low volumes.** Tiny daily doses beat the same work crammed into one weekly session for strength (Yoshida et al., 2022)[^15], and 3+ days a week seems to be the minimum (Yoshida et al., 2024)[^16].
+- **You can get stronger with snacks only**, especially if you are currently untrained. Randomised trials show gains in leg strength, endurance and power from bodyweight snacks,[^13] and splitting a squat session into three bouts worked about as well as one session.[^17]
+- **Frequency matters most at very low volumes.** Tiny daily doses beat the same work crammed into one weekly session for strength,[^15] and 3+ days a week seems to be the minimum.[^16]
 - **Eccentric emphasis gives the most strength per second.** Slow, hard lowering phases are an efficient snack.
 - **Greasing the groove is plausible but untested as such.** It is well suited to improving rep maxes in specific movements, less so to building muscle.
 - **Progression is non-negotiable.** Without harder variations or load, snack-only training stalls.
 
 If you already lift, snacks are a good way to add practice and volume on top. If you don't, they are a legitimate, evidence-backed way to start.
-
-## References
 
 [^1]: Brandt, T., Schwandner, C. T. L., & Schmidt, A. (2024). [Resistance exercise snacks improve muscle mass in female university employees: a prospective, controlled, intervention pilot-study](https://doi.org/10.3389/fpubh.2024.1347825). *Frontiers in Public Health*, 12, 1347825.
 [^2]: Folland, J. P., & Williams, A. G. (2007). [The adaptations to strength training: morphological and neurological contributions to increased strength](https://doi.org/10.2165/00007256-200737020-00004). *Sports Medicine*, 37(2), 145–168.
@@ -174,10 +172,10 @@ If you already lift, snacks are a good way to add practice and volume on top. If
 [^5]: Häkkinen, K., & Kallinen, M. (1994). [Distribution of strength training volume into one or two daily sessions and neuromuscular adaptation](https://pubmed.ncbi.nlm.nih.gov/8187678/). *Electromyography and Clinical Neurophysiology*, 34(2), 117–124.
 [^6]: Kotarsky, C. J., Christensen, B. K., Miller, J. S., & Hackney, K. J. (2018). [Effect of progressive calisthenic push-up training on muscle strength and thickness](https://doi.org/10.1519/JSC.0000000000002345). *Journal of Strength and Conditioning Research*, 32(3), 651–659.
 [^7]: Perkin, O. J., McGuigan, P. M., & Stokes, K. A. (2019). [Exercise snacking to improve muscle function in healthy older adults: a pilot study](https://doi.org/10.1155/2019/7516939). *Journal of Aging Research*, 2019, 7516939.
-[^8]: Ralston, G. W., Kilgore, L., Wyatt, F. B., Buchan, D., & Baker, J. S. (2018). [Weekly training frequency effects on strength gain: a meta-analysis](https://doi.org/10.1186/s40798-018-0149-9). *Sports Medicine – Open*, 4.
+[^8]: Ralston, G. W., Kilgore, L., Wyatt, F. B., Buchan, D., & Baker, J. S. (2018). [Weekly training frequency effects on strength gain: a meta-analysis](https://doi.org/10.1186/s40798-018-0149-9). *Sports Medicine – Open*, 4, 36.
 [^9]: Rodríguez, M. Á., Quintana-Cepedal, M., Cheval, B., Thøgersen-Ntoumani, C., Crespo, I., & Olmedillas, H. (2026). [Effect of exercise snacks on fitness and cardiometabolic health in physically inactive individuals: systematic review and meta-analysis](https://doi.org/10.1136/bjsports-2025-110027). *British Journal of Sports Medicine*, 60(2), 133–141.
 [^10]: Sale, D. G. (1988). [Neural adaptation to resistance training](https://doi.org/10.1249/00005768-198810001-00009). *Medicine & Science in Sports & Exercise*, 20(5 Suppl), S135–S145.
-[^11]: Sato, S., Yoshida, R., et al., Nosaka, K., & Nakamura, M. (2022). [Effect of daily 3-s maximum voluntary isometric, concentric, or eccentric contraction on elbow flexor strength](https://doi.org/10.1111/sms.14138). *Scandinavian Journal of Medicine & Science in Sports*, 32(5), 833–843.
+[^11]: Sato, S., Yoshida, R., Kiyono, R., Yahata, K., Yasaka, K., Nunes, J. P., Nosaka, K., & Nakamura, M. (2022). [Effect of daily 3-s maximum voluntary isometric, concentric, or eccentric contraction on elbow flexor strength](https://doi.org/10.1111/sms.14138). *Scandinavian Journal of Medicine & Science in Sports*, 32(5), 833–843.
 [^12]: Schoenfeld, B. J., Grgic, J., & Krieger, J. (2019). [How many times per week should a muscle be trained to maximize muscle hypertrophy? A systematic review and meta-analysis of studies examining the effects of resistance training frequency](https://doi.org/10.1080/02640414.2018.1555906). *Journal of Sports Sciences*, 37(11), 1286–1295.
 [^13]: Shang, Z., Zhao, Z., Zheng, X., Zhao, F., Ma, Y., Liu, Z., & Zhou, K. (2026). [The effects of resistance exercise snacks via a mobile health app on musculoskeletal strength in sedentary young women: a randomized controlled trial](https://doi.org/10.3389/fphys.2026.1926054). *Frontiers in Physiology*, 17, 1926054.
 [^14]: Tsatsouline, P. (2003). *The Naked Warrior: Master the Secrets of the Super-Strong Using Bodyweight Exercises Only*. Dragon Door Publications.

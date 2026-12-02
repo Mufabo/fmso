@@ -1,6 +1,6 @@
 ---
 title: "Exercise Snacks: What the Research Says About Short Bursts Spread Through the Day"
-date: 2026-11-25
+date: 2026-12-02
 draft: false
 description: "What randomised trials, meta-analyses and large wearable studies show about exercise snacks: brief bursts of vigorous effort, a few times a day, a few days a week."
 summary: "Three 20-second stair climbs a day, three days a week, raised fitness in sedentary adults. A research-backed look at exercise snacks, VILPA, what they improve and what they don't."
@@ -38,7 +38,7 @@ Gibala spent more than a decade testing ever-shorter interval protocols. The bes
 
 ### Step 2: spread the sprints across the day
 
-The next question was whether the bursts needed to be close together at all. Two 2019 trials, already described in detail below, answered it: three 20-second stair climbs[^5] or cycling sprints[^6] separated by 1–4 hours improved fitness. The cycling study found the spread-out version worked about as well as doing the same sprints in one session.
+The next question was whether the bursts needed to be close together at all. Two 2019 trials, described in detail below, answered it. Three 20-second stair climbs separated by 1–4 hours improved fitness compared with a control group,[^5] and three cycling sprints spread out the same way worked about as well as doing them in one session.[^6]
 
 In a 2022 review, Islam, Gibala and Little formalised the idea, proposing that snacks of a minute or less could improve fitness and offset some of the harm of long sitting, without equipment or dedicated workout time.[^1] Gibala also co-authored the first UK Biobank VILPA study, which looked at the same kind of brief bursts as they occur naturally in daily life.[^7]
 
@@ -95,7 +95,7 @@ Cardiorespiratory fitness, usually measured as VO2peak or VO2max, is one of the 
 
 Two recent meta-analyses pooled these and similar trials.
 
-**Rodríguez et al. (2026), *British Journal of Sports Medicine*.**[^2] Eleven randomised trials with 414 physically inactive participants, 69% of them women. Exercise snacks substantially improved cardiorespiratory fitness in adults (Hedges' g = 1.37; g = 1.02 after removing one outlier study), with moderate certainty. Improvements in individual trials ranged from about 5% to 17%, with total exercise time of only about 4.5 to 67.5 minutes per week. Compliance (91%) and adherence (83%) were high. All the adult fitness trials used stair climbing.
+**Rodríguez et al. (2026), *British Journal of Sports Medicine*.**[^2] Eleven randomised trials with 414 physically inactive participants, 69% of them women. Exercise snacks substantially improved cardiorespiratory fitness in adults (Hedges' g = 1.37; g = 1.02 after removing one outlier study), with moderate certainty. Improvements in individual trials ranged from about 5% to 17%, with total exercise time of only about 4.5 to 67.5 minutes per week. Compliance (91%) and adherence (83%) were high. All the adult fitness trials included in it used stair climbing.
 
 **Meng et al. (2026), *Journal of Nutrition, Health and Aging*.**[^16] Twenty-one randomised trials with 921 adults, using a broader definition that included some protocols with one bout a day. Exercise snacks improved VO2max (g = 1.04) and peak power output (g = 0.68), both with moderate certainty. Three findings stand out:
 
@@ -121,7 +121,7 @@ This was a small crossover study measuring a single day of exercise, so it shows
 
 **Real-world snacks in type 2 diabetes (Babir et al., 2026, *Diabetologia*).**[^18] The Gibala and Little groups repeated the idea outside the lab. Adults with well-controlled type 2 diabetes wore a continuous glucose monitor for two 48-hour periods with controlled diets: one with no exercise, and one with four 1-minute bouts of vigorous bodyweight exercise a day, guided by emailed videos. The snacks produced statistically significant but small reductions in glucose spikes after meals and in glucose variability. The authors pointed to the very low exercise dose and participants' already good glucose control as likely reasons the effect was modest.
 
-**Same walking time, split vs in one go (Pinto et al., 2026, *Obesity*).**[^22] This trial asked whether splitting up activity matters when the total amount is the same. Thirty adults with overweight or obesity (average age 34, average BMI 29.5) were randomised to 45 minutes of brisk walking a day, five days a week for six weeks. One group did it as short bouts spread through the day, breaking up long periods of sitting. The other did one continuous 45-minute walk. Both groups ended up with similar overall activity, sitting time and energy expenditure (measured with accelerometers and doubly labelled water), but only the split group spent less time in long unbroken stretches of sitting. Neither approach improved insulin sensitivity. The split group did better on glucose tolerance in a lab test (a smaller glucose area under the curve after an intravenous glucose load). In daily life, measured with continuous glucose monitors, they spent more time in the healthy glucose range (reported as 82% to 94%; odds ratio 7.2 against the single-walk group, though with a very wide confidence interval of 1.1 to 46.1), and their glucose swung up and down less. A second measure of glucose tolerance (the rate at which glucose is cleared from the blood) pointed the same way but was borderline, with a confidence interval just touching zero.
+**Same walking time, split vs in one go (Pinto et al., 2026, *Obesity*).**[^19] This trial asked whether splitting up activity matters when the total amount is the same. Thirty adults with overweight or obesity (average age 34, average BMI 29.5) were randomised to 45 minutes of brisk walking a day, five days a week for six weeks. One group did it as short bouts spread through the day, breaking up long periods of sitting. The other did one continuous 45-minute walk. Both groups ended up with similar overall activity, sitting time and energy expenditure (measured with accelerometers and doubly labelled water), but only the split group spent less time in long unbroken stretches of sitting. Neither approach improved insulin sensitivity. The split group did better on glucose tolerance in a lab test (a smaller glucose area under the curve after an intravenous glucose load). In daily life, measured with continuous glucose monitors, they spent more time in the healthy glucose range (odds ratio 7.2 against the single-walk group, though with a very wide confidence interval of 1.1 to 46.1), and their glucose swung up and down less. A second measure of glucose tolerance (the rate at which glucose is cleared from the blood) pointed the same way but was borderline, with a confidence interval just touching zero.
 
 This study is small, and the walking was brisk rather than vigorous, so it sits closer to the "breaking up sitting" research than to the stair-sprint snacks above. But it is the clearest test so far of the spreading-out question on its own: the same 45 minutes, done in pieces, did more for blood sugar control than one block. It did not, however, improve the underlying insulin sensitivity.
 
@@ -131,21 +131,21 @@ Together with the 12-week trial in type 2 diabetes, which found no change in HbA
 
 Most stair and sprint trials recruited young adults. For older adults, researchers have mostly tested home-based strength and balance snacks.
 
-**The Bath pilot (Perkin et al., 2019).**[^19] Twenty healthy older adults (average age about 70) did two 5-minute snacks a day for 28 days at home, without supervision: five leg exercises such as sit-to-stand and single-leg knee bends, each for one minute with one minute of rest. Compared with controls, the snack group increased leg pressing power by about 6% and thigh muscle size by about 2%, and improved the 60-second sit-to-stand test.
+**The Bath pilot (Perkin et al., 2019).**[^20] Twenty healthy older adults (average age about 70) did two 5-minute snacks a day for 28 days at home, without supervision: five leg exercises such as sit-to-stand and single-leg knee bends, each for one minute with one minute of rest. Compared with controls, the snack group increased leg pressing power by about 6% and thigh muscle size by about 2%, and improved the 60-second sit-to-stand test.
 
-**12 weeks in pre-frail older adults (Liang et al., 2024).**[^20] Ninety older adults with impaired strength and balance were randomised to a waitlist or 12 weeks of two daily snacks: one strength snack (five exercises, one minute each) and one Tai-chi-based balance snack. The programme improved lower-limb strength, balance and mobility on the Short Physical Performance Battery, and participants found it acceptable and easy to fit into their day.
+**12 weeks in pre-frail older adults (Liang et al., 2024).**[^21] Ninety older adults with impaired strength and balance were randomised to a waitlist or 12 weeks of two daily snacks: one strength snack (five exercises, one minute each) and one Tai-chi-based balance snack. The programme improved lower-limb strength, balance and mobility on the Short Physical Performance Battery, and participants found it acceptable and easy to fit into their day.
 
-**Feasibility.** Other pilots, including a remotely delivered program in Australia, found that older adults stuck with home-based snacks well.[^21] Adherence across the older-adult studies ranged from about 81% to 98%.[^2]
+**Feasibility.** Other pilots, including a remotely delivered program in Australia, found that older adults stuck with home-based snacks well.[^22] Adherence across the older-adult studies ranged from about 81% to 98%.[^2]
 
-The pooled evidence here is weaker. The BJSM meta-analysis found a small improvement in muscular endurance in older adults (g = 0.40), rated very low certainty, and no significant effect on maximal strength. Bodyweight snacks may simply not provide enough load to build much strength.
+The pooled evidence here is weaker. The BJSM meta-analysis[^2] found a small improvement in muscular endurance in older adults (g = 0.40), rated very low certainty, and no significant effect on maximal strength. Bodyweight snacks may simply not provide enough load to build much strength.
 
 ## What exercise snacks probably don't do
 
 Across the meta-analyses, the benefits are consistent for fitness and not for much else.
 
-- **Body fat.** No reliable reduction. One meta-analysis even found a small overall increase in body fat percentage, with low certainty and high heterogeneity.[^16] The one trial that did show fat loss used six bouts a day for 12 weeks in adults with obesity.
-- **Cholesterol and triglycerides.** No significant changes in either meta-analysis. Most participants started with healthy levels, leaving little room to improve.
-- **Blood pressure.** No significant change in the trials that measured it.
+- **Body fat.** No reliable reduction. One meta-analysis even found a small overall increase in body fat percentage, with low certainty and high heterogeneity.[^16] The one included trial that did show fat loss used six bouts a day for 12 weeks in adults with obesity.[^16]
+- **Cholesterol and triglycerides.** No significant changes in either meta-analysis.[^2][^16] Most participants started with healthy levels, leaving little room to improve.
+- **Blood pressure.** No significant change in the trials that measured it.[^2]
 - **Strength.** Little effect on maximal strength, at least with bodyweight exercises.
 
 In short, exercise snacks are a fitness tool, not a fat-loss or cholesterol tool.
@@ -168,8 +168,8 @@ If you are currently inactive, exercise snacks are one of the most time-efficien
 | --- | --- | --- | --- |
 | Aerobic fitness | 3 bouts a day of 20–30 s fast stair climbing (3–6 flights), at least 1 h apart, 3–5 days a week | Jenkins 2019[^5]; Yin 2024[^13]; Meng 2026[^16] | Inactive adults with access to stairs |
 | Aerobic fitness, no stairs | 3 × 20 s all-out on a bike, 1–4 h apart, 3 days a week | Little 2019[^6] | Anyone with a stationary bike |
-| Blood sugar after meals | About 6 × 1 min of brisk uphill walking or bodyweight moves, finishing 30 min before main meals | Francois 2014[^17] | People with insulin resistance (acute evidence only) |
-| Strength and balance with age | Twice a day, 5 exercises × 1 min (sit-to-stand, knee bends, calf raises, balance work) | Perkin 2019[^19]; Liang 2024[^20] | Older adults, especially if pre-frail |
+| Blood sugar after meals | About 6 × 1 min of hard uphill walking (around 90% of max heart rate) or bodyweight moves, finishing 30 min before main meals | Francois 2014[^17] | People with insulin resistance (acute evidence only) |
+| Strength and balance with age | Twice a day, 5 exercises × 1 min (sit-to-stand, knee bends, calf raises, balance work) | Perkin 2019[^20]; Liang 2024[^21] | Older adults, especially if pre-frail |
 | Everyday health | Turn daily tasks into a few 1-minute bursts: take stairs fast, walk briskly, carry the shopping | Stamatakis 2022–2025[^7][^11][^12] | Everyone, especially non-exercisers |
 
 A few practical points from the trials:
@@ -199,7 +199,7 @@ If you are older, have a heart condition or have not exercised in a long time, t
 [^16]: Meng, L., Li, Y., Chen, J., & Zheng, H. (2026). [Effects of exercise snacks on cardiorespiratory fitness, body composition, and blood lipids in adults across different age groups: a systematic review and meta-analysis](https://doi.org/10.1016/j.jnha.2026.100940). *The Journal of Nutrition, Health and Aging*, 30(10), 100940.
 [^17]: Francois, M. E., Baldi, J. C., Manning, P. J., Lucas, S. J. E., Hawley, J. A., Williams, M. J. A., & Cotter, J. D. (2014). ['Exercise snacks' before meals: a novel strategy to improve glycaemic control in individuals with insulin resistance](https://doi.org/10.1007/s00125-014-3244-6). *Diabetologia*, 57(7), 1437–1445.
 [^18]: Babir, F. J., Marcotte-Chénard, A., Sandilands, R. E., D'Amico, A., Falkenhain, K., Mulkewich, N., et al. (2026). [Exercise snacks performed in real-world settings reduce postprandial hyperglycaemia and glycaemic variability in individuals living with type 2 diabetes: a randomised crossover study](https://doi.org/10.1007/s00125-026-06741-2). *Diabetologia*, 69(8), 2200–2211.
-[^19]: Perkin, O. J., McGuigan, P. M., & Stokes, K. A. (2019). [Exercise snacking to improve muscle function in healthy older adults: a pilot study](https://doi.org/10.1155/2019/7516939). *Journal of Aging Research*, 2019, 7516939.
-[^20]: Liang, I. J., Perkin, O. J., Williams, S., McGuigan, P. M., Thompson, D., & Western, M. J. (2024). [The efficacy of 12-week progressive home-based strength and Tai-chi exercise snacking in older adults: a mixed-method exploratory randomised control trial](https://doi.org/10.14283/jfa.2024.32). *The Journal of Frailty & Aging*, 13(4), 572–581.
-[^21]: Fyfe, J. J., Dalla Via, J., Jansons, P., Scott, D., & Daly, R. M. (2022). [Feasibility and acceptability of a remotely delivered, home-based, pragmatic resistance 'exercise snacking' intervention in community-dwelling older adults: a pilot randomised controlled trial](https://doi.org/10.1186/s12877-022-03207-z). *BMC Geriatrics*, 22(1), 521.
-[^22]: Pinto, A. J., De Jong, N. P., Broussard, J. L., Simon, C., Mendez, C., Lange, A. H., Schreck, L., Pan, Z., Bessesen, D. H., & Bergouignan, A. (2026). [Interrupting prolonged sitting improves glucose regulation more than continuous walking in adults with overweight/obesity](https://doi.org/10.1002/oby.70349). *Obesity*.
+[^19]: Pinto, A. J., De Jong, N. P., Broussard, J. L., Simon, C., Mendez, C., Lange, A. H., Schreck, L., Pan, Z., Bessesen, D. H., & Bergouignan, A. (2026). [Interrupting prolonged sitting improves glucose regulation more than continuous walking in adults with overweight/obesity](https://doi.org/10.1002/oby.70349). *Obesity*.
+[^20]: Perkin, O. J., McGuigan, P. M., & Stokes, K. A. (2019). [Exercise snacking to improve muscle function in healthy older adults: a pilot study](https://doi.org/10.1155/2019/7516939). *Journal of Aging Research*, 2019, 7516939.
+[^21]: Liang, I. J., Perkin, O. J., Williams, S., McGuigan, P. M., Thompson, D., & Western, M. J. (2024). [The efficacy of 12-week progressive home-based strength and Tai-chi exercise snacking in older adults: a mixed-method exploratory randomised control trial](https://doi.org/10.14283/jfa.2024.32). *The Journal of Frailty & Aging*, 13(4), 572–581.
+[^22]: Fyfe, J. J., Dalla Via, J., Jansons, P., Scott, D., & Daly, R. M. (2022). [Feasibility and acceptability of a remotely delivered, home-based, pragmatic resistance 'exercise snacking' intervention in community-dwelling older adults: a pilot randomised controlled trial](https://doi.org/10.1186/s12877-022-03207-z). *BMC Geriatrics*, 22(1), 521.
