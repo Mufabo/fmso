@@ -1,6 +1,6 @@
 ---
 title: "Deploy a Kubernetes Cluster with kubeadm"
-date: 2026-11-22
+date: 2026-12-06
 draft: true
 description: "A step-by-step guide to building a three-node Kubernetes v1.37 cluster with kubeadm: node preparation, containerd and the cgroup driver, installing kubeadm, kubelet and kubectl from pkgs.k8s.io, kubeadm init with a config file, a Pod network, joining workers, smoke tests, and what to do when it goes wrong."
 summary: "kubeadm turns a handful of Linux machines into a conformant Kubernetes cluster in about half an hour. Here is every step, from swap and kernel modules to the first Pod, with an explanation of what each command actually does."
@@ -380,7 +380,7 @@ sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
 sudo chown $(id -u):$(id -g) $HOME/.kube/config
 ```
 
-`admin.conf` gives you a user in the `kubeadm:cluster-admins` group, bound to `cluster-admin`. Since v1.29 kubeadm also writes a `super-admin.conf` whose user is in `system:masters`, which bypasses RBAC entirely. Keep that one off your laptop; it's a break-glass credential.[^8] (More on why in [Authentication in Kubernetes](/posts/authentication-in-kubernetes/).)
+`admin.conf` gives you a user in the `kubeadm:cluster-admins` group, bound to `cluster-admin`. Since v1.29 kubeadm also writes a `super-admin.conf` whose user is in `system:masters`, which bypasses RBAC entirely. Keep that one off your laptop; it's a break-glass credential.[^8] (More on why in [Authentication in Kubernetes]({{< relref "20261121_authentication-in-kubernetes.md" >}}).)
 
 Now look:
 
