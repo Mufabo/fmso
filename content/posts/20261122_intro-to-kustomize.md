@@ -1,8 +1,8 @@
 ---
 title: "Intro to Kustomize: Template-Free Kubernetes Configuration"
-date: 2026-11-22
-draft: true
-description: "What Kustomize is, how bases and overlays work, the kustomization.yaml fields you'll use every day (resources, namespace, labels, images, replicas, patches, generators, components), the Kustomize v5 deprecations and how to migrate, how it compares to Helm, and how GitOps tools use it. With a hands-on lab that builds dev and prod overlays for one app."
+date: 2026-12-07
+draft: false
+description: "A practical intro to Kustomize: bases and overlays, the everyday kustomization.yaml fields, v5 migration, Helm vs Kustomize, and a hands-on lab."
 summary: "You have one app and three environments, and the YAML differs by a replica count, an image tag and a hostname. Kustomize handles that without a single template: plain manifests as a base, small overlays on top, and kubectl already has it built in."
 tags: ["kubernetes", "kustomize", "kubectl", "gitops", "configuration", "helm"]
 categories: ["Programming"]
@@ -193,7 +193,7 @@ spec:
 
 "Strategic" means it understands Kubernetes semantics: the `containers` list is merged by `name`, so this patch changes the `web` container and leaves any sidecars alone. A plain YAML merge would replace the whole list.
 
-A **JSON 6902 patch** is a list of precise operations, handy for things a merge can't express, like removing a field or changing an element by index:
+A **JSON 6902 patch** is a list of precise operations, handy when you want to address one exact spot, like changing or removing a list element by index, without restating the surrounding structure:
 
 ```yaml
 patches:
@@ -211,6 +211,8 @@ patches:
 (`~1` is how JSON Pointer escapes a `/` inside a key.)
 
 With a `target` selector, one patch can apply to many resources, for example adding a `securityContext` to every Deployment with `labelSelector: app.kubernetes.io/part-of=shop`.
+
+Patches have more depth (and more traps) than fits here: merge keys, deleting things, lists that get replaced instead of merged, and why custom resources behave differently. I've covered them in their own post: [Kustomize Patches]({{< relref "20261207_kustomize-patches.md" >}}).
 
 ### `configMapGenerator` and `secretGenerator`
 
@@ -252,7 +254,7 @@ replacements:
           - spec.template.spec.containers.[name=web].env.[name=API_HOST].value
 ```
 
-Because the source is read *after* other transformations, the value includes any prefix or suffix. This replaces the old `vars` field, deprecated in v5.0.0.[^9]
+Because the source is read *after* the other transformations in the same kustomization, the value includes that kustomization's prefix or suffix. It does **not** pick up a prefix added later by an overlay: if the base holds the `replacements` and `overlays/prod` adds `namePrefix: prod-`, the Service becomes `prod-api` while `API_HOST` stays `api`. Put the `replacements` in the outermost kustomization that renames things. This replaces the old `vars` field, deprecated in v5.0.0.[^9]
 
 ## Components: optional features
 
@@ -336,14 +338,15 @@ The rule of thumb many teams land on: **Helm to consume third-party software, Ku
 
 ```yaml
 helmCharts:
-  - name: ingress-nginx
-    repo: https://kubernetes.github.io/ingress-nginx
-    version: 4.11.3
-    releaseName: ingress
-    namespace: ingress-nginx
+  - name: cert-manager
+    repo: https://charts.jetstack.io
+    version: v1.21.3
+    releaseName: cert-manager
+    namespace: cert-manager
     valuesInline:
-      controller:
-        replicaCount: 2
+      crds:
+        enabled: true
+      replicaCount: 2
 ```
 
 ```bash
@@ -435,7 +438,7 @@ EOF
 kubectl kustomize base
 ```
 
-In the output, look at the ConfigMap's name (`web-config-<hash>`) and at the Deployment's `configMapRef`: Kustomize updated the reference to the hashed name. The `part-of` label is on both resources, but not in the selectors.
+In the output, look at the ConfigMap's name (`web-config-<hash>`) and at the Deployment's `configMapRef`: Kustomize updated the reference to the hashed name. The `part-of` label is on all three resources, but not in the selectors.
 
 **2. The dev overlay.** Its own namespace and a name prefix.
 

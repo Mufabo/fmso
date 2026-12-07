@@ -1,7 +1,7 @@
 ---
 title: "Using Kubernetes Service Account Tokens"
-date: 2026-11-07
-draft: true
+date: 2026-12-07
+draft: false
 description: "What Kubernetes service account tokens are, how Pods get them, how to use them inside and outside the cluster, how to validate and revoke them, and how to move off long-lived Secret-based tokens."
 summary: "Every Pod in Kubernetes gets an identity and a token to prove it. Here is what that token is, how it gets into your Pod, how to use it to talk to the API server and to other systems, and how to keep it short-lived and safe."
 tags: ["kubernetes", "security", "authentication", "service accounts", "rbac", "oidc"]
@@ -16,7 +16,7 @@ Everything here is based on Kubernetes v1.37, the current release at the time of
 
 ## Service accounts in one paragraph
 
-Kubernetes has two kinds of identity. *Users* are humans, and Kubernetes has no User object; people are authenticated by something outside the cluster, such as client certificates or an OIDC provider. *Service accounts* are for processes, and they are real API objects: namespaced, cheap to create, and meant to be created per application[^1]. Every namespace gets one called `default`, and a Pod that doesn't name a service account runs as that one[^2].
+Kubernetes has two kinds of identity. *Users* are humans, and Kubernetes has no User object; people are authenticated by something outside the cluster, such as client certificates or an OIDC provider. *Service accounts* are for processes, and they are real API objects: namespaced, cheap to create, and meant to be created per application.[^1] Every namespace gets one called `default`, and a Pod that doesn't name a service account runs as that one.[^2]
 
 A service account on its own can do nothing. What it is allowed to do is decided by RBAC: Roles and RoleBindings that grant permissions to the subject `system:serviceaccount:<namespace>:<name>`. The token only answers *who* you are; RBAC answers *what you may do*.
 
@@ -26,7 +26,7 @@ A service account token is a signed **JSON Web Token (JWT)**, so it's worth know
 
 ### What's a JWT?
 
-A JWT is a standard format for passing a set of facts, called *claims*, from one party to another in a way that can't be tampered with[^9]. It is a single string made of three parts, each base64url-encoded and separated by dots:
+A JWT is a standard format for passing a set of facts, called *claims*, from one party to another in a way that can't be tampered with.[^9] It is a single string made of three parts, each base64url-encoded and separated by dots:
 
 ```text
 eyJhbGciOiJSUzI1NiIsImtpZCI6Ik...  .  eyJhdWQiOlsiaHR0cHM6Ly9rdWJl...  .  Gk3pX0vQ2mR8...
@@ -47,11 +47,11 @@ Two properties matter for everything that follows:
 2. Verify the signature with that key.
 3. Check the claims: is `iss` the issuer I trust, is `aud` me, has `exp` passed?
 
-Kubernetes signs tokens with an asymmetric key, RSA or ECDSA (`RS256`, `ES256`, `ES384` or `ES512`)[^1]. Only the API server holds the private key; the public keys can be handed out freely, because they can verify tokens but not create them. That is what lets systems outside the cluster validate tokens without ever being able to forge one.
+Kubernetes signs tokens with an asymmetric key, RSA or ECDSA (`RS256`, `ES256`, `ES384` or `ES512`).[^1] Only the control plane holds the private key (the API server signs TokenRequest tokens; `kube-controller-manager` uses it for legacy Secret-based tokens); the public keys can be handed out freely, because they can verify tokens but not create them. That is what lets systems outside the cluster validate tokens without ever being able to forge one.
 
 ### Inside a service account token
 
-Decoded, the payload of a modern service account token looks like this[^1]:
+Decoded, the payload of a modern service account token looks like this:[^1]
 
 ```json
 {
@@ -85,8 +85,12 @@ The fields that matter:
 You can decode any token yourself by taking the middle segment:
 
 ```bash
-kubectl create token my-sa | jq -R 'split(".") | .[1] | @base64d | fromjson'
+kubectl create token my-sa \
+  | jq -R 'split(".")[1] | gsub("-";"+") | gsub("_";"/")
+           | . + ["","","==","="][length%4] | @base64d | fromjson'
 ```
+
+The extra steps are there because JWTs use base64**url**, which differs from standard base64 in two ways: it writes `-` and `_` instead of `+` and `/`, and it drops the trailing `=` padding. Recent `jq` releases tolerate the missing padding, and the JSON payload of a service account token practically never produces `-` or `_`, so a plain `@base64d` usually works. The longer version restores both and also works on older `jq` versions.
 
 Anyone who holds the token can use it until it expires. Treat it like a password.
 
@@ -96,21 +100,21 @@ Service account tokens used to work very differently, and the old way still haun
 
 **Before v1.22: Secret-based tokens.** For every service account, a controller created a Secret of type `kubernetes.io/service-account-token` holding a JWT with no expiry and no audience. Pods mounted that Secret. The token was valid as long as the Secret existed, which was usually forever, and anyone who could read Secrets in the namespace could copy it and use it from anywhere.
 
-**v1.22: bound tokens become the default.** The TokenRequest API and projected token volumes went stable[^3]. Pods now get tokens that are short-lived, have an audience, and are *bound* to the Pod: when the Pod is deleted, its tokens stop working.
+**v1.20 to v1.22: bound tokens become the default.** The TokenRequest API and projected token volumes went stable in v1.20, and mounting them into Pods automatically instead of the Secret went stable in v1.22.[^3] Pods now get tokens that are short-lived, have an audience, and are *bound* to the Pod: when the Pod is deleted, its tokens stop working.
 
-**v1.24: no more automatic Secrets.** The control plane stopped generating token Secrets for new service accounts[^4]. This is the change that surprised people after upgrades: the Secret their tooling used to read the token from simply wasn't there.
+**v1.24: no more automatic Secrets.** The control plane stopped generating token Secrets for new service accounts.[^4] This is the change that surprised people after upgrades: the Secret their tooling used to read the token from simply wasn't there.
 
-**v1.29 and v1.30: cleanup of old tokens.** The legacy token cleaner, stable since v1.30, marks auto-generated token Secrets as invalid after a year of disuse, and deletes them after another year[^1][^4].
+**v1.29 and v1.30: cleanup of old tokens.** The legacy token cleaner, stable since v1.30, marks auto-generated token Secrets as invalid after a year of disuse, and deletes them after another year.[^1][^4]
 
 The direction is clear: tokens should be short-lived, tied to something, and never stored if you can avoid it.
 
 ## How a Pod gets its token
 
-When you create a Pod, three components cooperate[^1]:
+When you create a Pod, three components cooperate:[^1]
 
 1. **The ServiceAccount admission controller** sets `spec.serviceAccountName` to `default` if you didn't set it, checks the service account exists, and (unless you opted out) adds a projected volume and mounts it into every container at `/var/run/secrets/kubernetes.io/serviceaccount`.
 2. **The kubelet** sees the projected volume and calls the **TokenRequest API** to get a token for that service account, bound to that Pod, with the API server as audience.
-3. **The kubelet keeps it fresh.** It rewrites the token file before it expires: when the token is older than 80% of its lifetime or older than 24 hours[^2].
+3. **The kubelet keeps it fresh.** It rewrites the token file before it expires: when the token is older than 80% of its lifetime or older than 24 hours.[^2]
 
 The injected volume looks like this:
 
@@ -142,11 +146,11 @@ So inside the container you find three files:
 └── namespace   # the Pod's namespace
 ```
 
-The token is bound to the Pod. The API server rejects it once the Pod is gone, or more precisely, 60 seconds after the Pod's deletion timestamp, even if finalizers keep the object around[^2].
+The token is bound to the Pod. The API server rejects it once the Pod is gone, or more precisely, 60 seconds after the Pod's deletion timestamp, even if finalizers keep the object around.[^2]
 
 ### Why `3607` seconds?
 
-That odd number is a compatibility trick. Plenty of older client code reads the token file once at startup and never again, which would break after an hour. When the API server sees the default request of 3607 seconds, and `--service-account-extend-token-expiration` is on (the default), it issues a token that actually lives much longer, but records a `warnafter` time in the private claims at roughly the one-hour mark. If a client keeps using the token after that point, the request still succeeds but is flagged in the audit log as a stale token. This gives you a way to find clients that don't reload their tokens, without breaking them. The fix on the client side is simple: **re-read the token file regularly**. Re-reading every few minutes is enough[^2].
+That odd number is a compatibility trick. Plenty of older client code reads the token file once at startup and never again, which would break after an hour. When the API server sees the default request of 3607 seconds, and `--service-account-extend-token-expiration` is on (the default), it issues a token that actually lives much longer (up to a year), but records a `warnafter` time in the private claims at roughly the one-hour mark. If a client keeps using the token after that point, the request still succeeds but is flagged in the audit log as a stale token. This gives you a way to find clients that don't reload their tokens, without breaking them. The fix on the client side is simple: **re-read the token file regularly**. Re-reading every few minutes is enough.[^2]
 
 ## Using the token from inside a Pod
 
@@ -162,7 +166,7 @@ if err != nil {
 clientset, err := kubernetes.NewForConfig(config)
 ```
 
-`client-go` re-reads the token file periodically, so rotation by the kubelet is handled for you[^5].
+`client-go` re-reads the token file periodically, so rotation by the kubelet is handled for you.[^5]
 
 ### By hand
 
@@ -243,7 +247,7 @@ kubectl auth can-i delete pods -n demo --as=system:serviceaccount:demo:pod-reade
 # no
 ```
 
-Note that `serviceAccountName` can only be set when a Pod is created. To change it, you change the template and let the Pods be replaced[^2].
+Note that `serviceAccountName` can only be set when a Pod is created. To change it, you change the template and let the Pods be replaced.[^2]
 
 ### Opting out
 
@@ -263,7 +267,7 @@ spec:
   automountServiceAccountToken: false
 ```
 
-If both are set, the Pod's value wins[^2]. A good default is: one service account per application, automounting off, and turned back on only for the workloads that need it.
+If both are set, the Pod's value wins.[^2] A good default is: one service account per application, automounting off, and turned back on only for the workloads that need it.
 
 "But that service account has no permissions" is not a good reason to leave the token mounted. The token still makes the caller an authenticated identity, a member of groups like `system:authenticated` and `system:serviceaccounts`, so anything granted to those groups applies, and an attacker can use it to explore what the cluster exposes. Permissions also drift: someone binds a role to `default` or to a shared service account to fix an unrelated problem, and every Pod using it quietly gains that access. Even read-only access to Pods, Services or ConfigMaps tells an attacker what else is running and where to go next. Turning automounting off removes the credential instead of relying on RBAC staying right forever.
 
@@ -297,7 +301,7 @@ spec:
               expirationSeconds: 7200
 ```
 
-This gives the container a token at `/var/run/secrets/tokens/vault-token` with `aud: ["vault"]`, valid for two hours and refreshed by the kubelet[^2]. The `path` value is simply a file name you choose: it is relative to the volume's `mountPath`, so the two together make up the full location, and your application (for Vault, the Kubernetes auth `token_path` setting) must be told to read the token from there. Because the audience is `vault`, the Kubernetes API server will refuse it, so even if Vault (or whoever holds the token) leaks it, it can't be used against your cluster. And the reverse: Vault should refuse tokens whose audience isn't `vault`.
+This gives the container a token at `/var/run/secrets/tokens/vault-token` with `aud: ["vault"]`, valid for two hours and refreshed by the kubelet.[^2] The `path` value is simply a file name you choose: it is relative to the volume's `mountPath`, so the two together make up the full location, and your application (for Vault, the Kubernetes auth `token_path` setting) must be told to read the token from there. Because the audience is `vault`, the Kubernetes API server will refuse it, so even if Vault (or whoever holds the token) leaks it, it can't be used against your cluster. And the reverse: Vault should refuse tokens whose audience isn't `vault`.
 
 This is the most important habit with service account tokens: **one audience per receiver**. Never send your API server token to a third party.
 
@@ -309,7 +313,7 @@ Sometimes the thing that needs a token isn't a Pod: a CI pipeline, a script on a
 
 ### Short-lived tokens with `kubectl create token`
 
-`kubectl create token` calls the TokenRequest API directly and prints a token[^2]:
+`kubectl create token` calls the TokenRequest API directly and prints a token:[^2]
 
 ```bash
 # Default lifetime (one hour)
@@ -336,11 +340,11 @@ kubectl auth whoami
 # Username: system:serviceaccount:deploy:ci-deployer
 ```
 
-Of course, *something* has to be allowed to create the token in the first place, which is the chicken-and-egg problem of CI. If your CI system can run inside the cluster, or your CI provider can federate with your cluster's OIDC issuer (see below), you can avoid storing any Kubernetes credential at all.
+Of course, *something* has to be allowed to create the token in the first place, which is the chicken-and-egg problem of CI. If your CI system can run inside the cluster, it can use its own Pod's token and you store nothing. For an external CI provider (GitHub Actions, GitLab CI and the like), the trust has to point the other way from the workload identity setup described below: instead of a cloud trusting your cluster's issuer, your cluster trusts the **CI provider's** OIDC issuer, configured through the API server's structured authentication configuration (or your cloud's IAM integration on a managed cluster). The CI job then presents its own short-lived OIDC token, no `kubectl create token` and no stored Kubernetes credential involved.
 
 ### Binding a token to an object
 
-Tokens from `kubectl create token` can be bound to a Pod, a Secret or a Node. The token then dies when that object is deleted[^1][^2]:
+Tokens from `kubectl create token` can be bound to a Pod, a Secret or a Node. The token then dies when that object is deleted:[^1][^2]
 
 ```bash
 # Valid until it expires or node-001 is deleted
@@ -349,11 +353,11 @@ kubectl create token node-agent -n monitoring \
   --bound-object-uid "$(kubectl get node node-001 -o jsonpath='{.metadata.uid}')"
 ```
 
-Binding to a **Secret** is a neat trick for revocation: create an empty Secret, bind a token to it, and when you want to kill the token, delete the Secret. Binding directly to a Node is stable since v1.33, and in v1.37 there is alpha support for binding to admission webhook configurations, used to authenticate the API server to webhooks[^1].
+Binding to a **Secret** is a neat trick for revocation: create an empty Secret, bind a token to it, and when you want to kill the token, delete the Secret. Binding directly to a Node is stable since v1.33, and in v1.37 there is alpha support for binding to admission webhook configurations, used to authenticate the API server to webhooks.[^1]
 
 ### Long-lived tokens, if you really must
 
-Some tools still expect a token that never expires. You can still get one, but now you have to ask for it explicitly by creating a Secret with an annotation[^2]:
+Some tools still expect a token that never expires. You can still get one, but now you have to ask for it explicitly by creating a Secret with an annotation:[^2]
 
 ```yaml
 apiVersion: v1
@@ -366,7 +370,7 @@ metadata:
 type: kubernetes.io/service-account-token
 ```
 
-The control plane fills in `token`, `ca.crt` and `namespace`. The token is valid until the Secret or the service account is deleted. Use this as a last resort, keep the RBAC tight, and don't add the Secret to the service account's `secrets` field, because then the legacy token cleaner treats it as auto-generated and may eventually invalidate it[^1].
+The control plane fills in `token`, `ca.crt` and `namespace`. The token is valid until the Secret or the service account is deleted. Use this as a last resort, keep the RBAC tight, and don't add the Secret to the service account's `secrets` field, because then the legacy token cleaner treats it as auto-generated and may eventually invalidate it.[^1]
 
 ## Validating tokens
 
@@ -374,7 +378,7 @@ If you are building the system that *receives* service account tokens, there are
 
 ### Ask the API server: TokenReview
 
-Send the token to the API server and it tells you whether it is valid and who it belongs to[^1]:
+Send the token to the API server and it tells you whether it is valid and who it belongs to:[^1]
 
 ```yaml
 apiVersion: authentication.k8s.io/v1
@@ -388,13 +392,13 @@ spec:
 kubectl create -o yaml -f tokenreview.yaml
 ```
 
-The response contains `authenticated: true` (or not), the username, groups, and extra information such as the bound Pod's name and UID and the token's `jti`. TokenReview is not stored anywhere, so `kubectl get tokenreview` won't work; it's a question, not an object. The caller needs RBAC permission to create TokenReviews (the built-in `system:auth-delegator` ClusterRole grants it).
+Setting `audiences` matters: leave it out and the API server checks the token against its *own* audience, so a perfectly valid Vault token comes back `authenticated: false`. The response contains `authenticated: true` (or not), the username, groups, and extra information such as the bound Pod's name and UID and the token's `jti`. TokenReview is not stored anywhere, so `kubectl get tokenreview` won't work; it's a question, not an object. The caller needs RBAC permission to create TokenReviews (the built-in `system:auth-delegator` ClusterRole grants it).
 
 The big advantage: TokenReview checks that the bound object **still exists**. A token for a deleted Pod fails here.
 
 ### Validate offline: OIDC discovery
 
-The alternative is to check the JWT signature yourself, which is what cloud providers do. The API server publishes what you need, in a format compatible with OpenID Connect[^2]:
+The alternative is to check the JWT signature yourself, which is what cloud providers do. The API server publishes what you need, in a format compatible with OpenID Connect:[^2]
 
 - `{issuer}/.well-known/openid-configuration`: the discovery document, pointing to the keys.
 - `/openid/v1/jwks`: the public keys that sign service account tokens.
@@ -404,9 +408,9 @@ kubectl get --raw /.well-known/openid-configuration | jq
 kubectl get --raw /openid/v1/jwks | jq
 ```
 
-A relying party fetches the keys, verifies the signature, then checks `iss`, `aud` and `exp`. Since many API servers aren't reachable from the internet, you can publish these two documents somewhere public (a bucket, a static site) and point `--service-account-jwks-uri` there. The issuer URL must use `https`.
+A relying party fetches the keys, verifies the signature, then checks `iss`, `aud` and `exp`. Since many API servers aren't reachable from the internet, you can publish these two documents somewhere public (a bucket, a static site) and point `--service-account-jwks-uri` there. The issuer URL must use `https`. If the relying party does reach the API server directly, note that anonymous requests to these endpoints get `403 Forbidden` by default: the `system:service-account-issuer-discovery` ClusterRole is bound only to service accounts, so you'd have to bind it to `system:unauthenticated` as well. Mirroring the documents to a public location is usually the cleaner option.
 
-There is a catch, and the documentation is explicit about it: **offline validation does not know whether the bound Pod still exists**. A token for a deleted Pod stays valid to an offline verifier until it expires[^1]. That's acceptable when tokens are short-lived, and it's one more reason to keep them that way. If you need the stronger guarantee, use TokenReview.
+There is a catch, and the documentation is explicit about it: **offline validation does not know whether the bound Pod still exists**. A token for a deleted Pod stays valid to an offline verifier until it expires.[^1] That's acceptable when tokens are short-lived, and it's one more reason to keep them that way. If you need the stronger guarantee, use TokenReview.
 
 ## Workload identity: trading tokens for cloud credentials
 
@@ -416,9 +420,9 @@ Offline validation is what makes **workload identity federation** possible. Inst
 2. The Pod sends that token to the cloud provider's token exchange endpoint.
 3. The provider fetches your cluster's JWKS, verifies the token, checks that `sub` matches the policy you wrote (for example "only `system:serviceaccount:payments:api`"), and returns short-lived cloud credentials.
 
-No long-lived cloud secret exists anywhere. Managed services such as EKS, GKE and AKS wire this up for you, but it is built on exactly the mechanism above and works with self-managed clusters too, as long as the discovery documents are reachable by the provider[^6].
+No long-lived cloud secret exists anywhere. Managed services such as EKS, GKE and AKS wire this up for you, but it is built on exactly the mechanism above and works with self-managed clusters too, as long as the discovery documents are reachable by the provider.[^6]
 
-The same idea now reaches image pulls. With service account tokens for kubelet image credential providers (beta and enabled by default since v1.34), the kubelet can hand a credential provider plugin a token bound to the Pod that is pulling the image, and the plugin exchanges it for registry credentials. Pull access then follows the workload's identity rather than the node's, and you don't need `imagePullSecrets` at all[^7].
+The same idea now reaches image pulls. With service account tokens for kubelet image credential providers (beta and enabled by default since v1.34), the kubelet can hand a credential provider plugin a token bound to the Pod that is pulling the image, and the plugin exchanges it for registry credentials. Pull access then follows the workload's identity rather than the node's, and you don't need `imagePullSecrets` at all.[^7]
 
 ## Threat model: how tokens get abused
 
@@ -436,10 +440,12 @@ Most of the advice in this post makes more sense from the attacker's side. Here 
 The first step is to find out what the token is allowed to do:
 
 ```bash
-kubectl auth can-i --list --token="$STOLEN_TOKEN"
+kubectl auth can-i --list --token="$STOLEN_TOKEN" -n "$TOKEN_NAMESPACE"
 ```
 
-Then they look for a way to get more. Several permissions are more powerful than they look[^8]:
+The `-n` matters: the check is evaluated per namespace, and without it `kubectl` uses the namespace from the local kubeconfig, not the token's. Permissions granted by a RoleBinding in the service account's home namespace (readable from the `kubernetes.io.namespace` claim) would otherwise stay hidden.
+
+Then they look for a way to get more. Several permissions are more powerful than they look:[^8]
 
 | Permission | Why it's dangerous |
 | --- | --- |
@@ -469,7 +475,7 @@ A short-lived token expires, so an attacker who wants to keep access turns it in
 
 ## Revoking tokens
 
-There is no "revoke this token" button. TokenRequest tokens aren't stored, so there is no list to remove them from[^1]. Your options, from narrowest to broadest:
+There is no "revoke this token" button. TokenRequest tokens aren't stored, so there is no list to remove them from.[^1] Your options, from narrowest to broadest:
 
 | Situation | What to do |
 | --- | --- |
@@ -478,6 +484,8 @@ There is no "revoke this token" button. TokenRequest tokens aren't stored, so th
 | A long-lived Secret-based token | Delete the Secret. |
 | Any token of a service account, including ones you can't track | Delete and re-create the service account. Its UID changes, which invalidates **every** token issued for it. |
 | The signing key itself is compromised | Rotate the service account signing key. This invalidates all tokens in the cluster. |
+
+One important caveat: rows one to four only work against verifiers that ask the API server, meaning the API server itself and TokenReview callers. A leaked token that is checked **offline** against your JWKS (a cloud provider's STS, Vault in JWT/OIDC mode, an internal service) stays valid there until it expires, no matter which Pod, Secret or service account you delete. Only rotating the signing key stops that.
 
 And the best option: keep lifetimes short so a leaked token is worthless soon anyway.
 
@@ -489,9 +497,9 @@ If your cluster has been upgraded from versions older than v1.24, it probably st
 kubectl get secrets -A --field-selector type=kubernetes.io/service-account-token
 ```
 
-The control plane tracks their use for you. Each one gets a `kubernetes.io/legacy-token-last-used` label with the date it was last used. The legacy token cleaner, part of `kube-controller-manager`, runs once a day and, for auto-generated tokens that aren't mounted by any Pod and haven't been used for a year, adds a `kubernetes.io/legacy-token-invalid-since` label. From then on, using the token fails. If nobody complains for another year, the Secret is deleted. Both periods are set with `--legacy-service-account-token-clean-up-period`[^1].
+The control plane tracks their use for you. Each one gets a `kubernetes.io/legacy-token-last-used` label with the date it was last used. The legacy token cleaner, part of `kube-controller-manager`, runs once a day and, for auto-generated tokens that aren't mounted by any Pod and haven't been used for a year, adds a `kubernetes.io/legacy-token-invalid-since` label. From then on, using the token fails. If nobody complains for another year, the Secret is deleted. Both periods are set with `--legacy-service-account-token-clean-up-period`.[^1]
 
-If something does break because of an invalidated token, the request is recorded with an audit annotation and the `invalid_legacy_auto_token_uses_total` metric goes up. Removing the `invalid-since` label re-enables the token temporarily, but the real fix is to move that client to a short-lived token[^1].
+If something does break because of an invalidated token, the request is recorded with an audit annotation and the `invalid_legacy_auto_token_uses_total` metric goes up. Removing the `invalid-since` label re-enables the token temporarily, but the real fix is to move that client to a short-lived token.[^1]
 
 A quick sweep:
 
@@ -512,7 +520,7 @@ kubectl get secrets -A \
 - **Prefer `kubectl create token` and federation** over long-lived Secret-based tokens. If you must create one, document why.
 - **Use TokenReview** when you need to know a bound object still exists; offline validation can't tell you.
 - **Audit and remove legacy token Secrets** in clusters that predate v1.24.
-- **Protect the signing key.** Since v1.36 the API server can delegate signing to an external signer, such as an HSM or cloud KMS, so the private key never sits on the control plane's disk[^1].
+- **Protect the signing key.** The API server can delegate signing to an external signer, such as an HSM or cloud KMS, via `--service-account-signing-endpoint`, so the private key never sits on the control plane's disk. The feature first appeared in v1.32; check its maturity in your version before relying on it.[^1]
 
 ## Bottom line
 
@@ -526,7 +534,7 @@ kubectl get secrets -A \
 
 [^1]: [Managing Service Accounts](https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/), Kubernetes documentation: bound tokens, private claims, TokenReview, the token volume, legacy token cleanup, revocation and external signing.
 [^2]: [Configure Service Accounts for Pods](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/), Kubernetes documentation: automounting, `kubectl create token`, long-lived tokens, token projection, kubelet refresh and service account issuer discovery.
-[^3]: [KEP-1205: Bound Service Account Tokens](https://www.kubernetes.dev/resources/keps/1205/), Kubernetes Enhancement Proposal: the TokenRequest API and projected token volumes, stable in v1.22.
+[^3]: [KEP-1205: Bound Service Account Tokens](https://www.kubernetes.dev/resources/keps/1205/), Kubernetes Enhancement Proposal: the TokenRequest API and projected token volumes (stable in v1.20), and mounting bound tokens into Pods by default (stable in v1.22).
 [^4]: [KEP-2799: Reduction of Secret-based Service Account Tokens](https://www.kubernetes.dev/resources/keps/2799/), Kubernetes Enhancement Proposal: ending auto-generated token Secrets and cleaning up unused ones.
 [^5]: [Accessing the Kubernetes API from a Pod](https://kubernetes.io/docs/tasks/run-application/access-api-from-pod/), Kubernetes documentation.
 [^6]: [Workload identity](https://docs.cloud.google.com/anthos/clusters/docs/multi-cloud/aws/concepts/workload-identity), Google Cloud documentation: how a cluster's built-in OIDC provider and projected tokens are used for identity federation.

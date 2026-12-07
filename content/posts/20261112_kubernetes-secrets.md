@@ -1,7 +1,7 @@
 ---
 title: "Secrets in Kubernetes"
-date: 2026-11-12
-draft: true
+date: 2026-12-07
+draft: false
 description: "What Kubernetes Secrets are, how they are stored and delivered to Pods, why base64 is not encryption, how to encrypt them at rest with KMS v2, how to lock down access, and when to reach for Sealed Secrets, SOPS, External Secrets Operator or the Secrets Store CSI Driver."
 summary: "A Kubernetes Secret is a convenient place to keep a password, but out of the box it is neither encrypted nor very private. Here is how Secrets actually work, where they leak, and how to make them worthy of the name."
 tags: ["kubernetes", "security", "secrets", "encryption", "kms", "rbac", "gitops"]
@@ -16,7 +16,7 @@ Everything here is based on Kubernetes v1.37, the current release at the time of
 
 ## What a Secret is
 
-A Secret is a namespaced API object that holds a small amount of sensitive data as key-value pairs[^1]. It works much like a ConfigMap; the difference is intent, and a handful of extra precautions Kubernetes takes because of that intent.
+A Secret is a namespaced API object that holds a small amount of sensitive data as key-value pairs.[^1] It works much like a ConfigMap; the difference is intent, and a handful of extra precautions Kubernetes takes because of that intent.
 
 ```yaml
 apiVersion: v1
@@ -30,7 +30,7 @@ data:
   password: czNjcjN0LXBhc3M=  # "s3cr3t-pass"
 ```
 
-Values in `data` must be base64-encoded. If you'd rather write plain text, use `stringData`; the API server merges it into `data` on write, and `stringData` wins if a key is in both[^1].
+Values in `data` must be base64-encoded. If you'd rather write plain text, use `stringData`; the API server merges it into `data` on write, and `stringData` wins if a key is in both.[^1]
 
 ```yaml
 stringData:
@@ -40,13 +40,13 @@ stringData:
 
 A few constraints worth knowing:
 
-- **Size.** A single Secret is limited to 1 MiB, to keep the API server and kubelets from running out of memory. A ResourceQuota can cap how many Secrets a namespace may have[^1].
+- **Size.** A single Secret is limited to 1 MiB, to keep the API server and kubelets from running out of memory. A ResourceQuota can cap how many Secrets a namespace may have.[^1]
 - **Names.** Keys may contain only alphanumerics, `-`, `_` and `.`.
 - **Namespaces.** A Pod can only use Secrets from its own namespace.
 
 ### Base64 is not encryption
 
-This is the single most common misunderstanding, so it deserves its own heading. Base64 is a way of writing bytes as text. It exists so that binary data such as a certificate can sit inside JSON or YAML. It has no key and protects nothing[^2]:
+This is the single most common misunderstanding, so it deserves its own heading. Base64 is a way of writing bytes as text. It exists so that binary data such as a certificate can sit inside JSON or YAML. It has no key and protects nothing:[^2]
 
 ```bash
 kubectl get secret db-credentials -n shop -o jsonpath='{.data.password}' | base64 -d
@@ -57,7 +57,7 @@ If you can read the Secret object, you can read the secret.
 
 ### Built-in types
 
-The `type` field tells Kubernetes (and humans) what's inside, and for some types the API server checks that the expected keys exist[^1]:
+The `type` field tells Kubernetes (and humans) what's inside, and for some types the API server checks that the expected keys exist:[^1]
 
 | Type | Used for |
 | --- | --- |
@@ -66,7 +66,7 @@ The `type` field tells Kubernetes (and humans) what's inside, and for some types
 | `kubernetes.io/dockerconfigjson` | Registry credentials for pulling images. |
 | `kubernetes.io/basic-auth` | `username` and `password`. |
 | `kubernetes.io/ssh-auth` | An `ssh-privatekey`. |
-| `kubernetes.io/service-account-token` | Legacy long-lived service account tokens. Avoid; see my post on service account tokens. |
+| `kubernetes.io/service-account-token` | Legacy long-lived service account tokens. Avoid; see my post on [service account tokens]({{< relref "20261107_kubernetes-service-account-tokens.md" >}}). |
 | `bootstrap.kubernetes.io/token` | Node bootstrap tokens, used by kubeadm. |
 
 You can also invent your own type. Convention is to prefix it with a domain you own, for example `example.com/payment-api-key`.
@@ -124,14 +124,14 @@ spec:
 
 Each key becomes a file: `/etc/secrets/db/username` and `/etc/secrets/db/password`. Use `items` to pick specific keys or rename them.
 
-What happens behind the scenes matters for security[^1]:
+What happens behind the scenes matters for security:[^1]
 
 - A Secret is only sent to a node if a Pod scheduled there needs it.
 - The kubelet writes the data to a **tmpfs**, a RAM-backed filesystem, so it never touches the node's disk.
 - When the Pod is deleted, the kubelet deletes its copy.
-- When the Secret changes, the kubelet updates the files in place, eventually. The delay is the kubelet sync period plus its cache delay, so think "within a minute or two", not instantly.
+- When the Secret changes, the kubelet updates the files, eventually. It doesn't overwrite them: it writes a new timestamped directory and atomically swaps a `..data` symlink to point at it, so an application never reads a half-written file. If you use a file watcher (inotify, fsnotify), watch the directory, not the individual file path. The delay is the kubelet sync period plus its cache delay, so think "within a minute or two", not instantly.
 
-One catch: a Secret mounted with `subPath` is **never** updated[^1]. If you rotate a credential and your app reads it through a `subPath` mount, the Pod keeps the old value until it restarts.
+One catch: a Secret mounted with `subPath` is **never** updated.[^1] If you rotate a credential and your app reads it through a `subPath` mount, the Pod keeps the old value until it restarts.
 
 ### As environment variables
 
@@ -161,11 +161,11 @@ My rule of thumb: prefer files, and use environment variables only when the appl
 
 ### Required or optional
 
-By default a referenced Secret must exist. If it doesn't, the Pod's containers won't start, and the kubelet keeps retrying and reports an Event[^1]. Mark a reference `optional: true` if the application can run without it. If the Secret exists but a referenced key is missing, the Pod fails at startup.
+By default a referenced Secret, and every key you reference in it, must exist. If either is missing, the Pod's containers won't start, and the kubelet keeps retrying and reports an Event.[^1] Mark a reference `optional: true` if the application can run without it: a missing Secret or key is then simply skipped, with no file or environment variable created.
 
 ### Only the containers that need it
 
-Mounts and env references are per container. If a Pod has a web server and a signing sidecar, give the key only to the signer. A file-read bug in the web server then can't expose it[^1][^2]. This is cheap isolation and easy to forget.
+Mounts and env references are per container. If a Pod has a web server and a signing sidecar, give the key only to the signer. A file-read bug in the web server then can't expose it.[^1][^2] This is cheap isolation and easy to forget.
 
 ### Immutable Secrets
 
@@ -179,7 +179,7 @@ stringData:
   password: s3cr3t-pass
 ```
 
-Setting `immutable: true` means the data can't be changed, only deleted and recreated, and the change can't be undone[^1]. Two benefits: nobody can break running applications with an accidental edit, and the kubelet stops watching the Secret, which takes real load off the API server in large clusters.
+Setting `immutable: true` means the data can't be changed, only deleted and recreated, and `immutable` can't be flipped back to `false`.[^1] Two benefits: nobody can break running applications with an accidental edit, and the kubelet stops watching the Secret, which takes real load off the API server in large clusters.
 
 Immutable Secrets pair well with versioned names (`db-credentials-v7`). To rotate, create `-v8` and update the Deployment, which triggers a normal rolling update that you can roll back. Kustomize's `secretGenerator` does exactly this for you by appending a content hash to the name.
 
@@ -201,7 +201,7 @@ The rest of the post works through this table from the bottom of the stack up.
 
 ## Encrypting Secrets at rest
 
-By default the API server writes resources to etcd exactly as they are; the default "encryption provider" is `identity`, which means none[^3]. Anyone with a copy of the etcd data directory or a snapshot can read every Secret. You can check for yourself on a kubeadm cluster:
+By default the API server writes resources to etcd exactly as they are; the default "encryption provider" is `identity`, which means none.[^3] Anyone with a copy of the etcd data directory or a snapshot can read every Secret. You can check for yourself on a kubeadm cluster:
 
 ```bash
 ETCDCTL_API=3 etcdctl \
@@ -215,9 +215,9 @@ If you can see `s3cr3t-pass` in the output, your Secrets are not encrypted.
 
 ### The EncryptionConfiguration
 
-Encryption at rest is configured by a file passed to the API server with `--encryption-provider-config`. It lists, for each resource type, an ordered set of providers. The **first** provider encrypts new writes; all of them are tried, in order, to decrypt reads[^3].
+Encryption at rest is configured by a file passed to the API server with `--encryption-provider-config`. It lists, for each resource type, an ordered set of providers. The **first** provider encrypts new writes; all of them are tried, in order, to decrypt reads.[^3]
 
-The available providers are[^3]:
+The available providers are:[^3]
 
 | Provider | What it does | Verdict |
 | --- | --- | --- |
@@ -228,13 +228,15 @@ The available providers are[^3]:
 | `kms` v1 | Envelope encryption via an external KMS. | Deprecated since v1.28. |
 | `kms` v2 | Envelope encryption via an external KMS. | Stable since v1.29. **The one to use.** |
 
-The non-KMS providers have one shared weakness: the encryption key lives in a file on every control plane node. That protects you if someone steals an etcd backup, but not if someone gets onto a control plane host, because the key is right there next to the data[^3].
+The non-KMS providers have one shared weakness: the encryption key lives in a file on every control plane node. That protects you if someone steals an etcd backup, but not if someone gets onto a control plane host, because the key is right there next to the data.[^3]
 
 ### KMS v2 and envelope encryption
 
-The KMS provider uses **envelope encryption**. Kubernetes encrypts each resource with a **data encryption key (DEK)** using AES-GCM, and the DEK itself is encrypted by a **key encryption key (KEK)** that never leaves your KMS: a cloud KMS, Vault, or an HSM. etcd stores the ciphertext together with the encrypted DEK. To decrypt, the API server asks the KMS to unwrap the DEK[^3][^4].
+The KMS provider uses **envelope encryption**: data is encrypted locally with a **data encryption key (DEK)** using AES-GCM, and the key material behind it is protected by a **key encryption key (KEK)** that never leaves your KMS: a cloud KMS, Vault, or an HSM.[^3][^4]
 
-An attacker now needs both a copy of etcd **and** access to your KMS. KMS v2 also fixed v1's performance problem: instead of calling the KMS for every single write, the API server derives a fresh DEK per encryption from a seed, and only goes back to the KMS when the KEK rotates[^3].
+KMS v1 did this naively, with a fresh DEK per write that the KMS had to wrap, and on every cold read unwrap again. KMS v2 is smarter. The API server generates a random **DEK seed**, has the KMS encrypt that seed once, and derives a unique DEK for each write locally from the seed plus a random salt. etcd stores the ciphertext, the salt and the encrypted seed. On reads the API server asks the KMS to unwrap the seed once, caches it, and derives each DEK itself. That's why KMS v2 doesn't flood the KMS with decrypt calls when the API server loads every Secret into its cache at startup, and only goes back to the KMS when the seed or KEK rotates.[^3]
+
+Either way, an attacker now needs both a copy of etcd **and** access to your KMS.
 
 The API server talks to a **KMS plugin** over a local Unix socket. The plugin is usually a static Pod or systemd service on each control plane node, provided by your KMS vendor. Managed services like EKS, GKE and AKS set this up for you; on EKS, recent versions encrypt API data with KMS by default.
 
@@ -263,7 +265,7 @@ Then point the API server at it, in `/etc/kubernetes/manifests/kube-apiserver.ya
 - --encryption-provider-config-automatic-reload=true
 ```
 
-and mount `/etc/kubernetes/enc` into the static Pod. With automatic reload on, the API server picks up config changes within about a minute, so you can rotate keys without restarts[^3]. If you have several control plane nodes, the config must be identical on all of them, or some API servers won't be able to read what others wrote.
+and mount `/etc/kubernetes/enc` into the static Pod. With automatic reload on, the API server picks up config changes within about a minute, so you can rotate keys without restarts.[^3] If you have several control plane nodes, the config must end up identical on all of them, or some API servers won't be able to read what others wrote. Roll it out in two steps: first add the KMS provider *below* `identity` on every API server, so all of them can decrypt KMS-encrypted data, and only then move it to the top so new writes get encrypted. Doing it the other way round on one node at a time briefly lets one API server write Secrets its peers can't read.
 
 ### Encrypting what's already there
 
@@ -273,7 +275,7 @@ Enabling encryption only affects **new writes**. Existing Secrets stay in plain 
 kubectl get secrets --all-namespaces -o json | kubectl replace -f -
 ```
 
-It's safe to run more than once; conflicts just mean you retry[^3]. Then verify with `etcdctl` again: the stored value should now start with a prefix like `k8s:enc:kms:v2:my-kms:`.
+It's safe to run more than once; conflicts just mean you retry.[^3] Then verify with `etcdctl` again: the stored value should now start with a prefix like `k8s:enc:kms:v2:my-kms:`.
 
 Once you're sure everything is encrypted, remove the `identity` entry. From then on the API server refuses to read plain-text Secrets, which catches anything that slipped through.
 
@@ -281,16 +283,16 @@ Once you're sure everything is encrypted, remove the `identity` entry. From then
 
 It protects etcd and its backups. It does nothing against someone who can read Secrets **through the API server**, because the API server decrypts for any authorized caller. That's the job of the next section.
 
-While you're at it, the docs suggest a few etcd hygiene items: only cluster administrators should reach etcd at all, peer traffic between etcd members should use TLS, and disks that held etcd data should be wiped when retired[^2].
+While you're at it, the docs suggest a few etcd hygiene items: only cluster administrators should reach etcd at all, peer traffic between etcd members should use TLS, and disks that held etcd data should be wiped when retired.[^2]
 
 ## Locking down access with RBAC
 
 ### Reading Secrets
 
-The obvious permissions are `get`, `list` and `watch` on `secrets`. Two things are less obvious[^2][^5]:
+The obvious permissions are `get`, `list` and `watch` on `secrets`. Two things are less obvious:[^2][^5]
 
 - **`list` is as good as `get`.** A list response contains the full objects, data included, not just their names. Granting `list` on Secrets in a namespace means granting read access to all of them. The same goes for `watch`.
-- **`resourceNames` don't restrict `list`.** You can scope `get` to a single named Secret, but a `list` request can't be filtered that way.
+- **`resourceNames` only help `list` if the client asks for one name.** A rule with `resourceNames` does apply to `list` and `watch`, but only to requests that carry a `metadata.name=<name>` field selector; a plain `kubectl get secrets` is denied. Grant `list` or `watch` *without* `resourceNames` and you've granted every Secret in the namespace.
 
 So, for people and workloads that need a specific Secret through the API:
 
@@ -311,7 +313,7 @@ Most applications don't need API access to Secrets at all: they get them through
 
 ### Creating Pods is reading Secrets
 
-This one surprises people. A user who can't `get` a single Secret but **can create Pods** in a namespace can simply start a Pod that mounts any Secret there and prints it[^1][^2]:
+This one surprises people. A user who can't `get` a single Secret but **can create Pods** in a namespace can simply start a Pod that mounts any Secret there and prints it:[^1][^2]
 
 ```yaml
 apiVersion: v1
@@ -337,31 +339,28 @@ The same applies to anyone who can create Deployments, Jobs, CronJobs, StatefulS
 
 ### Privileged containers and nodes
 
-A container running with `privileged: true` can read every Secret used by any Pod on its node[^1]. Pod Security Admission at the `baseline` or `restricted` level blocks privileged Pods in application namespaces, which closes that hole.
+A container running with `privileged: true` can read every Secret used by any Pod on its node.[^1] Pod Security Admission at the `baseline` or `restricted` level blocks privileged Pods in application namespaces, which closes that hole.
 
 ### Audit
 
-Turn on API audit logging for Secrets at the `Metadata` level (never `Request` or `RequestResponse`, or the audit log becomes a copy of your Secrets). The Kubernetes docs suggest alerting on patterns such as one identity reading many Secrets in a short time[^2].
+Turn on API audit logging for Secrets at the `Metadata` level (never `Request` or `RequestResponse`, or the audit log becomes a copy of your Secrets). The Kubernetes docs suggest alerting on patterns such as one identity reading many Secrets in a short time.[^2]
 
 ## Keeping secrets out of Git
 
-GitOps wants every resource in Git. A Secret manifest in Git is a secret in Git, readable by everyone with access to the repository, and it stays in the history after you delete it[^2]. There are two broad ways out: store an **encrypted** version in Git, or store only a **reference** in Git and keep the value somewhere else.
+GitOps wants every resource in Git. A Secret manifest in Git is a secret in Git, readable by everyone with access to the repository, and it stays in the history after you delete it.[^2] There are two broad ways out: store an **encrypted** version in Git, or store only a **reference** in Git and keep the value somewhere else.
 
-One more trap first: if you `kubectl apply` a Secret with client-side apply, kubectl stores the whole manifest, values included, in the `kubectl.kubernetes.io/last-applied-configuration` annotation. Anyone who can see the object's metadata can then see the data. Use server-side apply (`kubectl apply --server-side`) or create Secrets another way.
+One more trap first: if you `kubectl apply` a Secret with client-side apply, kubectl stores the whole manifest, values included, in the `kubectl.kubernetes.io/last-applied-configuration` annotation. RBAC has no "metadata only" permission, so this doesn't hand the values to anyone who couldn't read the Secret anyway. The danger is elsewhere: tools that carefully redact `.data` but print annotations verbatim (dashboards, loggers, support bundles), and stale copies, because a later change to `.data` by `kubectl patch` or a controller leaves the old value sitting in the annotation. Use server-side apply (`kubectl apply --server-side`) or create Secrets another way.
 
 ### Sealed Secrets: encrypt for the cluster
 
-Sealed Secrets, originally from Bitnami, has two parts: a controller in the cluster that holds a private key, and a CLI, `kubeseal`, that encrypts Secrets with the matching public key[^6]. Only the controller can decrypt.
+Sealed Secrets, originally from Bitnami, has two parts: a controller in the cluster that holds a private key, and a CLI, `kubeseal`, that encrypts Secrets with the matching public key.[^6] Only the controller can decrypt.
 
 ```bash
 # Write a normal Secret, but don't apply it
 kubectl create secret generic db-credentials -n shop \
   --from-literal=password='s3cr3t-pass' \
-  --dry-run=client -o yaml > secret.yaml
-
-# Seal it, then throw the original away
-kubeseal --format yaml < secret.yaml > sealed-secret.yaml
-rm secret.yaml
+  --dry-run=client -o yaml \
+  | kubeseal --format yaml > sealed-secret.yaml
 ```
 
 The result is safe to commit:
@@ -383,7 +382,7 @@ Trade-offs: the secret value is still in Git, just encrypted, so anyone who ever
 
 ### SOPS: encrypt the file
 
-SOPS encrypts the *values* of a YAML or JSON file while leaving the keys readable, so diffs and reviews still make sense[^9]. It works with age keys, PGP, or cloud KMS keys:
+SOPS encrypts the *values* of a YAML or JSON file while leaving the keys readable, so diffs and reviews still make sense.[^7] It works with age keys, PGP, or cloud KMS keys:
 
 ```bash
 sops --encrypt \
@@ -396,9 +395,9 @@ Flux can decrypt SOPS files natively during reconciliation, and Argo CD and Helm
 
 ### External Secrets Operator: reference, don't store
 
-External Secrets Operator (ESO) takes the other approach: the secret lives in a proper secret manager (Vault, AWS Secrets Manager, Google Secret Manager, Azure Key Vault, and many more), and Git contains only a pointer to it[^7]. ESO reads the value and writes a Kubernetes Secret, and keeps it in sync on a schedule.
+External Secrets Operator (ESO) takes the other approach: the secret lives in a proper secret manager (Vault, AWS Secrets Manager, Google Secret Manager, Azure Key Vault, and many more), and Git contains only a pointer to it.[^8] ESO reads the value and writes a Kubernetes Secret, and keeps it in sync on a schedule.
 
-First, a SecretStore that says how to reach the backend. Here, Vault, authenticating with the namespace's service account token:
+First, a SecretStore that says how to reach the backend. Here, Vault, authenticating as a dedicated service account in that namespace (`shop-eso`):
 
 ```yaml
 apiVersion: external-secrets.io/v1
@@ -448,7 +447,7 @@ Notice the authentication: no static Vault token stored anywhere. ESO presents a
 
 ### Secrets Store CSI Driver: skip the Secret object
 
-The Secrets Store CSI Driver, a Kubernetes SIG project, goes one step further. It mounts secrets from an external store directly into the Pod as a volume, so no Secret object needs to exist in etcd at all[^8]. Each backend has a provider plugin (AWS, Azure, GCP, Vault and others).
+The Secrets Store CSI Driver, a Kubernetes SIG project, goes one step further. It mounts secrets from an external store directly into the Pod as a volume, so no Secret object needs to exist in etcd at all.[^9] Each backend has a provider plugin (AWS, Azure, GCP, Vault and others).
 
 ```yaml
 apiVersion: secrets-store.csi.x-k8s.io/v1
@@ -499,17 +498,17 @@ The value is fetched when the Pod starts, using the Pod's own service account id
 | Sealed Secrets | Yes, encrypted | Yes | Re-seal and commit | No |
 | SOPS | Yes, encrypted | Yes | Re-encrypt and commit | Optional (KMS keys) |
 | External Secrets Operator | No | Yes | Automatic, in the store | Yes |
-| Secrets Store CSI Driver | No | No (unless synced) | Automatic, in the store | Yes |
+| Secrets Store CSI Driver | No | No (unless synced) | At Pod start; live updates need `--enable-secret-rotation` | Yes |
 
 For a homelab or a small team without a secret manager, Sealed Secrets or SOPS is a big step up from nothing for very little effort. Once you have a real secret manager, ESO is the most compatible choice, because applications keep consuming normal Secrets. The CSI driver is for when "this value must never be in etcd" is a hard requirement.
 
 ## The best secret is no secret
 
-Many credentials in Kubernetes Secrets don't need to exist at all. The Kubernetes docs list alternatives to Secrets, and they mostly come down to **identity instead of passwords**[^1]:
+Many credentials in Kubernetes Secrets don't need to exist at all. The Kubernetes docs list alternatives to Secrets, and they mostly come down to **identity instead of passwords**:[^1]
 
 - **Workload identity for cloud access.** Instead of an AWS access key in a Secret, the Pod presents its projected service account token to the cloud provider and gets short-lived credentials back. EKS, GKE and AKS all support this, and it works for self-managed clusters too.
-- **Service account tokens for in-cluster services.** If both sides run in the cluster, the client can authenticate with a projected token with a custom audience, and the server validates it with TokenReview. (I covered this in detail in my post on service account tokens.)
-- **Credential providers for image pulls.** Instead of `imagePullSecrets` with a long-lived registry password, a kubelet credential provider plugin fetches pull credentials on demand[^10]. Since v1.34 it can even use the Pod's service account token, so pull access follows the workload.
+- **Service account tokens for in-cluster services.** If both sides run in the cluster, the client can authenticate with a projected token with a custom audience, and the server validates it with TokenReview. (I covered this in detail in my post on [service account tokens]({{< relref "20261107_kubernetes-service-account-tokens.md" >}}).)
+- **Credential providers for image pulls.** Instead of `imagePullSecrets` with a long-lived registry password, a kubelet credential provider plugin fetches pull credentials on demand.[^10] Since v1.34 it can even use the Pod's service account token, so pull access follows the workload.
 - **Certificates from cert-manager or a custom signer** for TLS and mTLS, issued and renewed automatically.
 - **Dynamic database credentials** from Vault, created per Pod with a short TTL, so a leaked password expires on its own.
 
@@ -553,7 +552,7 @@ Each of these turns a long-lived, copyable secret into something short-lived and
 [^4]: [Using a KMS provider for data encryption](https://kubernetes.io/docs/tasks/administer-cluster/kms-provider/), Kubernetes documentation: KMS v2 configuration and envelope encryption.
 [^5]: [Role Based Access Control Good Practices](https://kubernetes.io/docs/concepts/security/rbac-good-practices/), Kubernetes documentation: risks of `list` and `watch` on Secrets and of workload creation.
 [^6]: [Sealed Secrets](https://github.com/bitnami-labs/sealed-secrets), GitHub: controller and `kubeseal` CLI for one-way encrypted Secrets.
-[^7]: [External Secrets Operator](https://external-secrets.io/latest/), project documentation: SecretStore, ExternalSecret and supported providers.
-[^8]: [Kubernetes Secrets Store CSI Driver](https://secrets-store-csi-driver.sigs.k8s.io/), Kubernetes SIGs documentation: SecretProviderClass, providers and sync-to-Secret.
-[^9]: [SOPS: Secrets OPerationS](https://getsops.io/), project documentation: encrypting YAML and JSON values with age, PGP and cloud KMS.
+[^7]: [SOPS: Secrets OPerationS](https://getsops.io/), project documentation: encrypting YAML and JSON values with age, PGP and cloud KMS.
+[^8]: [External Secrets Operator](https://external-secrets.io/latest/), project documentation: SecretStore, ExternalSecret and supported providers.
+[^9]: [Kubernetes Secrets Store CSI Driver](https://secrets-store-csi-driver.sigs.k8s.io/), Kubernetes SIGs documentation: SecretProviderClass, providers and sync-to-Secret.
 [^10]: [Configure a kubelet image credential provider](https://kubernetes.io/docs/tasks/administer-cluster/kubelet-credential-provider/), Kubernetes documentation.

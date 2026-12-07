@@ -1,7 +1,7 @@
 ---
 title: "Helm for Kubernetes: Charts, Releases and Templates Explained"
-date: 2026-11-11
-draft: true
+date: 2026-12-07
+draft: false
 description: "A practical introduction to Helm 4, the Kubernetes package manager: what charts, releases and values are, how to install and upgrade applications, how to write your own chart, and what changed from Helm 3."
 summary: "Helm turns a pile of Kubernetes YAML into a versioned, configurable package you can install, upgrade and roll back with one command. Here is how it works, how to write your own chart, and what Helm 4 changes."
 tags: ["kubernetes", "helm", "packaging", "deployment", "platform engineering"]
@@ -12,7 +12,7 @@ Deploying a real application to Kubernetes rarely means one manifest. A typical 
 
 Helm is the tool most of the ecosystem settled on to solve this. It calls itself the package manager for Kubernetes: it bundles manifests into a **chart**, lets you configure the chart with **values**, and tracks each installation as a **release** that you can upgrade and roll back.
 
-This post covers Helm 4 (4.3.1 at the time of writing). Helm 4.0.0 was released at KubeCon in November 2025, the first new major version in six years.[^1] If you still run Helm 3, see the section on upgrading near the end: its support is winding down.
+This post covers Helm 4 (4.3.3 at the time of writing). Helm 4.0.0 was released at KubeCon in November 2025, the first new major version in six years.[^1] If you still run Helm 3, see the section on upgrading near the end: its support is winding down.
 
 ## The three core concepts
 
@@ -108,7 +108,7 @@ ingress:
 helm install demo oci://ghcr.io/stefanprodan/charts/podinfo -n demo -f demo-values.yaml
 ```
 
-Values are merged in a fixed order, later sources winning: the chart's `values.yaml`, then each `-f` file in order, then `--set` flags.[^6] A common pattern is a shared `values.yaml` plus one small file per environment:
+Values are merged in a fixed order, later sources winning: the chart's `values.yaml`, then each `-f` file in order, then `--set` flags.[^6] Maps are merged deeply across these sources, but **lists are replaced**: if `prod.yaml` sets `ingress.hosts`, it replaces the whole list from the shared file rather than adding to it. A common pattern is a shared `values.yaml` plus one small file per environment:
 
 ```bash
 helm upgrade --install demo ./chart -f values/common.yaml -f values/prod.yaml
@@ -144,7 +144,7 @@ Two flags save a lot of grief in automation:
 - `helm upgrade --install` installs the release if it doesn't exist and upgrades it if it does. This makes the same command safe to run on every CI pipeline run.
 - `--rollback-on-failure` rolls the release back automatically if the upgrade fails. In Helm 3 this flag was called `--atomic`; Helm 4 renamed it, and renamed `--force` to `--force-replace`. The old names still work but print deprecation warnings.[^5]
 
-One trap: by default `helm upgrade` uses the values you pass **now**, not the ones from the last release. If you installed with `-f prod.yaml` and upgrade without it, those settings silently revert to the chart defaults. Either always pass the same values files, or use `--reuse-values` (which keeps old values, but also ignores new defaults added in the new chart version). Passing the full set of files every time is the more predictable choice.
+One trap: by default `helm upgrade` uses the values you pass **now**, not the ones from the last release. If you installed with `-f prod.yaml` and upgrade without it, those settings silently revert to the chart defaults. Either always pass the same values files, or use `--reuse-values` (which keeps old values, but also ignores new defaults added in the new chart version). `--reset-then-reuse-values`, available since Helm 3.14, fixes that last part: it starts from the new chart's defaults and then reapplies the values from the previous release. Passing the full set of files every time is still the most predictable choice.
 
 ### Inspect a release
 
@@ -226,6 +226,7 @@ spec:
       labels:
         {{- include "myapp.selectorLabels" . | nindent 8 }}
       annotations:
+        # assumes the chart has a templates/configmap.yaml (helm create doesn't add one)
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
     spec:
       containers:
@@ -280,8 +281,6 @@ The `checksum/config` annotation above is a well-known trick: it hashes the rend
 - **Document every value** with a comment that begins with the value's name, as in the example above. Tools like helm-docs can turn those comments into a README.
 - **Quote strings** that YAML might misread, such as version numbers or `"on"`.
 
-Helm 4 also supports multiple YAML documents in a single values file, separated by `---`.[^5][^9]
-
 You can enforce types and required fields by adding a `values.schema.json` (JSON Schema) to the chart. Helm validates values against it on `install`, `upgrade`, `lint` and `template`, which catches mistakes like `replicaCount: "three"` before anything reaches the cluster.
 
 ### Dependencies
@@ -310,7 +309,7 @@ metadata:
     "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
 ```
 
-Helm creates the Job at that point, waits for it to finish and only then continues. If it fails, the release fails. Hooks are not tracked as part of the release, so the delete policy matters, or old Jobs pile up.[^10]
+Helm creates the Job at that point, waits for it to finish and only then continues. If it fails, the release fails. Hooks are not tracked as part of the release, so the delete policy matters, or old Jobs pile up.[^9]
 
 ### Test, lint, package, publish
 
@@ -329,9 +328,9 @@ Note that in Helm 4, `helm registry login` takes only the registry's domain name
 
 ## Helm 4: what changed
 
-Helm 4 is designed so that charts deployable with Helm 3 still deploy, and releases managed by Helm 3 can be upgraded by Helm 4 without migration.[^11] Most of the work went into the internals. The changes you are likely to notice:
+Helm 4 is designed so that charts deployable with Helm 3 still deploy, and releases managed by Helm 3 can be upgraded by Helm 4 without migration.[^10] Most of the work went into the internals. The changes you are likely to notice:
 
-- **Server-side apply.** New releases use Kubernetes server-side apply instead of Helm's own three-way merge, which gives clearer conflict handling when another tool or controller also manages fields on the same objects. Existing releases keep using whichever apply method they were created with on upgrade and rollback, so everything installed by Helm 3 stays on client-side apply unless you pass `--server-side` explicitly.[^5]
+- **Server-side apply.** New releases use Kubernetes server-side apply instead of Helm's own three-way merge, which gives clearer conflict handling when another tool or controller also manages fields on the same objects. Existing releases keep using whichever apply method they were created with on upgrade and rollback, so everything installed by Helm 3 stays on client-side apply unless you pass `--server-side=true` explicitly. Note the `=true`: on `upgrade` and `rollback` the flag takes a value (`true`, `false` or the default `auto`, which follows the release's previous method), so a bare `--server-side` fails.[^5]
 - **kstatus-based waiting**, described above.
 - **Plugins rebuilt.** A new plugin system with an optional WebAssembly runtime for sandboxed plugins. Existing plugins keep working.[^5]
 - **Post-renderers are plugins.** `--post-renderer` now takes a plugin name rather than a path to an executable. If you pipe Helm output through Kustomize with a script, this is the change most likely to break your pipeline.[^5]
@@ -340,13 +339,15 @@ Helm 4 is designed so that charts deployable with Helm 3 still deploy, and relea
 
 ### Helm 3 support
 
-Helm 3's last feature release was on September 9, 2026, and it now only gets security fixes. Those end on **February 10, 2027**; after that there will be no Helm 3 releases at all, including Kubernetes client library updates.[^11] That last part matters: an unmaintained Helm 3 will gradually fall behind new Kubernetes versions.
+Helm 3's last feature release was on September 9, 2026, and it now only gets security fixes. Those end on **February 10, 2027**; after that there will be no Helm 3 releases at all, including Kubernetes client library updates.[^10] That last part matters: an unmaintained Helm 3 will gradually fall behind new Kubernetes versions.
 
-The upgrade itself is mostly swapping the binary. The maintainers' checklist is to try your charts against a non-production cluster, update CI scripts for the renamed flags, convert any post-renderer to a plugin and check `helm registry login` calls.[^11]
+The upgrade itself is mostly swapping the binary. The maintainers' checklist is to try your charts against a non-production cluster, update CI scripts for the renamed flags, convert any post-renderer to a plugin and check `helm registry login` calls.[^10]
+
+One more thing to test that isn't on that list: `--wait`. The new kstatus-based waiter watches the deployed objects instead of polling a few built-in kinds, so the identity running Helm needs `list` and `watch` on the resource types in the chart. A locked-down CI service account that could deploy fine with Helm 3 may fail at the wait step. Either extend its RBAC or fall back to the old behaviour with `--wait=legacy`. (`--rollback-on-failure` turns waiting on too.)
 
 ## Pitfalls and good habits
 
-**CRDs.** Helm installs CustomResourceDefinitions placed in a chart's `crds/` directory on first install, but deliberately never upgrades or deletes them, because deleting a CRD deletes every custom resource of that type in the cluster. Helm 4 didn't change this.[^12] Many charts work around it by templating CRDs as ordinary resources behind a flag; others expect you to apply CRD updates yourself before upgrading. Read the chart's upgrade notes.
+**CRDs.** Helm installs CustomResourceDefinitions placed in a chart's `crds/` directory on first install, but deliberately never upgrades or deletes them, because deleting a CRD deletes every custom resource of that type in the cluster. Helm 4 didn't change this.[^11] Many charts work around it by templating CRDs as ordinary resources behind a flag; others expect you to apply CRD updates yourself before upgrading. Read the chart's upgrade notes.
 
 **Secrets in values.** Values files end up in Git, and every revision's values are stored in the release Secret. Don't put real passwords in `values.yaml`. Reference existing Secrets by name, or use something like External Secrets Operator or Sealed Secrets.
 
@@ -358,7 +359,7 @@ The upgrade itself is mostly swapping the binary. The maintainers' checklist is 
 
 ## Helm vs Kustomize, and GitOps
 
-Kustomize, built into `kubectl`, takes the opposite approach: no templates, just plain YAML plus patches layered on top for each environment. It's simpler to read and has nothing to learn, but it has no notion of a package, a version, a release or a rollback, and it doesn't handle "install this third-party app with these settings" nearly as well.
+Kustomize, built into `kubectl`, takes the opposite approach: no templates, just plain YAML plus patches layered on top for each environment. It's simpler to read and has nothing to learn, but it has no notion of a package, a version, a release or a rollback, and it doesn't handle "install this third-party app with these settings" nearly as well. (Its patching model has its own subtleties; I've written them up in [Kustomize Patches]({{< relref "20261207_kustomize-patches.md" >}}).)
 
 In practice, many teams use both: Helm for third-party software and anything distributed to others, Kustomize for in-house apps with a few environment overlays. GitOps tools like Argo CD and Flux render Helm charts natively, so you can keep the chart and values in Git and let the controller do the `helm upgrade`. Note that Argo CD renders charts with `helm template` and applies the result itself, so `helm list` won't show those apps; Flux's helm-controller does create real Helm releases.
 
@@ -398,11 +399,10 @@ Helm's model is small: templates plus values make manifests, and every apply is 
 [^2]: [Charts](https://helm.sh/docs/topics/charts/), Helm documentation.
 [^3]: [Installing Helm](https://helm.sh/docs/intro/install/), Helm documentation.
 [^4]: [Artifact Hub](https://artifacthub.io/), CNCF.
-[^5]: [Helm 4 Overview](https://helm.sh/docs/overview), Helm documentation (v4.3.1).
+[^5]: [Helm 4 Overview](https://helm.sh/docs/overview), Helm documentation.
 [^6]: [Chart Best Practices: Values](https://helm.sh/docs/chart_best_practices/values/), Helm documentation.
 [^7]: [The Chart Template Developer's Guide](https://helm.sh/docs/chart_template_guide/), Helm documentation.
 [^8]: [Chart Development Tips and Tricks](https://helm.sh/docs/howto/charts_tips_and_tricks/), Helm documentation.
-[^9]: [Helm v4: key changes from v3](https://dev.to/ilya-lesikov/helm-v4-key-changes-from-v3-2i26), Ilya Lesikov, DEV Community.
-[^10]: [Chart Hooks](https://helm.sh/docs/topics/charts_hooks/), Helm documentation.
-[^11]: [Helm 3 End of Life](https://helm.sh/blog/helm-v3-end-of-life), Helm blog, June 2026.
-[^12]: [Helm Improves Kubernetes Package Management with Biggest Release in 6 Years](https://www.infoq.com/news/2025/11/helm-4), InfoQ, November 2025.
+[^9]: [Chart Hooks](https://helm.sh/docs/topics/charts_hooks/), Helm documentation.
+[^10]: [Helm 3 End of Life](https://helm.sh/blog/helm-v3-end-of-life), Helm blog, June 2026.
+[^11]: [Helm Improves Kubernetes Package Management with Biggest Release in 6 Years](https://www.infoq.com/news/2025/11/helm-4), InfoQ, November 2025.
