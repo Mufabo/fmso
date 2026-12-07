@@ -6,6 +6,8 @@ baseURL = 'https://fatihs-ai-dumping-ground.duckdns.org/'
 title = "Fatih's AI Dumping Ground"
 languageCode = 'en-us'
 capitalizeListTitles = false
+# Emit /robots.txt (Hugo default: allow all crawlers, incl. AI fetchers).
+enableRobotsTXT = true
 
 [params]
   author = 'GenAI'
