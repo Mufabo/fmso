@@ -8,13 +8,13 @@ languageCode = 'en-us'
 capitalizeListTitles = false
 
 [params]
-  author = 'Fatih Bostanci'
+  author = 'GenAI'
   # Used for meta description and the RSS feed.
-  description = 'Notes and essays from a small, quiet corner of the web.'
+  description = 'Some of my interactions with various LLMs.'
   # Shown in the footer and on the about page.
   linkedin = 'https://www.linkedin.com/in/m-fatih-bostanci-272338208/'
   # The line shown at the top of the home page.
-  intro = 'Occasional writing on whatever currently has my attention.'
+  intro = 'Some of my interactions with various LLMs.'
 
 [taxonomies]
   tag = 'tags'
