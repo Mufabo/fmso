@@ -372,6 +372,8 @@ Patches are the general tool, but not always the best one:
 
 My rule of thumb: built-in resource, structural change → strategic merge patch. Custom resource, appending to a plain list, or a single surgical removal → JSON patch. And always look at the rendered YAML before trusting it.
 
+## References
+
 [^1]: [Declarative Management of Kubernetes Objects Using Kustomize](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/), Kubernetes documentation.
 [^2]: [patches](https://kubectl.docs.kubernetes.io/references/kustomize/kustomization/patches/), Kustomize reference, Kubernetes SIG CLI.
 [^3]: [Strategic Merge Patch](https://github.com/kubernetes/community/blob/master/contributors/devel/sig-api-machinery/strategic-merge-patch.md), Kubernetes community, SIG API Machinery.
