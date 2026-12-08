@@ -417,7 +417,7 @@ firewall-cmd --permanent --zone=external \
 firewall-cmd --reload
 ```
 
-The same rule applies here as with nftables: `10.0.0.5` must route its replies back through this box.
+The same rule applies here as with nftables: `10.0.0.5` must route its replies back through this box. You don't need a policy for this connection, even though it crosses from `external` to `internal`: firewalld adds its own `ct status dnat accept` rule for forwarded ports. Policies are for ordinary routed traffic, like the next example.
 
 On firewalld 1.0 and later (RHEL 9, Rocky 9), traffic forwarded between two *different* zones is blocked unless a **policy** allows it:[^18]
 
@@ -752,18 +752,18 @@ server {
 nginx -t && systemctl reload nginx
 ```
 
-The default balancing method is round-robin. Don't expect a strict A, B, A, B pattern when you test with `curl`, though. Unless the `upstream` block has a `zone` directive, each nginx worker process keeps its own round-robin counter, so consecutive requests handled by different workers can hit the same backend.[^12] Over a dozen requests, both backends show up. On SELinux systems, nginx connecting to backends may also need `setsebool -P httpd_can_network_connect 1`.
+The default balancing method is round-robin. Don't expect a strict A, B, A, B pattern when you test with `curl`, though. Unless the `upstream` block has a `zone` directive, each nginx worker process keeps its own round-robin counter, so consecutive requests handled by different workers can hit the same backend.[^12] Over a dozen requests, both backends show up. On SELinux systems, nginx may not connect to backends on arbitrary ports. Without `setsebool -P httpd_can_network_connect 1`, the proxy returns **502 Bad Gateway** and `/var/log/audit/audit.log` shows a `name_connect` denial for nginx.
 
-Watch out for the default site. On Debian/Ubuntu, `/etc/nginx/sites-enabled/default` has `listen 80 default_server`, so requests to the machine's IP (or any name other than `app.example.lan`) get the "Welcome to nginx!" page instead of your proxy. If the task says to proxy *all* traffic on port 80, remove that link (`rm /etc/nginx/sites-enabled/default`) or make your server block the `default_server`. On the RHEL family, the equivalent is the `server {}` block inside `/etc/nginx/nginx.conf`.
+Watch out for the default site. On Debian/Ubuntu, `/etc/nginx/sites-enabled/default` has `listen 80 default_server`, so requests to the machine's IP (or any name other than `app.example.lan`) get the "Welcome to nginx!" page instead of your proxy. If the task says to proxy *all* traffic on port 80, remove that link (`rm /etc/nginx/sites-enabled/default`) or make your server block the `default_server`. The RHEL family behaves the other way round. Its `nginx.conf` includes `conf.d/*.conf` *before* its own stock `server` block and marks no block as `default_server`, so the first server in `conf.d` becomes the default and requests by IP already reach your proxy.
 
-If a task names **HAProxy** instead, add these two sections to the end of `/etc/haproxy/haproxy.cfg`.[^22] Don't replace the file: its existing `global` and `defaults` sections set the timeouts and, on both Ubuntu and RHEL, `mode http`. Without `mode http`, HAProxy balances raw TCP connections and can't add headers.
+If a task names **HAProxy** instead, add these two sections to the end of `/etc/haproxy/haproxy.cfg`.[^22] Don't replace the file: its existing `global` and `defaults` sections set the timeouts and, on both Ubuntu and RHEL, `mode http`. Without `mode http`, HAProxy balances raw TCP connections and can't add headers. On RHEL, the stock file also contains example sections named `frontend main`, `backend static` and `backend app`. Delete those, or pick other names: a second `backend app` is a fatal config error.
 
 ```text
-frontend web
+frontend web_front
     bind *:80
-    default_backend app
+    default_backend web_servers
 
-backend app
+backend web_servers
     balance roundrobin
     server app1 10.0.0.11:8080 check
     server app2 10.0.0.12:8080 check
