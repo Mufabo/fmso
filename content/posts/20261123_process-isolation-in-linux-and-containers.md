@@ -1,7 +1,7 @@
 ---
 title: "Process Isolation in Linux: What a Container Really Is"
 date: 2026-12-08
-draft: true
+draft: false
 description: "How Linux isolates processes, from virtual memory and UIDs to namespaces, cgroups, capabilities, seccomp, LSMs and pivot_root, and how container runtimes combine them into what we call a container. Covers what a runtime does step by step, how Kubernetes maps securityContext onto these features, why containers are weaker than VMs, and the options in between (user namespaces, gVisor, Kata). With a hands-on lab that builds a container by hand."
 summary: "There is no such thing as a container in the Linux kernel. There are processes, and a handful of features that restrict what a process can see, use and do. Turn all of them on at once and you have a container. Here is what each feature does, how runtimes combine them, and where the isolation ends."
 tags: ["linux", "containers", "docker", "kubernetes", "security", "namespaces", "cgroups"]
