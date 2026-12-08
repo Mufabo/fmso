@@ -50,7 +50,7 @@ Every minor release removes or changes something. Before any upgrade, read the c
 
 ### Check your nodes use cgroup v2
 
-This one matters for 1.37. On Linux, the kubelet now only supports cgroup v2 by default: the `FailCgroupV1` option is `true`, so a kubelet on a cgroup v1 host refuses to start.[^1][^5] Check every node before you begin:
+Since v1.35, the kubelet's `failCgroupV1` option defaults to `true`, so a kubelet on a cgroup v1 host refuses to start.[^5][^12] If a 1.36 node still runs on cgroup v1, someone has set `failCgroupV1: false` in its kubelet configuration to keep it going (look in `/var/lib/kubelet/config.yaml` and the `kubelet-config` ConfigMap). The upgrade is where that override is easily lost: `kubeadm upgrade` rewrites `/var/lib/kubelet/config.yaml` from the `kubelet-config` ConfigMap, so a setting made only in the local file disappears and the kubelet won't start again. Check every node before you begin:
 
 ```bash
 stat -fc %T /sys/fs/cgroup/
@@ -151,7 +151,7 @@ sudo apt-mark hold kubeadm
 sudo dnf install -y kubeadm-'1.37.x-*' --setopt=disable_excludes=kubernetes
 ```
 
-If apt refuses with a message about held packages, check `apt-mark showhold`. The new `kubeadm` may need a newer `cri-tools` or `kubernetes-cni`, and if those are held as well, unhold them for this install and hold them again afterwards.
+If apt refuses with a message about held packages, check `apt-mark showhold`. The new `kubeadm` may need a newer `cri-tools` or `kubernetes-cni`, and if those are held as well, unhold them for this install and hold them again afterwards. On RHEL-family systems, `--setopt=disable_excludes=kubernetes` gets past the `exclude=` line in `kubernetes.repo`; if your hosts also pin versions with `dnf versionlock`, remove the lock for these packages first and lock the new version afterwards.
 
 Check it:
 
@@ -168,6 +168,12 @@ sudo kubeadm upgrade plan
 This changes nothing. It checks that the cluster can be upgraded and prints a table: each control plane component, its current version and the version it will be upgraded to, plus the state of the component configs (kubelet, kube-proxy). If any component config needs a manual migration, `plan` tells you here. Read it before going on.
 
 If you want to see exactly what will change in the static Pod manifests, you can also run `sudo kubeadm upgrade diff v1.37.x`, or `sudo kubeadm upgrade apply v1.37.x --dry-run`.[^8]
+
+To keep the actual upgrade short and catch registry problems before anything changes, pull the new images now. `apply` suggests this itself while it runs:
+
+```bash
+sudo kubeadm config images pull --kubernetes-version v1.37.x
+```
 
 ### Apply it
 
@@ -203,7 +209,7 @@ sleep 20                                 # let in-flight requests finish
 sudo kubeadm upgrade apply v1.37.x
 ```
 
-The kubelet restarts the API server automatically, since it's a static Pod.
+The kubelet restarts the API server automatically, since it's a static Pod. You don't have to wait for that: `apply` waits for the API server itself. If `killall` isn't installed (it comes from the `psmisc` package), `sudo pkill -TERM -x kube-apiserver` does the same.
 
 ### Upgrade the CNI plugin
 
@@ -347,16 +353,15 @@ The version is required; without it, kubeadm stops with "missing one or more req
 **A component won't come up.** kubeadm keeps backups under `/etc/kubernetes/tmp`:
 
 - `kubeadm-backup-manifests-<date>-<time>` holds the old static Pod manifests. Copy them back into `/etc/kubernetes/manifests` to return a component to the previous version.
-- `kubeadm-backup-etcd-<date>-<time>` holds a copy of this node's etcd data. If an etcd upgrade fails and the automatic rollback doesn't work, it can be restored into `/var/lib/etcd`. (It's empty if you use external etcd.)
-
+- `kubeadm-backup-etcd-<date>-<time>` holds a copy of this node's `/var/lib/etcd`. (It's empty if you use external etcd.) On a single control plane node, you can stop etcd and copy it back if an etcd upgrade fails and the automatic rollback doesn't work. On a multi-node control plane, don't: the other etcd members have moved on, and putting old data under one member breaks the cluster. Restore from a snapshot across all members instead, following the etcd restore procedure.[^6]
 - `kubeadm-kubelet-config-<date>-<time>` holds the previous kubelet configuration (`/var/lib/kubelet/config.yaml`).
 - `kubeadm-upgrade-apply-dryrun<number>` is left over from `--dry-run`, if you used it.
 
 Every run of `upgrade apply` or `upgrade node`, including reruns, adds another set. These directories are never cleaned up automatically. Delete them yourself once you're confident the upgrade worked.
 
-**The kubelet won't start after the upgrade.** Look at `journalctl -xeu kubelet`. On 1.37 the first thing to rule out is cgroup v1. Other common causes are a removed kubelet flag still set in `/etc/default/kubelet` or `/etc/sysconfig/kubelet`, or swap being turned back on.
+**The kubelet won't start after the upgrade.** Look at `journalctl -xeu kubelet`. The first thing to rule out is cgroup v1 (see "Check your nodes use cgroup v2" above). Other common causes are a removed kubelet flag still set in `/etc/default/kubelet` or `/etc/sysconfig/kubelet`, or swap being turned back on.
 
-**The kubelet runs, but the node stays `NotReady` on the old version.** Compare `hostname` with the node name in `kubectl get nodes`. Unless told otherwise, the kubelet uses the machine's hostname as its node name. If the hostname has changed since the node joined (cloud images and provisioning agents sometimes rename machines), the restarted kubelet tries to report as a node that doesn't exist, and its credentials don't allow that. Restore the hostname, or pin the name with `--hostname-override=<node-name>` in `KUBELET_KUBEADM_ARGS` in `/var/lib/kubelet/kubeadm-flags.env`, then restart the kubelet.
+**The kubelet runs, but the node stays `NotReady` on the old version.** Compare `hostname` with the node name in `kubectl get nodes`. Unless told otherwise, the kubelet uses the machine's hostname as its node name. If the hostname has changed since the node joined (cloud images and provisioning agents sometimes rename machines), the restarted kubelet tries to report as a node that doesn't exist, and its credentials don't allow that. Restore the hostname, or pin the name by adding `--hostname-override=<node-name>` to `KUBELET_EXTRA_ARGS` in `/etc/sysconfig/kubelet` (RHEL family) or `/etc/default/kubelet` (Debian/Ubuntu), then restart the kubelet. Don't edit `/var/lib/kubelet/kubeadm-flags.env` for this: kubeadm generates that file, and it's the wrong place for your own flags.
 
 **There is no real downgrade.** kubeadm doesn't support going back to an older minor version. If the upgrade succeeded but something in the new release breaks your workloads, your options are fixing forward or restoring from the backups you took at the start. That's why the etcd snapshot isn't optional.
 
@@ -364,7 +369,7 @@ Every run of `upgrade apply` or `upgrade node`, including reruns, adds another s
 
 For the impatient, the whole procedure:
 
-1. Read the release notes; check removed APIs and node requirements (cgroup v2 for 1.37).
+1. Read the release notes; check removed APIs and node requirements (cgroup v2, and no leftover `failCgroupV1: false`).
 2. Check cluster health, and back up etcd and `/etc/kubernetes`.
 3. **First control plane node:** switch repo → upgrade `kubeadm` → `kubeadm upgrade plan` → `kubeadm upgrade apply v1.37.x` → upgrade CNI → drain → upgrade `kubelet` + `kubectl` → restart kubelet → uncordon.
 4. **Other control plane nodes, one at a time:** switch repo → upgrade `kubeadm` → `kubeadm upgrade node` → drain → upgrade `kubelet` + `kubectl` → restart kubelet → uncordon.
@@ -387,3 +392,4 @@ Kubernetes ships a new minor release roughly every four months and supports each
 [^9]: [Certificate Management with kubeadm](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/), Kubernetes documentation.
 [^10]: [Safely Drain a Node](https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/), Kubernetes documentation.
 [^11]: [Upgrading Linux nodes](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/upgrading-linux-nodes/), Kubernetes documentation.
+[^12]: [The Shift to cgroup v2 in Kubernetes: What You Need to Know](https://kubernetes.io/blog/2026/10/06/kubernetes-cgroups-v2-shift/), Kubernetes blog.
