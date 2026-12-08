@@ -1,7 +1,7 @@
 ---
 title: "Networking Basics for the LFCS: Routing, Switching, and the Linux Commands That Go With Them"
 date: 2026-12-08
-draft: true
+draft: false
 tags: ["networking", "linux", "lfcs", "routing", "switching", "certification", "namespaces"]
 categories: ["networking"]
 summary: "The networking theory you actually need for the LFCS exam — addressing, subnetting, switching, routing, NAT — mapped straight onto the Linux tools you'll use to configure and troubleshoot it."
