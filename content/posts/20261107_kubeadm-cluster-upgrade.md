@@ -1,6 +1,6 @@
 ---
 title: "How to Upgrade a Kubernetes Cluster with kubeadm"
-date: 2026-11-07
+date: 2026-12-08
 draft: true
 description: "A step-by-step guide to upgrading a kubeadm-managed Kubernetes cluster one minor version at a time: preparation, the package repository switch, control plane nodes, worker nodes, verification and recovery."
 summary: "kubeadm makes Kubernetes upgrades routine, but only if you do the steps in the right order. Here is the whole procedure, from backups and version checks to the last uncordon, with an explanation of what each command actually does."
@@ -11,6 +11,8 @@ categories: ["Programming"]
 If you built your cluster with `kubeadm`, you also upgrade it with `kubeadm`. The tool does the hard part, rewriting the control plane's static Pod manifests, renewing certificates and updating add-ons, but it leaves the packages, the draining and the ordering to you. Get the order wrong and you end up with a kubelet newer than its API server, or a cluster stuck halfway through an etcd upgrade.
 
 This post walks through the full procedure. The examples upgrade from **v1.36 to v1.37**, the current release at the time of writing, on Debian/Ubuntu and RHEL-family nodes using the community package repositories at `pkgs.k8s.io`. The same steps work for any minor version: change the numbers.
+
+It assumes the kubeadm default topology, where etcd runs as a static Pod on each control plane node ("stacked" etcd). If your cluster uses an external etcd cluster, kubeadm doesn't upgrade etcd for you: check whether the new Kubernetes version needs a newer etcd and upgrade it yourself, following the etcd documentation, before you start.
 
 ## The rules
 
@@ -68,13 +70,19 @@ sudo kubeadm certs check-expiration      # on a control plane node
 
 Also confirm that swap is off on every node, or configured as the kubelet expects, and that you have enough spare capacity to drain a node without leaving Pods stuck as `Pending`.
 
+Check the container runtime too. kubeadm doesn't upgrade containerd or CRI-O, so make sure the version on your nodes supports the target Kubernetes release (`containerd --version` or `crio --version`, then the runtime's own compatibility notes).
+
+If you've customised the CoreDNS Deployment or the kube-proxy DaemonSet directly, for example with extra tolerations or resource limits, note what you changed. kubeadm re-applies its own manifests for both during the upgrade, so those edits are lost and have to be made again afterwards. (The CoreDNS `Corefile` in its ConfigMap is kept.)
+
 ### Back up etcd
 
 `kubeadm` takes its own backup of etcd during the upgrade (more on that below), but you want one you control, stored off the node. For a stacked etcd (the kubeadm default), you can use the `etcdctl` binary that ships inside the etcd Pod:
 
 ```bash
-NODE=$(hostname)
-kubectl -n kube-system exec etcd-$NODE -- etcdctl \
+# the etcd Pod is called etcd-<node-name>; list them rather than guessing from hostname
+kubectl -n kube-system get pods -l component=etcd
+ETCD_POD=etcd-cp-1      # pick the one on the node you're logged in to
+kubectl -n kube-system exec "$ETCD_POD" -- etcdctl \
   --endpoints=https://127.0.0.1:2379 \
   --cacert=/etc/kubernetes/pki/etcd/ca.crt \
   --cert=/etc/kubernetes/pki/etcd/server.crt \
@@ -82,20 +90,24 @@ kubectl -n kube-system exec etcd-$NODE -- etcdctl \
   snapshot save /var/lib/etcd/pre-upgrade.db
 ```
 
-The snapshot lands in `/var/lib/etcd` on the host, because that directory is mounted into the Pod. Copy it somewhere safe. Also copy `/etc/kubernetes/` (certificates, kubeconfigs and manifests) from each control plane node.[^6]
+Don't build the Pod name from `$(hostname)`: the node name kubeadm registered can differ from the hostname (a fully qualified name versus the short one, or a `--node-name` override), and then `etcd-$(hostname)` doesn't exist.
+
+The snapshot lands in `/var/lib/etcd` on the host, because that directory is mounted into the Pod. Copy it somewhere safe, then move it out of `/var/lib/etcd`: otherwise kubeadm's own etcd backup during the upgrade copies the snapshot along with the data, once per run. Also copy `/etc/kubernetes/` (certificates, kubeconfigs and manifests) from each control plane node.[^6]
 
 The upgrade doesn't touch your workloads, but back up any application state you care about too. It's cheap insurance.
 
 ## Step 1: switch the package repository
 
-The `pkgs.k8s.io` repositories have one repository **per minor version**. A node configured for v1.36 can't see v1.37 packages, so the first job on every node is to point it at the new repository.[^7]
+The `pkgs.k8s.io` repositories have one repository **per minor version**. A node configured for v1.36 can't see v1.37 packages, so the first job on each node is to point it at the new repository.[^7] Do this on each node as you get to it, starting now with the first control plane node, rather than on every node up front. That way a routine package update on a node you haven't reached yet can't pull in 1.37 packages early.
 
 On Debian/Ubuntu:
 
 ```bash
-sudo sed -i 's|/v1.36/|/v1.37/|' /etc/apt/sources.list.d/kubernetes.list
+sudo sed -i 's|/v1.36/|/v1.37/|g' /etc/apt/sources.list.d/kubernetes.list
 sudo apt-get update
 ```
+
+If your system uses the newer deb822 format, the file is `/etc/apt/sources.list.d/kubernetes.sources` instead; the same `sed` works on it.
 
 On RHEL, CentOS, Rocky or Fedora:
 
@@ -115,7 +127,7 @@ Find the latest 1.37 patch release available:
 # Debian/Ubuntu
 sudo apt-cache madison kubeadm
 
-# RHEL family (DNF5; on DNF4 use --disableexcludes=kubernetes)
+# RHEL family (this --setopt form works on DNF4 and DNF5)
 sudo dnf list --showduplicates kubeadm --setopt=disable_excludes=kubernetes
 ```
 
@@ -138,6 +150,8 @@ sudo apt-mark hold kubeadm
 # RHEL family
 sudo dnf install -y kubeadm-'1.37.x-*' --setopt=disable_excludes=kubernetes
 ```
+
+If apt refuses with a message about held packages, check `apt-mark showhold`. The new `kubeadm` may need a newer `cri-tools` or `kubernetes-cni`, and if those are held as well, unhold them for this install and hold them again afterwards.
 
 Check it:
 
@@ -164,9 +178,8 @@ sudo kubeadm upgrade apply v1.37.x
 When it finishes you should see:
 
 ```text
-[upgrade/successful] SUCCESS! Your cluster was upgraded to "v1.37.x". Enjoy!
-
-[upgrade/kubelet] Now that your control plane is upgraded, please proceed with upgrading your kubelets if you haven't already done so.
+[upgrade] SUCCESS! A control plane node of your cluster was upgraded to "v1.37.x".
+[upgrade] Now please proceed with upgrading the rest of the nodes by following the right order.
 ```
 
 What `upgrade apply` actually did:[^1]
@@ -203,6 +216,12 @@ Now upgrade the kubelet on this node. A minor version change to the kubelet rest
 ```bash
 kubectl drain <node-name> --ignore-daemonsets
 ```
+
+`drain` can stop and ask for more flags. The common reasons, here and on every later node:
+
+- **PodDisruptionBudgets** are respected by `drain`. A PDB that allows zero disruptions (for example, `minAvailable: 1` on a single-replica Deployment) blocks the drain forever. Find those before you start.
+- Pods using `emptyDir` volumes need `--delete-emptydir-data`, which deletes that data.
+- Bare Pods with no controller won't be recreated. `drain` refuses to delete them without `--force`.
 
 Then upgrade `kubelet` and `kubectl`:
 
@@ -251,9 +270,12 @@ On each worker:
 
 ```bash
 # 1. Switch the package repository (Step 1), then upgrade kubeadm
+# Debian/Ubuntu
 sudo apt-mark unhold kubeadm && \
 sudo apt-get update && sudo apt-get install -y kubeadm='1.37.x-*' && \
 sudo apt-mark hold kubeadm
+# RHEL family
+sudo dnf install -y kubeadm-'1.37.x-*' --setopt=disable_excludes=kubernetes
 
 # 2. Update the local kubelet configuration
 sudo kubeadm upgrade node
@@ -270,13 +292,18 @@ kubectl drain <node-name> --ignore-daemonsets
 Back on the worker:
 
 ```bash
+# Debian/Ubuntu
 sudo apt-mark unhold kubelet kubectl && \
 sudo apt-get update && sudo apt-get install -y kubelet='1.37.x-*' kubectl='1.37.x-*' && \
 sudo apt-mark hold kubelet kubectl
+# RHEL family
+sudo dnf install -y kubelet-'1.37.x-*' kubectl-'1.37.x-*' --setopt=disable_excludes=kubernetes
 
 sudo systemctl daemon-reload
 sudo systemctl restart kubelet
 ```
+
+Leave `kubectl` out of these commands if it isn't installed on your workers; many clusters only have it on control plane nodes and admin machines.
 
 And finally:
 
@@ -284,11 +311,7 @@ And finally:
 kubectl uncordon <node-name>
 ```
 
-A few things that make draining go smoothly:
-
-- **PodDisruptionBudgets** are respected by `drain`. A PDB that allows zero disruptions (for example, `minAvailable: 1` on a single-replica Deployment) blocks the drain forever. Find those before you start.
-- Pods using `emptyDir` volumes need `--delete-emptydir-data`, which deletes that data.
-- Bare Pods with no controller won't be recreated. `drain` refuses to delete them without `--force`.
+The drain caveats from Step 3 (PodDisruptionBudgets, `emptyDir`, bare Pods) matter even more here, since workers carry most of your workloads.
 
 If you have many workers, this is the part worth scripting. The loop is the same for every node.
 
@@ -313,16 +336,27 @@ Finally, check your own workloads: are all Deployments at their desired replica 
 
 ## When something goes wrong
 
-**The upgrade stopped halfway.** `kubeadm upgrade` is idempotent. If it was interrupted (an SSH session dropped, the machine rebooted), run the same command again. It works out what's already done and finishes the rest. To repair a control plane in a bad state without changing the version, you can also rerun `sudo kubeadm upgrade apply --force` with the version the cluster is already on.[^1]
+**The upgrade stopped halfway.** `kubeadm upgrade` is idempotent. If it was interrupted (an SSH session dropped, the machine rebooted), run the same command again. It works out what's already done and finishes the rest. To recover a control plane from a bad state without changing the version it runs, rerun `apply` with `--force` and the version the cluster is already on:[^1]
+
+```bash
+sudo kubeadm upgrade apply v1.37.x --force
+```
+
+The version is required; without it, kubeadm stops with "missing one or more required arguments". Use `--force` only for this kind of repair: it skips the safety checks that normally stop an upgrade (and the confirmation prompt), so try a plain rerun first.
 
 **A component won't come up.** kubeadm keeps backups under `/etc/kubernetes/tmp`:
 
 - `kubeadm-backup-manifests-<date>-<time>` holds the old static Pod manifests. Copy them back into `/etc/kubernetes/manifests` to return a component to the previous version.
 - `kubeadm-backup-etcd-<date>-<time>` holds a copy of this node's etcd data. If an etcd upgrade fails and the automatic rollback doesn't work, it can be restored into `/var/lib/etcd`. (It's empty if you use external etcd.)
 
-These directories are never cleaned up automatically. Delete them yourself once you're confident the upgrade worked.
+- `kubeadm-kubelet-config-<date>-<time>` holds the previous kubelet configuration (`/var/lib/kubelet/config.yaml`).
+- `kubeadm-upgrade-apply-dryrun<number>` is left over from `--dry-run`, if you used it.
+
+Every run of `upgrade apply` or `upgrade node`, including reruns, adds another set. These directories are never cleaned up automatically. Delete them yourself once you're confident the upgrade worked.
 
 **The kubelet won't start after the upgrade.** Look at `journalctl -xeu kubelet`. On 1.37 the first thing to rule out is cgroup v1. Other common causes are a removed kubelet flag still set in `/etc/default/kubelet` or `/etc/sysconfig/kubelet`, or swap being turned back on.
+
+**The kubelet runs, but the node stays `NotReady` on the old version.** Compare `hostname` with the node name in `kubectl get nodes`. Unless told otherwise, the kubelet uses the machine's hostname as its node name. If the hostname has changed since the node joined (cloud images and provisioning agents sometimes rename machines), the restarted kubelet tries to report as a node that doesn't exist, and its credentials don't allow that. Restore the hostname, or pin the name with `--hostname-override=<node-name>` in `KUBELET_KUBEADM_ARGS` in `/var/lib/kubelet/kubeadm-flags.env`, then restart the kubelet.
 
 **There is no real downgrade.** kubeadm doesn't support going back to an older minor version. If the upgrade succeeded but something in the new release breaks your workloads, your options are fixing forward or restoring from the backups you took at the start. That's why the etcd snapshot isn't optional.
 
