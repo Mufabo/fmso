@@ -1,7 +1,7 @@
 ---
 title: "How to Upgrade a Kubernetes Cluster with kubeadm"
 date: 2026-12-08
-draft: true
+draft: false
 description: "A step-by-step guide to upgrading a kubeadm-managed Kubernetes cluster one minor version at a time: preparation, the package repository switch, control plane nodes, worker nodes, verification and recovery."
 summary: "kubeadm makes Kubernetes upgrades routine, but only if you do the steps in the right order. Here is the whole procedure, from backups and version checks to the last uncordon, with an explanation of what each command actually does."
 tags: ["kubernetes", "kubeadm", "upgrades", "cluster administration", "platform engineering"]
@@ -50,7 +50,7 @@ Every minor release removes or changes something. Before any upgrade, read the c
 
 ### Check your nodes use cgroup v2
 
-Since v1.35, the kubelet's `failCgroupV1` option defaults to `true`, so a kubelet on a cgroup v1 host refuses to start.[^5][^12] If a 1.36 node still runs on cgroup v1, someone has set `failCgroupV1: false` in its kubelet configuration to keep it going (look in `/var/lib/kubelet/config.yaml` and the `kubelet-config` ConfigMap). The upgrade is where that override is easily lost: `kubeadm upgrade` rewrites `/var/lib/kubelet/config.yaml` from the `kubelet-config` ConfigMap, so a setting made only in the local file disappears and the kubelet won't start again. Check every node before you begin:
+Since v1.35, the kubelet's `failCgroupV1` option defaults to `true`, so a kubelet on a cgroup v1 host refuses to start.[^5][^12] If a 1.36 node still runs on cgroup v1, someone has set `failCgroupV1: false` in its kubelet configuration to keep it going (look in `/var/lib/kubelet/config.yaml` and the `kubelet-config` ConfigMap). The upgrade is where that override is easily lost: `kubeadm upgrade` rewrites `/var/lib/kubelet/config.yaml` from the `kubelet-config` ConfigMap, so a setting made only in the local file disappears and the kubelet won't start again. Don't try to carry the override across: move the host to cgroup v2 first, then remove `failCgroupV1: false` from the local file and the ConfigMap. Check every node before you begin:
 
 ```bash
 stat -fc %T /sys/fs/cgroup/
@@ -63,7 +63,7 @@ stat -fc %T /sys/fs/cgroup/
 `kubeadm` will refuse to upgrade a cluster with problems, but it's better to find them yourself first:
 
 ```bash
-kubectl get nodes                        # all Ready, all on the same version
+kubectl get nodes                        # all Ready, none behind v1.36
 kubectl get pods -n kube-system          # control plane, etcd, CoreDNS, CNI all Running
 sudo kubeadm certs check-expiration      # on a control plane node
 ```
@@ -228,6 +228,7 @@ kubectl drain <node-name> --ignore-daemonsets
 - **PodDisruptionBudgets** are respected by `drain`. A PDB that allows zero disruptions (for example, `minAvailable: 1` on a single-replica Deployment) blocks the drain forever. Find those before you start.
 - Pods using `emptyDir` volumes need `--delete-emptydir-data`, which deletes that data.
 - Bare Pods with no controller won't be recreated. `drain` refuses to delete them without `--force`.
+- **Admission webhooks** with `failurePolicy: Fail` (cert-manager, Kyverno, Gatekeeper and similar) are a trap if they run as a single Pod. While that Pod is evicted, the API server rejects every request the webhook should check, which can include creating its own replacement. Make sure such webhooks run at least two replicas on different nodes before you start.
 
 Then upgrade `kubelet` and `kubectl`:
 
@@ -361,7 +362,11 @@ Every run of `upgrade apply` or `upgrade node`, including reruns, adds another s
 
 **The kubelet won't start after the upgrade.** Look at `journalctl -xeu kubelet`. The first thing to rule out is cgroup v1 (see "Check your nodes use cgroup v2" above). Other common causes are a removed kubelet flag still set in `/etc/default/kubelet` or `/etc/sysconfig/kubelet`, or swap being turned back on.
 
-**The kubelet runs, but the node stays `NotReady` on the old version.** Compare `hostname` with the node name in `kubectl get nodes`. Unless told otherwise, the kubelet uses the machine's hostname as its node name. If the hostname has changed since the node joined (cloud images and provisioning agents sometimes rename machines), the restarted kubelet tries to report as a node that doesn't exist, and its credentials don't allow that. Restore the hostname, or pin the name by adding `--hostname-override=<node-name>` to `KUBELET_EXTRA_ARGS` in `/etc/sysconfig/kubelet` (RHEL family) or `/etc/default/kubelet` (Debian/Ubuntu), then restart the kubelet. Don't edit `/var/lib/kubelet/kubeadm-flags.env` for this: kubeadm generates that file, and it's the wrong place for your own flags.
+**The kubelet runs, but the node stays `NotReady` on the old version.** Compare `hostname` with the node name in `kubectl get nodes`. Unless told otherwise, the kubelet uses the machine's hostname as its node name. If the hostname has changed since the node joined (cloud images and provisioning agents sometimes rename machines), the restarted kubelet tries to report as a node that doesn't exist, and its credentials don't allow that. Restore the hostname, or pin the name in `/etc/sysconfig/kubelet` (RHEL family) or `/etc/default/kubelet` (Debian/Ubuntu), then restart the kubelet. The file needs the whole variable assignment, not just the flag:
+
+```bash
+KUBELET_EXTRA_ARGS="--hostname-override=<node-name>"
+``` Don't edit `/var/lib/kubelet/kubeadm-flags.env` for this: kubeadm generates that file, and it's the wrong place for your own flags.
 
 **There is no real downgrade.** kubeadm doesn't support going back to an older minor version. If the upgrade succeeded but something in the new release breaks your workloads, your options are fixing forward or restoring from the backups you took at the start. That's why the etcd snapshot isn't optional.
 
