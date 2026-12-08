@@ -1,6 +1,6 @@
 ---
 title: "Putting a Load Balancer in Front of the Kubernetes API Server"
-date: 2026-11-22
+date: 2026-12-08
 draft: true
 description: "How to make the Kubernetes control plane highly available with a load balancer in front of kube-apiserver: the controlPlaneEndpoint, TCP passthrough vs TLS termination, health checks, HAProxy plus keepalived, kube-vip, cloud load balancers, and the pitfalls (port clashes, certificate SANs, the kube-vip super-admin.conf workaround)."
 summary: "Three control plane nodes give you nothing if every kubeconfig points at just one of them. Here is how to put a stable, health-checked address in front of kube-apiserver with HAProxy and keepalived, kube-vip, or a cloud load balancer."
@@ -8,7 +8,7 @@ tags: ["kubernetes", "kubeadm", "high availability", "haproxy", "keepalived", "k
 categories: ["Programming"]
 ---
 
-In [Deploy a Kubernetes Cluster with kubeadm](/posts/deploy-kubernetes-cluster-with-kubeadm/) I insisted on setting `controlPlaneEndpoint` to a DNS name, even for a single control plane node. This post is the payoff: turning that name into a **load-balanced, highly available address** in front of several API servers.
+In [Deploy a Kubernetes Cluster with kubeadm]({{< relref "20261122_deploy-kubernetes-cluster-with-kubeadm.md" >}}) I insisted on setting `controlPlaneEndpoint` to a DNS name, even for a single control plane node. This post is the payoff: turning that name into a **load-balanced, highly available address** in front of several API servers.
 
 ## Why the API server needs a load balancer
 

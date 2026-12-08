@@ -1,6 +1,6 @@
 ---
 title: "Deploy a Kubernetes Cluster with kubeadm"
-date: 2026-12-06
+date: 2026-12-08
 draft: true
 description: "A step-by-step guide to building a three-node Kubernetes v1.37 cluster with kubeadm: node preparation, containerd and the cgroup driver, installing kubeadm, kubelet and kubectl from pkgs.k8s.io, kubeadm init with a config file, a Pod network, joining workers, smoke tests, and what to do when it goes wrong."
 summary: "kubeadm turns a handful of Linux machines into a conformant Kubernetes cluster in about half an hour. Here is every step, from swap and kernel modules to the first Pod, with an explanation of what each command actually does."
@@ -8,7 +8,7 @@ tags: ["kubernetes", "kubeadm", "containerd", "cluster administration", "cka", "
 categories: ["Programming"]
 ---
 
-Managed Kubernetes hides the control plane from you. [Kubernetes the Hard Way](/posts/kubernetes-the-hard-way/) shows you every piece of it, one certificate at a time. **kubeadm** sits in between: it's the official tool for bootstrapping a real, conformant cluster on machines you control, and it does the tedious parts (certificates, kubeconfigs, static Pod manifests, bootstrap tokens) while leaving the infrastructure choices to you.
+Managed Kubernetes hides the control plane from you. [Kubernetes the Hard Way]({{< relref "20261120_kubernetes-the-hard-way.md" >}}) shows you every piece of it, one certificate at a time. **kubeadm** sits in between: it's the official tool for bootstrapping a real, conformant cluster on machines you control, and it does the tedious parts (certificates, kubeconfigs, static Pod manifests, bootstrap tokens) while leaving the infrastructure choices to you.
 
 It's also what the CKA exam expects you to know, and what many on-premises and edge clusters run on.
 
@@ -25,7 +25,7 @@ kubeadm has a deliberately narrow job: take machines that already have a contain
 | Writes static Pod manifests for etcd, API server, controller manager, scheduler | Install `kubeadm`, `kubelet` and `kubectl` packages |
 | Creates bootstrap tokens so nodes can join | Install a Pod network (CNI) plugin |
 | Installs CoreDNS and kube-proxy | Load balancer for an HA control plane, storage, ingress, monitoring |
-| Upgrades all of the above ([kubeadm upgrade](/posts/kubeadm-cluster-upgrade/)) | Upgrade the OS, the runtime and the CNI plugin |
+| Upgrades all of the above ([kubeadm upgrade]({{< relref "20261107_kubeadm-cluster-upgrade.md" >}})) | Upgrade the OS, the runtime and the CNI plugin |
 
 The end result looks like this:
 
@@ -63,7 +63,7 @@ Three address ranges matter, and **they must not overlap**:
 - **Pod network**: `10.244.0.0/16`, where Pods get their IPs. Chosen by you, handed to the CNI plugin.
 - **Service network**: `10.96.0.0/12`, kubeadm's default for ClusterIP Services.
 
-If your node network already uses one of those, pick different ranges now. Changing the Pod CIDR after the fact is painful (more on that in [IPAM in Kubernetes](/posts/ipam-in-kubernetes/)).
+If your node network already uses one of those, pick different ranges now. Changing the Pod CIDR after the fact is painful (more on that in [IPAM in Kubernetes]({{< relref "20261114_ipam-in-kubernetes.md" >}})).
 
 Any VMs work: local ones with Vagrant, Multipass or Proxmox, or cloud instances. Use an LTS distribution, such as Ubuntu 24.04/26.04 or Debian 12/13.
 
@@ -522,7 +522,7 @@ kubectl run dnstest --rm -it --restart=Never --image=busybox:1.36 -- \
 kubectl delete svc,deployment web
 ```
 
-If the curl works from one node but not the other, or DNS times out on some nodes, the overlay is broken between nodes. Check UDP 8472 in your firewall first, then see [Troubleshooting Cross-Node Pod Networking](/posts/troubleshooting-cross-node-pod-networking/).
+If the curl works from one node but not the other, or DNS times out on some nodes, the overlay is broken between nodes. Check UDP 8472 in your firewall first, then see [Troubleshooting Cross-Node Pod Networking]({{< relref "20261116_troubleshooting-cross-node-pod-networking.md" >}}).
 
 ## Optional: run kubectl from your laptop
 
@@ -570,9 +570,9 @@ sudo kubeadm certs renew all       # then restart the control plane static Pods
 
 **Back up etcd.** Everything the cluster knows lives in etcd. Take snapshots with `etcdctl snapshot save`, and copy `/etc/kubernetes/pki` too.
 
-**Upgrade one minor version at a time.** kubeadm handles the control plane, but the order matters: see my post on [upgrading a cluster with kubeadm](/posts/kubeadm-cluster-upgrade/).
+**Upgrade one minor version at a time.** kubeadm handles the control plane, but the order matters: see my post on [upgrading a cluster with kubeadm]({{< relref "20261107_kubeadm-cluster-upgrade.md" >}}).
 
-**What's still missing.** A bare kubeadm cluster has no persistent storage, no ingress or Gateway controller, no metrics-server (so `kubectl top` and the HorizontalPodAutoscaler won't work), no monitoring and no log collection. Each is an add-on you choose. Related posts: [CKA storage](/posts/cka-storage/), [Kubernetes Gateway API](/posts/kubernetes-gateway-api/), [Kubernetes autoscaling](/posts/kubernetes-autoscaling/) and [logging with the EFK stack](/posts/intro-to-logging-with-the-efk-stack/).
+**What's still missing.** A bare kubeadm cluster has no persistent storage, no ingress or Gateway controller, no metrics-server (so `kubectl top` and the HorizontalPodAutoscaler won't work), no monitoring and no log collection. Each is an add-on you choose. Related posts: [persistent storage in Kubernetes]({{< relref "20261117_persistent-storage-in-kubernetes.md" >}}), [vertical pod autoscaling]({{< relref "20261103_vertical-pod-autoscaling.md" >}}) and [logging with the EFK stack]({{< relref "20261120_intro-to-logging-with-the-efk-stack.md" >}}).
 
 ## When it goes wrong
 

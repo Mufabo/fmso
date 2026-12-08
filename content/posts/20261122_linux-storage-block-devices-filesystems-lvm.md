@@ -1,6 +1,6 @@
 ---
 title: "Storage on Linux: Block Devices, Partitions, File Systems and LVM"
-date: 2026-11-22
+date: 2026-12-08
 draft: true
 description: "How Linux turns a disk into the directory tree you use every day: block devices and device nodes, major and minor numbers, partitions and partition tables, what a file system actually stores, the VFS and mounting, and logical volume management with LVM. With a hands-on lab you can run safely on loop devices."
 summary: "A disk is just a long row of numbered blocks. Everything between that and /home/you/notes.txt is a stack of layers: block device, partition, maybe RAID or encryption, maybe LVM, a file system, and a mount. Here is each layer, what it does and the commands that show it."
@@ -648,7 +648,7 @@ Thin:                   lvcreate --type thin-pool … ; lvcreate --thin -V 40G v
 Under it all:           device-mapper → dmsetup ls / dmsetup table
 ```
 
-If you came here from Kubernetes: a PersistentVolume backed by a CSI driver like TopoLVM is exactly this stack, automated. The driver runs `lvcreate` on the node, `mkfs`, and bind-mounts the result into the Pod. My [CKA storage post](/posts/cka-storage/) picks up from there.
+If you came here from Kubernetes: a PersistentVolume backed by a CSI driver like TopoLVM is exactly this stack, automated. The driver runs `lvcreate` on the node, `mkfs`, and bind-mounts the result into the Pod. My post on [persistent storage in Kubernetes]({{< relref "20261117_persistent-storage-in-kubernetes.md" >}}) picks up from there.
 
 ## References
 
