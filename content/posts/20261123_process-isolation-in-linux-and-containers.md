@@ -1,6 +1,6 @@
 ---
 title: "Process Isolation in Linux: What a Container Really Is"
-date: 2026-11-23
+date: 2026-12-08
 draft: true
 description: "How Linux isolates processes, from virtual memory and UIDs to namespaces, cgroups, capabilities, seccomp, LSMs and pivot_root, and how container runtimes combine them into what we call a container. Covers what a runtime does step by step, how Kubernetes maps securityContext onto these features, why containers are weaker than VMs, and the options in between (user namespaces, gVisor, Kata). With a hands-on lab that builds a container by hand."
 summary: "There is no such thing as a container in the Linux kernel. There are processes, and a handful of features that restrict what a process can see, use and do. Turn all of them on at once and you have a container. Here is what each feature does, how runtimes combine them, and where the isolation ends."
@@ -59,7 +59,7 @@ What each one means for a container:
 
 **UTS.** Its own hostname, which is why `hostname` inside a container prints the container ID.
 
-**IPC.** Its own System V shared memory, semaphores and message queues, so containers can't attach to each other's shared memory segments.
+**IPC.** Its own System V shared memory, semaphores and message queues, so containers can't attach to each other's shared memory segments. POSIX shared memory (`shm_open`) is different: it lives in files on the `/dev/shm` tmpfs, so the mount namespace isolates it, and runtimes give each container (or each pod) its own `/dev/shm`.
 
 **User.** The most powerful one. It maps a range of UIDs inside to a different range outside: UID 0 in the container can be UID 100000 on the host.[^2] The process is root, with a full set of capabilities, *for resources owned by its namespace*, and an unprivileged nobody for everything else. More on this in the section on hardening.
 
@@ -94,7 +94,7 @@ Every resource flag you've used maps to one of these:
 | `docker run --cpus 0.5` | `cpu.max = 50000 100000` |
 | `docker run --pids-limit 100` | `pids.max` |
 | Kubernetes `limits.memory` | `memory.max` |
-| Kubernetes `limits.cpu` | `cpu.max` (CFS quota, which is what causes throttling) |
+| Kubernetes `limits.cpu` | `cpu.max` (CPU bandwidth quota, often called CFS quota, which is what causes throttling) |
 | Kubernetes `requests.cpu` | `cpu.weight` (relative share) |
 
 When a container exceeds `memory.max`, the kernel's OOM killer kills a process **inside that cgroup**, not some random process on the host. That's the `OOMKilled` status in Kubernetes. My post on [right-sizing resource requests]({{< relref "20261119_right-sizing-kubernetes-resource-requests.md" >}}) goes into how to pick the numbers.
@@ -103,14 +103,15 @@ When a container exceeds `memory.max`, the kernel's OOM killer kills a process *
 
 ## Capabilities: splitting up root
 
-Traditionally, the kernel asked one question for privileged operations: is the effective UID 0? **Capabilities** break that single power into about 40 separate ones that can be granted or dropped individually.[^5] A few examples:
+Traditionally, the kernel asked one question for privileged operations: is the effective UID 0? **Capabilities** break that single power into 41 separate ones (as of Linux 6.x) that can be granted or dropped individually.[^5] A few examples:
 
 | Capability | Allows |
 |---|---|
 | `CAP_NET_BIND_SERVICE` | Binding to ports below 1024 |
 | `CAP_NET_ADMIN` | Configuring interfaces, routes, firewall rules |
 | `CAP_NET_RAW` | Raw sockets (ping, packet crafting) |
-| `CAP_CHOWN`, `CAP_DAC_OVERRIDE` | Ignoring file ownership and permission checks |
+| `CAP_CHOWN` | Changing any file's owner and group |
+| `CAP_DAC_OVERRIDE` | Bypassing file read, write and execute permission checks |
 | `CAP_SYS_PTRACE` | Tracing any process |
 | `CAP_SYS_MODULE` | Loading kernel modules |
 | `CAP_SYS_ADMIN` | A huge grab-bag: mount, many namespace operations, and much more. Effectively "almost root" |
@@ -123,9 +124,9 @@ A related flag is **`no_new_privs`**. Once set on a process, nothing it executes
 
 Every interaction with the kernel goes through a system call, and the kernel's syscall interface is its largest attack surface. **seccomp** in filter mode lets a process install a small BPF program that inspects each syscall and its arguments and decides to allow it, return an error, or kill the process.[^8] The filter is inherited by children and can never be removed.
 
-Docker's default profile is an allowlist that disables around 44 of the 300+ system calls.[^9] Among the blocked ones: loading kernel modules, `kexec_load` and `reboot`, `mount`, `pivot_root` and namespace creation via `unshare`/`setns`, setting the clock, `ptrace`, `bpf`, `userfaultfd`, and the `io_uring` calls, which have been a recurring source of kernel exploits.
+Docker's default profile is an allowlist: any system call it doesn't list is refused, which Docker's documentation puts at around 44 of the 300+ system calls.[^9] Because it's an allowlist, system calls added to newer kernels stay blocked until the profile lists them. Some entries depend on capabilities, so a container granted `CAP_SYS_ADMIN` also gets `mount`, `unshare` and others back. Among the blocked ones: loading kernel modules, `kexec_load` and `reboot`, `mount`, `pivot_root` and namespace creation via `unshare`/`setns`, setting the clock, `ptrace`, `bpf`, `userfaultfd`, and the `io_uring` calls, which have been a recurring source of kernel exploits.
 
-Many container escapes need one of those syscalls, so a default seccomp profile quietly breaks a whole class of exploits. One thing catches people out: **Kubernetes doesn't apply it by default.** Pods run `Unconfined` unless you set `seccompProfile: { type: RuntimeDefault }` or start the kubelet with `--seccomp-default`.
+Many container escapes need one of those syscalls, so a default seccomp profile quietly breaks a whole class of exploits. One thing catches people out: **Kubernetes doesn't apply it by default.** Pods run `Unconfined` unless you set `seccompProfile: { type: RuntimeDefault }` or set `seccompDefault: true` in the kubelet's configuration file. Some managed distributions turn that on for you; check yours by running `grep Seccomp /proc/1/status` in a pod without a `securityContext` (`2` means filtered, `0` unconfined). Either way, a `privileged: true` container runs without seccomp.
 
 ## LSMs: mandatory access control
 
@@ -134,13 +135,13 @@ Linux Security Modules add a policy layer that even root can't override. Two are
 - **AppArmor** (Debian, Ubuntu, SUSE): path-based profiles. Docker loads a `docker-default` profile that, among other things, denies writes to sensitive parts of `/proc` and `/sys` and denies `mount`.
 - **SELinux** (RHEL, Fedora): label-based. Each container gets a unique MCS label like `container_t:s0:c123,c456`, so even two containers running as the same UID can't touch each other's files, because their labels differ. Volumes need relabeling (the `:z`/`:Z` mount options) for the same reason.
 
-LSMs are the backstop when everything else fails: if a process escapes its mount namespace, the policy still stops it from reading host files.
+LSMs are a backstop when other layers fail, but how much they stop depends on the policy. SELinux's `container_t` type can't read host files labeled for the host (`etc_t`, `shadow_t` and so on), so a process that escapes its mount namespace still can't read them. Docker's `docker-default` AppArmor profile is much narrower: it allows general file access and mainly guards `/proc`, `/sys` and `mount`. Don't count on it to protect host files.
 
 ## pivot_root: the filesystem
 
-The last piece is giving the process the image as its root directory. The old tool is `chroot`, but a root process can escape a chroot easily (with an open directory file descriptor and a few `chdir("..")` calls). Runtimes instead use **`pivot_root`** inside the new mount namespace: it swaps the root mount for the image's filesystem and then unmounts the old root entirely, so there's nothing left to escape to. The image filesystem itself is typically an overlay mount, as described in the [storage drivers post]({{< relref "20261122_container-storage-drivers-overlay2.md" >}}).
+The last piece is giving the process the image as its root directory. The old tool is `chroot`, but a root process can escape a chroot easily (with an open directory file descriptor and a few `chdir("..")` calls). Runtimes instead use **`pivot_root`** inside the new mount namespace: it makes the image's filesystem the new root mount and moves the old root to a directory under it, which the runtime then unmounts, so there's nothing left to escape to. (The new root has to be a mount point, which an overlay mount is; a plain directory gets bind-mounted onto itself first.) The image filesystem itself is typically an overlay mount, as described in the [storage drivers post]({{< relref "20261122_container-storage-drivers-overlay2.md" >}}).
 
-Runtimes also **mask** parts of `/proc` and `/sys` that leak host information or allow host changes: `/proc/kcore`, `/proc/keys`, `/proc/sched_debug` and similar are bind-mounted over with empty files, and `/proc/sys`, `/proc/irq` and others are mounted read-only.[^10]
+Runtimes also **mask** parts of `/proc` and `/sys` that leak host information or allow host changes: files such as `/proc/kcore`, `/proc/keys` and `/proc/sched_debug` get `/dev/null` bind-mounted over them, directories such as `/proc/acpi` and `/sys/firmware` get an empty read-only tmpfs, and `/proc/sys`, `/proc/irq` and others are mounted read-only.[^10]
 
 ## Putting it together: what a runtime does
 
@@ -149,12 +150,12 @@ High-level tools (Docker, containerd, CRI-O, Podman) delegate the actual work to
 When you run `docker run --memory 256m nginx`, runc does roughly this:
 
 1. **Prepare the root filesystem**: the overlay mount of the image layers (done by the storage driver/snapshotter).
-2. **Create the namespaces**: `clone()` with `CLONE_NEWPID | CLONE_NEWNS | CLONE_NEWNET | CLONE_NEWUTS | CLONE_NEWIPC | CLONE_NEWCGROUP`, plus `CLONE_NEWUSER` if user namespaces are configured.
-3. **Create the cgroup** and write the limits (`memory.max = 268435456`), then move the process into it.
-4. **Set up mounts** inside the new mount namespace: `/proc`, `/sys`, `/dev`, volumes, the `/etc/hosts` and `/etc/resolv.conf` bind mounts. Then `pivot_root` into the image and mask the sensitive `/proc` paths.
-5. **Set hostname**, and let the runtime or CNI plugin wire up networking with a veth pair.
-6. **Drop privileges**: reduce capabilities to the allowlist, set `no_new_privs` if requested, switch to the configured UID.
-7. **Apply the LSM profile and seccomp filter**. seccomp comes last, because the setup steps themselves need syscalls the filter blocks.
+2. **Create the cgroup** and write the limits (`memory.max = 268435456`).
+3. **Create the namespaces inside that cgroup**: `clone()` with `CLONE_NEWPID | CLONE_NEWNS | CLONE_NEWNET | CLONE_NEWUTS | CLONE_NEWIPC | CLONE_NEWCGROUP`, plus `CLONE_NEWUSER` if user namespaces are configured. The order matters: a new cgroup namespace takes the process's *current* cgroup as its root, so the process has to be in the container's cgroup first, or it would see the host's layout.
+4. **Set up mounts** inside the new mount namespace. First the runtime marks every mount private (or slave): systemd makes `/` *shared*, so without this the container's mounts would show up on the host, and `pivot_root` refuses to work on shared mounts. Then it mounts `/proc`, `/sys`, `/dev`, volumes and the `/etc/hosts` and `/etc/resolv.conf` bind mounts, calls `pivot_root` into the image, and masks the sensitive `/proc` paths.
+5. **Set hostname**. runc doesn't build the network itself: the higher-level tool (Docker's networking code, or a CNI plugin called by containerd or CRI-O) connects the network namespace to the host with a veth pair. In Kubernetes that happens once for the pod, and the app containers join the existing namespace.
+6. **Apply the LSM profile** (AppArmor profile or SELinux label, effective from the `execve()` below). This needs privileges, so it happens while the process is still full root, and before `no_new_privs`, which would restrict the label change. Then set `no_new_privs` if requested; any process can set that on itself.
+7. **Drop privileges and load the seccomp filter**: switch to the configured UID and reduce capabilities to the allowlist. seccomp goes on as late as possible, because the setup steps need syscalls the filter blocks. With `no_new_privs` it's the very last step; without it (Docker's default), runc loads it before switching UID and dropping capabilities, because installing a filter without `no_new_privs` needs `CAP_SYS_ADMIN`.
 8. **`execve()`** the container's entrypoint. From here on it's just nginx, running as a normal process under all those restrictions.
 
 ```text
@@ -163,7 +164,7 @@ When you run `docker run --memory 256m nginx`, runc does roughly this:
  │  nginx (host PID 48213)                                       │
  │   ├─ namespaces: pid mnt net uts ipc cgroup [user]  → sees    │
  │   ├─ cgroup: memory.max cpu.max pids.max            → uses    │
- │   ├─ capabilities: 14 of ~40, no_new_privs          → may do  │
+ │   ├─ capabilities: 14 of 41 [+ no_new_privs]        → may do  │
  │   ├─ seccomp: ~44 syscalls blocked                  → may do  │
  │   ├─ AppArmor / SELinux label                       → may do  │
  │   └─ root fs: pivot_root → overlay of image layers  → sees    │
@@ -174,11 +175,11 @@ None of these steps needs Docker. The lab at the end does most of them by hand w
 
 ## How Kubernetes maps onto this
 
-A **pod** is a set of containers that share some namespaces and not others. The kubelet first starts a tiny `pause` container that holds the pod's **network, IPC and UTS** namespaces; every app container joins those. That's why containers in a pod reach each other on `localhost` and share a hostname. Each container keeps its own **mount** namespace (its own image filesystem) and, by default, its own **PID** namespace, unless you set `shareProcessNamespace: true`. My post on [multi-container pods]({{< relref "20261117_multi-container-pods.md" >}}) shows patterns that rely on this.
+A **pod** is a set of containers that share some namespaces and not others. Before any app container starts, the container runtime (asked by the kubelet) creates a pod sandbox that holds the pod's **network, IPC and UTS** namespaces, plus the **user** namespace with `hostUsers: false`. Every app container joins those. With containerd the sandbox is a tiny `pause` container that just sleeps; CRI-O usually runs no process at all and keeps the namespaces alive as files under `/var/run/netns`, `/var/run/ipcns` and `/var/run/utsns`. That's why containers in a pod reach each other on `localhost` and share a hostname. Each container keeps its own **mount** namespace (its own image filesystem) and, by default, its own **PID** namespace, unless you set `shareProcessNamespace: true`. My post on [multi-container pods]({{< relref "20261117_multi-container-pods.md" >}}) shows patterns that rely on this.
 
-Almost every field of `securityContext` is one of the features above:
+Almost every isolation setting in a pod spec is one of the features above. Most live in `securityContext`; the `host*` fields sit directly under the pod's `spec`, and `resources` belongs to each container:
 
-| Pod spec field | Kernel feature |
+| Pod or container field | Kernel feature |
 |---|---|
 | `resources.requests` / `limits` | cgroups |
 | `runAsUser`, `runAsGroup`, `runAsNonRoot` | Process UID/GID |
@@ -204,7 +205,7 @@ securityContext:
     type: RuntimeDefault
 ```
 
-which is roughly what the Pod Security Standards' `restricted` profile requires. The post on [preventing privilege escalation in Kubernetes]({{< relref "20261116_preventing-privilege-escalation-in-kubernetes.md" >}}) goes through enforcing it.
+which is roughly what the Pod Security Standards' `restricted` profile requires. Put it in the container's `securityContext`: `capabilities`, `allowPrivilegeEscalation`, `readOnlyRootFilesystem` and `privileged` don't exist in the pod-level one, which takes only settings such as `runAsNonRoot` and `seccompProfile` that apply to all containers. (`readOnlyRootFilesystem` is the exception: `restricted` doesn't require it, but you usually want it.) The post on [preventing privilege escalation in Kubernetes]({{< relref "20261116_preventing-privilege-escalation-in-kubernetes.md" >}}) goes through enforcing it.
 
 ## Where the isolation ends
 
@@ -229,7 +230,7 @@ Container escapes therefore come in two flavours:
 
 **Misconfiguration**, by far the most common in practice:
 
-- `--privileged` / `privileged: true`: all capabilities, no seccomp, no AppArmor, every host device, writable `/sys`. From there, mounting the host's disk is one command. (See [privileged containers vs the host]({{< relref "20261113_docker-privileged-container-vs-host.md" >}}).)
+- `--privileged` / `privileged: true`: all capabilities, no seccomp (even if the pod asks for `RuntimeDefault`), no AppArmor, no SELinux confinement (the process runs as `spc_t` instead of `container_t`), every host device, writable `/sys`. From there, mounting the host's disk is one command. (See [privileged containers vs the host]({{< relref "20261113_docker-privileged-container-vs-host.md" >}}).)
 - Mounting `/var/run/docker.sock` or the containerd socket: whoever can talk to it can start a privileged container.
 - `CAP_SYS_ADMIN`, `hostPID`, `hostPath` mounts of `/` or `/etc`.
 
@@ -245,11 +246,11 @@ Each layer above exists so that a single failure isn't fatal. A bug that needs `
 
 If shared-kernel isolation isn't enough, there are stronger options before you reach full VMs.
 
-**User namespaces / rootless containers.** Root inside the container maps to an unprivileged UID on the host, so even a full escape lands as nobody. Capabilities granted inside, even `CAP_SYS_ADMIN` or `CAP_NET_ADMIN`, only apply to resources the namespace owns. Podman runs rootless by default, Docker has a rootless mode, and in Kubernetes, user namespaces for pods went **GA in v1.36**. All you need is `hostUsers: false` in the pod spec.[^14][^15] It needs a recent stack (Linux 6.3+ for idmapped mounts on the relevant filesystems, containerd 2.0+ or CRI-O 1.25+, runc 1.2+ or crun 1.9+). For most workloads it's now the single most effective switch you can flip.
+**User namespaces / rootless containers.** Root inside the container maps to an unprivileged UID on the host, so even a full escape lands as nobody. Capabilities granted inside, even `CAP_SYS_ADMIN` or `CAP_NET_ADMIN`, only apply to resources the namespace owns. Podman runs rootless by default, Docker has a rootless mode, and in Kubernetes, user namespaces for pods went **GA in v1.36**. All you need is `hostUsers: false` in the pod spec.[^14][^15] It needs a recent stack (Linux 6.3+ for idmapped mounts on the relevant filesystems, or a distribution kernel with the backports: it works on Rocky Linux 9's 5.14 kernel; containerd 2.0+ or CRI-O 1.25+, runc 1.2+ or crun 1.9+). For most workloads it's now the single most effective switch you can flip.
 
 **gVisor.** A user-space kernel written in Go that intercepts the container's syscalls and implements them itself, so the application never talks to the host kernel directly. Strong isolation, at the cost of syscall-heavy performance and some compatibility gaps.[^16]
 
-**Kata Containers / Firecracker.** Each container or pod runs inside a lightweight VM with its own kernel, started fast enough to feel like a container. You get the VM boundary while keeping the container workflow and OCI images.[^17] In Kubernetes, both gVisor and Kata plug in through a `RuntimeClass`.
+**Kata Containers.** Each pod runs inside a lightweight VM with its own kernel, using a virtual machine monitor such as Firecracker, Cloud Hypervisor or QEMU underneath, started fast enough to feel like a container. You get the VM boundary while keeping the container workflow and OCI images.[^17] In Kubernetes, both gVisor and Kata plug in through a `RuntimeClass`.
 
 Roughly, from weakest to strongest boundary:
 
@@ -258,13 +259,13 @@ plain process
  → container (namespaces + cgroups + caps + seccomp + LSM)
    → rootless / user-namespaced container
      → gVisor (user-space kernel)
-       → Kata / Firecracker (micro-VM per pod)
+       → Kata Containers (micro-VM per pod)
          → full VM
 ```
 
 ## Hands-on lab: build a container by hand
 
-You need root, a Linux host with cgroup v2 (any current distribution) and an Alpine root filesystem. Everything happens under `/tmp/box`.
+You need root, a Linux host with cgroup v2 (any current distribution) and an Alpine root filesystem. The `docker` commands assume your user is in the `docker` group; otherwise prefix them with `sudo`. Everything happens under `/tmp/box`.
 
 ### 1. Get a root filesystem
 
@@ -272,7 +273,9 @@ You need root, a Linux host with cgroup v2 (any current distribution) and an Alp
 mkdir -p /tmp/box/rootfs && cd /tmp/box
 
 # Either from Docker…
-docker export "$(docker create alpine)" | tar -C rootfs -xf -
+CID=$(docker create alpine)
+docker export "$CID" | tar -C rootfs -xf -
+docker rm "$CID"                 # docker create leaves a stopped container behind
 
 # …or from Alpine's minirootfs tarball (check alpinelinux.org/downloads for the current version)
 # curl -L https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/x86_64/alpine-minirootfs-<version>-x86_64.tar.gz | tar -C rootfs -xzf -
@@ -285,6 +288,8 @@ ls rootfs        # bin dev etc home lib … — a complete, tiny distro
 ```bash
 sudo mkdir /sys/fs/cgroup/box
 cat /sys/fs/cgroup/cgroup.subtree_control      # should list cpu, memory and pids
+# if one is missing, enable it for child groups first:
+# echo "+cpu +memory +pids" | sudo tee /sys/fs/cgroup/cgroup.subtree_control
 
 echo 50M          | sudo tee /sys/fs/cgroup/box/memory.max
 echo 0            | sudo tee /sys/fs/cgroup/box/memory.swap.max
@@ -310,6 +315,8 @@ Inside:
 
 ```sh
 mount -t proc proc /proc
+[ -e /dev/null ] || mknod -m 666 /dev/null c 1 3   # the image's /dev is empty;
+[ -e /dev/zero ] || mknod -m 666 /dev/zero c 1 5   # step 4 needs these two
 hostname box
 export PS1='box# '
 
@@ -320,7 +327,7 @@ cat /proc/self/cgroup   # 0::/ — the cgroup namespace hides the real path
 id                      # uid=0(root): still real root, see step 6
 ```
 
-(We use `chroot` here for simplicity; a real runtime uses `pivot_root` for the reasons above.)
+(We use `chroot` here for simplicity; a real runtime uses `pivot_root` for the reasons above. A runtime also mounts a small `tmpfs` on `/dev` with the usual device nodes, such as `null`, `zero` and `urandom`. Our box has none, so we create the two we need with `mknod`, which works because we're still full root.)
 
 ### 4. Hit the limits
 
@@ -329,7 +336,10 @@ id                      # uid=0(root): still real root, see step 6
 for i in $(seq 30); do sleep 300 & done
 # sh: can't fork: Resource temporarily unavailable
 
-kill $(jobs -p) 2>/dev/null
+ps                      # can't fork either: the limit applies to everything
+kill -9 -1              # a shell builtin, so it needs no new process; -1 = all
+                        # processes in the namespace except PID 1 (this shell)
+wait                    # reap them, so pids.current drops right away
 
 # memory.max = 50M: allocate memory until the OOM killer steps in
 tail /dev/zero          # tail buffers a "line" that never ends
@@ -348,16 +358,20 @@ cat /sys/fs/cgroup/box/memory.events     # oom_kill counter goes up
 In the second terminal:
 
 ```bash
-PID=$(pgrep -f 'chroot /tmp/box/rootfs' | head -1)
-PID=$(pgrep -P "$PID" | head -1)          # the sh running inside
+# chroot doesn't fork, it replaces itself with sh, so the match is the
+# waiting unshare process; its child is the sh running inside
+PID=$(pgrep -f '^unshare --pid.*chroot /tmp/box/rootfs' | head -1)
+PID=$(pgrep -P "$PID" | head -1)
 
 ps -o pid,user,cmd -p "$PID"              # a normal process with a normal host PID
 sudo ls -l /proc/$PID/ns/                 # compare with:
 ls -l /proc/self/ns/                      # different inode numbers = different namespaces
 sudo lsns -p "$PID"                       # list its namespaces
 
-sudo nsenter -t "$PID" -a /bin/sh         # join all its namespaces, like docker exec
+sudo nsenter -t "$PID" -a -r /bin/sh      # join its namespaces and its root dir, like docker exec
 ```
+
+Don't leave out `-r`. `-a` joins the namespaces but not the `chroot`, so without it you'd be in the box's mount namespace looking at the host's filesystem. Unlike `docker exec`, `nsenter` also doesn't move you into the box's cgroup: the limits don't apply to this shell. `exit` it before cleaning up.
 
 ### 6. Notice what's missing
 
@@ -369,7 +383,7 @@ grep -E 'Cap(Eff|Bnd)|Seccomp|NoNewPrivs' /proc/self/status
 # Seccomp: 0                 ← no filter
 ```
 
-Compare with a real Docker container:
+Compare with a real Docker container, from a terminal on the host:
 
 ```bash
 docker run --rm alpine grep -E 'Cap(Eff|Bnd)|Seccomp|NoNewPrivs' /proc/self/status
@@ -377,7 +391,7 @@ docker run --rm alpine grep -E 'Cap(Eff|Bnd)|Seccomp|NoNewPrivs' /proc/self/stat
 # Seccomp: 2                 ← filter mode
 # NoNewPrivs: 0
 
-capsh --decode=00000000a80425fb   # from libcap: lists them by name
+capsh --decode=00000000a80425fb   # lists them by name (libcap2-bin on Debian/Ubuntu, libcap on RHEL)
 ```
 
 Our hand-made box isolates visibility and resources but not privilege: root in it could still `mount` the host disk, load a kernel module or change the clock. That's the gap capabilities, seccomp, LSMs and user namespaces close, and roughly what `--privileged` reopens.
@@ -392,9 +406,10 @@ unshare --user --map-root-user --pid --fork --mount-proc /bin/bash
 id                       # uid=0(root) gid=0(root)
 cat /proc/self/uid_map   # "0  1000  1": UID 0 inside = your UID outside
 touch /etc/should-fail   # Permission denied: you're root only in here
+ls -ld /etc              # owner "nobody": UIDs with no mapping (even real root) show as 65534
 ```
 
-From another terminal, `ps -o user,pid,cmd -C bash` shows that bash running as your own user. If `unshare --user` is refused on Ubuntu 24.04 or later, that's the AppArmor restriction on unprivileged user namespaces (`kernel.apparmor_restrict_unprivileged_userns`).
+From another terminal, `lsns -t user` shows a second user namespace next to the host's initial one (where your login session and everything else runs), owned by your own user and run by the `unshare` command. If `unshare --user` is refused on Ubuntu 24.04 or later, that's the AppArmor restriction on unprivileged user namespaces (`kernel.apparmor_restrict_unprivileged_userns`).
 
 ### 8. Inspect a real container the same way
 
@@ -406,15 +421,19 @@ sudo ls -l /proc/$PID/ns/              # its namespaces
 cat /proc/$PID/cgroup                  # its cgroup path on the host
 grep -E 'Cap|Seccomp' /proc/$PID/status
 sudo cat /proc/$PID/attr/current       # AppArmor profile / SELinux label
+ps -Z -p "$PID"                        # the same, without remembering the /proc path
 docker rm -f iso
 ```
 
 ### 9. Clean up
 
+In the first terminal, where the box runs:
+
 ```bash
-exit                                    # leave the box (and the root shell)
+exit                                    # leave the box's /bin/sh
+exit                                    # leave the root shell, which is still in the cgroup
 sudo rmdir /sys/fs/cgroup/box           # works once no processes are left in it
-rm -rf /tmp/box
+sudo rm -rf /tmp/box                    # root created files inside the box
 ```
 
 ## Cheat sheet
@@ -425,20 +444,20 @@ Shared kernel = the security boundary (VM: hypervisor is the boundary)
 
 SEE     namespaces:  mnt uts ipc pid net user cgroup time
                      clone() / unshare() / setns() ; /proc/<pid>/ns/ ; lsns ; nsenter
-                     PID 1 inside: killed → whole namespace dies; ignores unhandled signals
+                     PID 1 inside: exits → rest of namespace killed; ignores unhandled signals
 USE     cgroups v2:  /sys/fs/cgroup/…/{memory.max,cpu.max,cpu.weight,pids.max,io.max}
                      limits.memory → memory.max ; limits.cpu → cpu.max ; requests.cpu → cpu.weight
-DO      capabilities: ~40; Docker keeps 14; CAP_SYS_ADMIN ≈ root
+DO      capabilities: 41; Docker keeps 14; CAP_SYS_ADMIN ≈ root
         no_new_privs: allowPrivilegeEscalation: false
         seccomp:      Docker default blocks ~44 syscalls ; K8s default = Unconfined!
         LSM:          AppArmor (paths) / SELinux (labels, per-container MCS)
 FS      pivot_root (not chroot) + overlay image ; masked /proc paths
-Runtime runc/crun read OCI config.json: rootfs → namespaces → cgroup → mounts →
-        pivot_root → caps → LSM → seccomp → execve
+Runtime runc/crun read OCI config.json: rootfs → cgroup → namespaces → mounts →
+        pivot_root → LSM → UID/caps + seccomp → execve
 Pod     shares net/ipc/uts (pause container) ; own mnt/pid unless shareProcessNamespace
 Danger  privileged · docker.sock · CAP_SYS_ADMIN · hostPID/hostNetwork · hostPath /
 Harden  drop ALL caps · RuntimeDefault seccomp · runAsNonRoot · readOnlyRootFilesystem
-        hostUsers: false (GA in K8s 1.36) · gVisor · Kata/Firecracker (RuntimeClass)
+        hostUsers: false (GA in K8s 1.36) · gVisor · Kata (RuntimeClass)
 Inspect /proc/<pid>/status (CapEff, Seccomp, NoNewPrivs) · capsh --decode · lsns
 ```
 
@@ -455,7 +474,7 @@ Inspect /proc/<pid>/status (CapEff, Seccomp, NoNewPrivs) · capsh --decode · ls
 [^9]: [Seccomp security profiles for Docker](https://docs.docker.com/engine/security/seccomp/), Docker documentation.
 [^10]: [Linux Container Configuration](https://github.com/opencontainers/runtime-spec/blob/main/config-linux.md), OCI Runtime Specification.
 [^11]: [CVE-2019-5736](https://nvd.nist.gov/vuln/detail/CVE-2019-5736), NIST National Vulnerability Database.
-[^12]: [Kubernetes v1.33: User Namespaces enabled by default!](https://kubernetes.io/blog/2025/04/25/userns-enabled-by-default/), Kubernetes blog.
+[^12]: [CVE-2022-0492](https://nvd.nist.gov/vuln/detail/CVE-2022-0492), NIST National Vulnerability Database.
 [^13]: [CVE-2024-21626](https://nvd.nist.gov/vuln/detail/CVE-2024-21626), NIST National Vulnerability Database.
 [^14]: [Kubernetes v1.36: User Namespaces in Kubernetes are finally GA](https://kubernetes.io/blog/2026/04/23/kubernetes-v1-36-userns-ga/), Kubernetes blog.
 [^15]: [User Namespaces](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/), Kubernetes documentation.
