@@ -409,7 +409,13 @@ touch /etc/should-fail   # Permission denied: you're root only in here
 ls -ld /etc              # owner "nobody": UIDs with no mapping (even real root) show as 65534
 ```
 
-From another terminal, `lsns -t user` shows a second user namespace next to the host's initial one (where your login session and everything else runs), owned by your own user and run by the `unshare` command. If `unshare --user` is refused on Ubuntu 24.04 or later, that's the AppArmor restriction on unprivileged user namespaces (`kernel.apparmor_restrict_unprivileged_userns`).
+From another terminal, `lsns -t user` shows a second user namespace next to the host's initial one (where your login session and everything else runs), owned by your own user and run by the `unshare` command. On Ubuntu 24.04 and later this step fails by default with `unshare: write failed /proc/self/uid_map: Operation not permitted`. That's AppArmor restricting unprivileged user namespaces, a hardening measure against kernel exploits that start this way. For the lab, lift it temporarily and put it back afterwards:
+
+```bash
+sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0   # lab only
+# ... step 7 ...
+sudo sysctl kernel.apparmor_restrict_unprivileged_userns=1
+```
 
 ### 8. Inspect a real container the same way
 
