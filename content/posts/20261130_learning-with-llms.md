@@ -1,6 +1,6 @@
 ---
 title: "Learning with LLMs: Tutors, Feedback and Flashcards That Make You Think"
-date: 2026-11-30
+date: 2026-12-09
 draft: true
 description: "How to use large language models to learn faster, remember longer and understand more: what experiments on AI tutors show, the learning-science techniques worth automating, prompts for Socratic tutoring, pretesting, explaining back, practice problems and feedback, and a flashcard workflow with Anki and FSRS."
 summary: "In one experiment, students practising with ChatGPT did 48% better during practice and 17% worse on the exam. In another, students with an AI tutor learned twice as much as in an active-learning class. Same technology, opposite results. The difference is whether the model does your thinking for you."
@@ -9,7 +9,7 @@ tags: ["LLM", "ai", "learning science", "studying", "tutoring", "flashcards", "s
 
 In the autumn of 2023, researchers ran an experiment with nearly 1,000 high school students in Turkey. During math practice sessions, some students had access to a plain GPT-4 chat interface, some to a version with prompts designed to protect learning, and some to nothing but their textbook. With plain GPT-4, students solved 48% more practice problems correctly than the control group. Then came an exam without AI. The students who had practised with plain GPT-4 scored 17% *worse* than those who never had it. The safeguarded tutor, which gave hints instead of answers, largely avoided that harm.[^1]
 
-A year later, at Harvard, an introductory physics course compared a carefully designed AI tutor against the course's in-class active-learning lessons. Students who learned the material with the AI tutor gained more than twice as much on the post-test, in less time.[^2]
+That same autumn, at Harvard, an introductory physics course compared a carefully designed AI tutor against the course's in-class active-learning lessons. Students who learned the material with the AI tutor gained more than twice as much on the post-test, in less time.[^2] The comparison covered two lessons in one course, with the test straight after each lesson, so it shows what a well-designed tutor can do in the short term, not what happens over a semester.
 
 Same kind of technology, opposite results. The difference between the two is simple to say: in the first case the model did the thinking, and in the second it made the students think. The Harvard tutor gave one step at a time and never handed out full solutions.
 
@@ -47,7 +47,7 @@ None of this needs new science. The techniques with the best evidence are decade
 - **Feedback.** Feedback is among the strongest influences on learning, but only when it tells you where you are relative to the goal and what to do next, not just whether you were right.[^12]
 - **Teaching.** Explaining material to someone else produces deeper learning than studying it for yourself.[^13]
 
-And then there is tutoring. In 1984, Benjamin Bloom reported that students tutored one-on-one performed about two standard deviations better than students in a regular class, the "2 sigma problem": tutoring works spectacularly well but nobody can afford it for everyone.[^14] Later reviews found smaller but still large effects for human tutoring, and noted that much of the benefit comes from making students do the work step by step with feedback.[^15] That last part is what an LLM can deliver at almost no cost, *if* you set it up to.
+And then there is tutoring. In 1984, Benjamin Bloom reported that students tutored one-on-one performed about two standard deviations better than students in a regular class, the "2 sigma problem": tutoring works spectacularly well but nobody can afford it for everyone.[^14] That figure came from two small dissertation studies by his students. Later reviews found smaller but still large effects for human tutoring, and noted that much of the benefit comes from making students do the work step by step with feedback.[^15] That last part is what an LLM can deliver at almost no cost, *if* you set it up to.
 
 ## Patterns for learning with an LLM
 
@@ -55,7 +55,7 @@ Each of these maps one of the techniques above onto a prompt. They work in any c
 
 ### 1. Set up a tutor that won't give you answers
 
-This is the safeguard that made the difference in both experiments. Put it at the start of the conversation, or in the custom instructions of a project you use for studying:
+This is the safeguard that made the difference in the math experiment, and the Harvard tutor was built the same way. Put it at the start of the conversation, or in the custom instructions of a project you use for studying:
 
 ```text
 You are my tutor for <subject>. My goal is to understand, not to get answers.
@@ -303,7 +303,7 @@ For skills you learn by doing, like programming, writing or system design, repla
 6. Keep the learning for yourself: deciding what matters, retrieving it, and saying it in your own words.
 
 [^1]: [Generative AI without guardrails can harm learning: Evidence from high school mathematics](https://doi.org/10.1073/pnas.2422633122), Bastani, Bastani, Sungu, Ge, Kabakcı and Mariman, *PNAS*, 2025.
-[^2]: [AI tutoring outperforms in-class active learning: an RCT introducing a novel research-based design in an authentic educational setting](https://pmc.ncbi.nlm.nih.gov/articles/PMC12179260/), Kestin, Miller, Klales, Milbourne and Ponti, *Scientific Reports*, 2025.
+[^2]: [AI tutoring outperforms in-class active learning: an RCT introducing a novel research-based design in an authentic educational setting](https://doi.org/10.1038/s41598-025-97652-6), Kestin, Miller, Klales, Milbourne and Ponti, *Scientific Reports*, 2025.
 [^3]: [Your Brain on ChatGPT: Accumulation of Cognitive Debt when Using an AI Assistant for Essay Writing Task](https://arxiv.org/abs/2506.08872), Kosmyna et al., MIT Media Lab, arXiv preprint, 2025.
 [^4]: [Test-Enhanced Learning: Taking Memory Tests Improves Long-Term Retention](https://doi.org/10.1111/j.1467-9280.2006.01693.x), Roediger and Karpicke, *Psychological Science*, 2006.
 [^5]: [Retrieval Practice Produces More Learning than Elaborative Studying with Concept Mapping](https://doi.org/10.1126/science.1199327), Karpicke and Blunt, *Science*, 2011.

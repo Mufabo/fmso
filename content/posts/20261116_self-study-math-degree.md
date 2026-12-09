@@ -5,7 +5,6 @@ draft: true
 description: "A practical plan for working through the equivalent of an undergraduate mathematics degree on your own: what a math degree actually contains, two curricula you can follow (OSSU and a textbook path), how many hours it really takes, how to study proof-based maths without a teacher, and how to turn it into a real credential if you want one."
 summary: "Everything in an undergraduate maths degree is available for free online: lectures, problem sets, even whole textbooks. What's missing is structure, feedback and a deadline. This post lays out what a degree covers, two concrete curricula, an honest hours estimate, study habits that work for proof-based maths, and part-time distance degrees for when you want the paper too."
 tags: ["mathematics", "self-study", "learning", "curriculum", "ossu", "mit-ocw", "proofs", "lean"]
-categories: ["Mathematics"]
 ---
 
 Every piece of an undergraduate mathematics degree is available for free on the internet. MIT publishes its lectures, problem sets and exams. Excellent textbooks are open access. There are communities of people working through the same material who will answer your questions.
@@ -30,7 +29,7 @@ This post is a plan for supplying those three things yourself. It covers:
 | **A specific application**: ML, quantitative finance, physics, cryptography | The core plus the relevant electives, done to a depth that lets you read papers | Topics far from your field (some of algebra or topology, say) |
 | **A credential**: for a job, a visa, or a master's/PhD application | An accredited programme. Free material can make it much easier, but it can't replace it | Nothing. The institution decides the syllabus |
 
-It's worth being honest about this up front. Free course material gives you the knowledge, but not the paper: MIT OpenCourseWare states plainly that you cannot receive a degree, certificate, or any credit for studying its courses[^1]. If you'll eventually need the degree, it may be cheaper overall to enrol in a part-time programme early and use the free material as support. There's a section on that near the end.
+It's worth being honest about this up front. Free course material gives you the knowledge, but not the paper: MIT OpenCourseWare states plainly that it does not offer credit or certification to its users[^1]. If you'll eventually need the degree, it may be cheaper overall to enrol in a part-time programme early and use the free material as support. There's a section on that near the end.
 
 The rest of this post assumes the first goal (understanding), which is also the foundation for the other two.
 
@@ -77,7 +76,7 @@ Here's the core, with the durations and weekly effort OSSU lists[^2]:
 | Introduction to Abstract Group Theory | NPTEL | 8 weeks | 8–10 h/week | High-school maths |
 | Introduction to Rings and Fields | NPTEL | 8 weeks | 8–10 h/week | Group Theory |
 
-For the electives, OSSU's rule is **breadth plus depth**: take one course from each of the six advanced topic areas, then pick one area and take three more courses in it[^2]. The six areas are mathematical logic, geometry and topology, differential equations, probability and statistics, mathematical analysis, and abstract algebra. Some areas have specific course recommendations (forall x for logic, *Topology Without Tears*, MIT's differential geometry), while others only list a scope, such as "real analysis, numerical analysis, complex analysis, optimization theory", and leave the choice of resource to you[^2].
+For the electives, OSSU's rule is **breadth plus depth**: take one course from each advanced topic area, then pick one area and take three more courses in it[^2]. The rule speaks of six areas, but the page currently lists five: mathematical logic, geometry and topology, probability and statistics, mathematical analysis, and abstract algebra. Some areas have specific course recommendations (forall x for logic, *Topology Without Tears*, MIT's differential geometry), while others only list a scope, such as "real analysis, numerical analysis, complex analysis, optimization theory", and leave the choice of resource to you[^2].
 
 OSSU claims that finishing the curriculum is the equivalent of a full bachelor's degree in mathematics[^2]. That's a fair claim in terms of topics covered. In terms of depth, it depends entirely on how many of the problem sets you actually do.
 
@@ -110,9 +109,9 @@ Axler's *Linear Algebra Done Right* deserves special mention. It's one of the st
 
 ## How long does it take?
 
-Let's do the arithmetic. Taking the middle of OSSU's effort range for each core course and multiplying by its duration gives roughly **1,450 hours** for the core. The nine electives (six for breadth, three for depth) at around 150 hours each add another **1,350 hours** or so. Total: about **2,800 hours** of focused work.
+Here is the arithmetic. OSSU's own estimate is about two years at 18 to 22 hours a week[^2], which comes to roughly 1,900 to 2,300 hours. Adding up the courses gives more. Taking the middle of OSSU's effort range for each core course and multiplying by its duration gives roughly **1,450 hours** for the core. Nine electives (six for breadth, as the rule states, and three for depth) at around 150 hours each add another **1,350 hours** or so. Total: about **2,800 hours** of focused work.
 
-For comparison, a European bachelor's degree is usually 180 ECTS credits, and one ECTS credit is defined as 25 to 30 hours of student work. That puts a real degree at **4,500 to 5,400 hours**, including exams, a thesis, and some non-maths modules. So the OSSU estimate is optimistic, and that's before counting the time you'll spend stuck, revisiting prerequisites, or redoing problems. A realistic figure for genuinely learning the material is **3,000 to 4,000 hours**.
+For comparison, a European bachelor's degree is usually 180 ECTS credits, and one ECTS credit corresponds to 25 to 30 hours of student work[^9]. That puts a real degree at **4,500 to 5,400 hours**, including exams, a thesis, and some non-maths modules. So both OSSU figures are optimistic, and that's before counting the time you'll spend stuck, revisiting prerequisites, or redoing problems. A realistic figure for genuinely learning the material is **3,000 to 4,000 hours**.
 
 What that means in calendar time:
 
@@ -158,7 +157,7 @@ Read with a pencil. Before reading a proof, cover it and try to prove the theore
 This is the biggest disadvantage of self-study. At university, someone marks your proofs. Alone, you can write a proof with a gap in it and never find out. Some ways to get feedback:
 
 - **Solution manuals and solved problem sets.** MIT OCW courses often include solutions. Compare your argument line by line, not just the final answer.
-- **Proof assistants.** Writing a proof in Lean gives you a strict, tireless marker: if there's a gap, it won't compile. The *Natural Number Game* is a fun introduction, and *Mathematics in Lean* covers undergraduate material. It's too slow to formalise everything, but formalising a few proofs per course sharpens your sense of what counts as a complete argument.
+- **Proof assistants.** Writing a proof in Lean gives you a strict, tireless marker: if there's a gap, it won't compile. The [*Natural Number Game*](https://adam.math.hhu.de/) is a fun introduction, and [*Mathematics in Lean*](https://leanprover-community.github.io/mathematics_in_lean/) covers undergraduate material. It's too slow to formalise everything, but formalising a few proofs per course sharpens your sense of what counts as a complete argument.
 - **Math Stack Exchange.** Post your proof with the tag *proof-verification* (now called *solution-verification*) and ask specifically what's wrong.
 - **Study partners.** The OSSU Discord, local maths meetups, or a friend working through the same book. Explaining a proof to someone else is the fastest way to find the holes in it.
 - **LLMs, carefully.** They can be useful for asking "is this step justified?" or for getting a hint without the full solution. But they also confidently approve wrong proofs and produce plausible-looking wrong ones. Treat them as a study partner, not as a marker, and verify everything they say.
@@ -193,10 +192,10 @@ Without exams, it's easy to drift. Some things that help:
 
 If you decide you want an actual degree, there are good part-time distance programmes designed for working adults, and your self-study will make them much easier. Two examples:
 
-- **The Open University (UK).** Its BSc (Honours) Mathematics (Q31) covers pure and applied maths to graduate level by distance learning[^7]. Its part-time degrees take about six years at 60 credits a year, can be done full-time in three, and have a time limit of 16 years[^6].
-- **FernUniversität in Hagen (Germany).** A state distance university offering a 180-ECTS Bachelor of Science in Mathematics, six semesters full-time and correspondingly longer part-time, with starts in both the summer and winter semesters[^8]. Total fees are around €2,100 for full-time study, plus a small fee for each additional semester part-time[^8]. Teaching is in German.
+- **The Open University (UK).** Its BSc (Honours) Mathematics (Q31) covers pure and applied maths to graduate level by distance learning[^6]. Its part-time degrees take about six years at 60 credits a year, can be done full-time in three, and have a time limit of 16 years[^6].
+- **FernUniversität in Hagen (Germany).** A state distance university offering a 180-ECTS Bachelor of Science in Mathematics, six semesters full-time and correspondingly longer part-time, with starts in both the summer and winter semesters[^8]. Total fees are around €2,100 for full-time study, and somewhat more part-time[^8]. Teaching is in German.
 
-If you already have some university credits, both may count prior study toward the degree[^6]. Many conventional universities also offer part-time or evening study, and a few accept strong self-taught applicants into master's programmes if they can show the background, usually through entrance exams or by taking a few undergraduate modules first.
+If you already have some university credits, ask about having them counted: the Open University has a credit transfer process[^6], and Hagen's faculty handles recognition of prior study[^8]. Many conventional universities also offer part-time or evening study, and a few accept strong self-taught applicants into master's programmes if they can show the background, usually through entrance exams or by taking a few undergraduate modules first.
 
 ## Bottom line
 
@@ -211,11 +210,11 @@ If you already have some university credits, both may count prior study toward t
 
 ## References
 
-[^1]: [MIT OpenCourseWare: MIT Curriculum Guide](https://mitocw.ups.edu.ec/courses/mit-curriculum-guide/)
+[^1]: [About OCW](https://ocw.mit.edu/about/), MIT OpenCourseWare.
 [^2]: [OSSU Math: Path to a free self-taught education in Mathematics (GitHub)](https://github.com/ossu/math)
 [^3]: [Richard Hammack, *Book of Proof*](https://richardhammack.github.io/BookOfProof/)
 [^4]: [Sheldon Axler, *Linear Algebra Done Right*, 4th ed. (Springer, open access)](https://link.springer.com/book/9783031410253)
 [^5]: [Linear Algebra Done Right: author's site](https://linear.axler.net/)
-[^6]: [The Open University: BSc (Honours) Mathematics and Physics (Q77)](https://www.open.ac.uk/courses/science/degrees/bsc-mathematics-and-physics-q77)
-[^7]: [The Open University: BSc (Honours) Mathematics (Q31)](https://www.open.ac.uk/courses/qualifications/q31)
-[^8]: [JKU Zentrum für Fernstudien: Bachelor Mathematik (FernUniversität in Hagen)](https://www.jku.at/zentrum-fuer-fernstudien/fernstudium-hagen/studienangebot/bachelorstudiengaenge/bachelor-mathematik/)
+[^6]: [BSc (Honours) Mathematics (Q31)](https://www.open.ac.uk/courses/maths/degrees/bsc-mathematics-q31/), The Open University.
+[^8]: [Mathematik Bachelor of Science (B.Sc.)](https://www.fernuni-hagen.de/mi/studium/bsc_mathematik/), FernUniversität in Hagen.
+[^9]: [European Credit Transfer and Accumulation System (ECTS)](https://education.ec.europa.eu/education-levels/higher-education/inclusive-and-connected-higher-education/european-credit-transfer-and-accumulation-system), European Commission.

@@ -179,7 +179,7 @@ Start a container as in step 3 and, from the host, move its shell into the group
 echo 41237 | sudo tee /sys/fs/cgroup/mydocker/cgroup.procs
 ```
 
-Every process the shell starts from now on inherits the group. Let's test the limits from inside the container:
+Every process the shell starts from now on inherits the group. Test the limits from inside the container:
 
 ```sh
 / # for i in $(seq 30); do sleep 300 & done

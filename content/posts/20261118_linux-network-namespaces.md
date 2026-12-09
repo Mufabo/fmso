@@ -42,7 +42,7 @@ That number is the namespace's inode. Two processes with the same number share a
 
 ## Creating a namespace
 
-The easiest tool for working with network namespaces is `ip netns`.[^ipnetns] Let's create two namespaces called `red` and `blue`:
+The easiest tool for working with network namespaces is `ip netns`.[^ipnetns] Create two namespaces called `red` and `blue`:
 
 ```sh
 sudo ip netns add red

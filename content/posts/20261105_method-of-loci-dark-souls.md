@@ -76,7 +76,7 @@ If you don't play Dark Souls, pick another game with the same three properties: 
 
 ### Using it: the first ten elements
 
-Let's memorise the first ten elements of the periodic table: hydrogen, helium, lithium, beryllium, boron, carbon, nitrogen, oxygen, fluorine and neon. The rule is to make each image vivid, exaggerated and tied to its location.
+Take the first ten elements of the periodic table: hydrogen, helium, lithium, beryllium, boron, carbon, nitrogen, oxygen, fluorine and neon. The rule is to make each image vivid, exaggerated and tied to its location.
 
 1. **The cell — hydrogen.** A burning airship, like the Hindenburg, is crammed into your cell. You wake up next to it.
 2. **The hole in the ceiling — helium.** Instead of falling, the body floats down slowly on a bunch of party balloons, complaining in a squeaky voice.

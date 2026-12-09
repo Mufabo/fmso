@@ -77,7 +77,7 @@ You'll also want the **Kyverno CLI**. It runs policies against YAML files withou
 
 ## ValidatingPolicy: saying no
 
-Let's rebuild `pod-guard`'s validation rules as a Kyverno policy:
+Here are `pod-guard`'s validation rules rebuilt as a Kyverno policy:
 
 ```yaml
 apiVersion: policies.kyverno.io/v1

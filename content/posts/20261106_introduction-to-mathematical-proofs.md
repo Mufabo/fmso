@@ -209,7 +209,7 @@ The ∎ symbol (or "Q.E.D.", *quod erat demonstrandum*, "which was to be shown")
 
 ### Reading the proof line by line
 
-It's short, but every sentence is doing a specific job. Let's annotate it.
+It's short, but every sentence is doing a specific job. Here it is annotated.
 
 **"Let n be a four-digit palindrome."**
 This is how you prove a *for all* statement. The proof doesn't pick a particular palindrome like 1221; it names an **arbitrary** one, n, and assumes nothing about it except what the hypothesis gives. Whatever it concludes about n will then hold for every four-digit palindrome, because n could have been any of them.
@@ -360,7 +360,7 @@ Proving this is the same as proving the original theorem. Here it doesn't make t
 
 ### Disproof by counterexample
 
-Is the claim true for palindromes of every length? Let's test the natural generalisation:
+Is the claim true for palindromes of every length? Test the natural generalisation:
 
 > **Claim (false).** Every palindrome with at least two digits is divisible by 11.
 
