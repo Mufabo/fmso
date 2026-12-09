@@ -5,7 +5,6 @@ draft: true
 description: "How IP address management works in Kubernetes: node pod CIDRs, CNI IPAM plugins, the block, pool and cloud-native models used by Calico, Cilium and the AWS VPC CNI, Service IP allocation with ServiceCIDR, and how to plan address space so you don't run out."
 summary: "Every Pod and every Service in Kubernetes needs an IP address, but Kubernetes itself hands out surprisingly few of them. Here is who actually allocates pod and Service IPs, the main IPAM models CNI plugins use, and how to size your ranges before they run out."
 tags: ["kubernetes", "networking", "ipam", "cni", "calico", "cilium", "platform engineering"]
-categories: ["Programming"]
 ---
 
 Every Pod in Kubernetes gets its own IP address. Every ClusterIP Service gets one too. In a busy cluster, thousands of addresses are handed out and taken back every hour. The job of deciding *which* address goes to *which* thing, making sure no two things get the same one, and getting addresses back when they are no longer used is called **IP Address Management (IPAM)**.
@@ -53,7 +52,7 @@ Some CNIs use a generic IPAM plugin like `host-local`; others (Calico, Cilium, t
 
 The simplest answer is: give each node its own slice of the pod range, and let each node hand out addresses from its slice without talking to anyone else.
 
-Kubernetes has a built-in controller for exactly this. The **node IPAM controller** runs inside `kube-controller-manager`. It watches for new nodes and allocates CIDRs from the available pool, and when a node is deleted, its CIDR is eventually released for reuse.[^nodecidr] It is turned on with three flags:
+Kubernetes has a built-in controller for exactly this. The **node IPAM controller** runs inside `kube-controller-manager`. It watches for new nodes and allocates CIDRs from the available pool, and when a node is deleted, its CIDR is eventually released for reuse. It is turned on with three flags:[^nodecidr]
 
 ```text
 kube-controller-manager \
@@ -75,7 +74,7 @@ node-2   [10.244.1.0/24]
 node-3   [10.244.2.0/24]
 ```
 
-The default mask size is 24 for IPv4 and 64 for IPv6.[^azureipam] For dual-stack clusters you pass one cluster CIDR per family and set `--node-cidr-mask-size-ipv4` and `--node-cidr-mask-size-ipv6` instead.[^nodecidrmd] If you build clusters with kubeadm, `--pod-network-cidr` (or `networking.podSubnet`) is what ends up as `--cluster-cidr`.
+The default mask size is 24 for IPv4 and 64 for IPv6.[^nodecidr] For dual-stack clusters you pass one cluster CIDR per family and set `--node-cidr-mask-size-ipv4` and `--node-cidr-mask-size-ipv6` instead.[^nodecidr] If you build clusters with kubeadm, `--pod-network-cidr` (or `networking.podSubnet`) is what ends up as `--cluster-cidr`.
 
 The math is simple and worth doing before you build a cluster:
 
@@ -98,7 +97,7 @@ Two limitations of the built-in controller matter in practice:
 - **One size for every node.** The in-tree controller only supports a fixed node CIDR mask size for all nodes.[^azureipam] A tiny edge node and a 192-core monster get the same `/24`.
 - **The settings are effectively frozen.** The cluster CIDR is a single range set at install time, and changing `--node-cidr-mask-size` on a running cluster is dangerous: people have reported that after changing it from `/24` to `/23`, new nodes could be given CIDRs that overlap with existing ones.[^maskbug]
 
-There was an effort (KEP-2593) to fix both with a `ClusterCIDR` API that allowed multiple, discontiguous ranges and per-node-pool mask sizes. SIG Network decided not to build it into `kube-controller-manager` and instead created a separate node IPAM controller with its own CRDs.[^kep2593ml] That project, [`kubernetes-sigs/node-ipam-controller`](https://github.com/kubernetes-sigs/node-ipam-controller), watches Node and ClusterCIDR resources and sets `node.spec.podCIDRs`; to use it, you turn off the built-in controller with `--allocate-node-cidrs=false`.[^nodeipamctl]
+There was an effort (KEP-2593) to fix both with a `ClusterCIDR` API that allowed multiple, discontiguous ranges and per-node-pool mask sizes. It shipped in `kube-controller-manager` as an alpha feature from v1.25 to v1.28 and was then removed.[^multicidrgate] SIG Network decided to continue it outside the core as a separate node IPAM controller with its own CRDs.[^kep2593ml] That project, [`kubernetes-sigs/node-ipam-controller`](https://github.com/kubernetes-sigs/node-ipam-controller), watches Node and ClusterCIDR resources and sets `node.spec.podCIDRs`; to use it, you turn off the built-in controller with `--allocate-node-cidrs=false`.[^nodeipamctl]
 
 Note that `node.spec.podCIDR` is only a *suggestion*. Some CNIs use it (Flannel, Cilium in `kubernetes` mode, Calico when configured with `host-local`); many ignore it completely and run their own IPAM, as shown below.
 
@@ -147,7 +146,7 @@ The cost is waste. Every node reserves its full range whether it runs 3 Pods or 
 
 ### Model 2: blocks claimed on demand (Calico)
 
-Calico's own IPAM (`calico-ipam`) doesn't use `node.spec.podCIDR` at all. Instead, it divides an **IP pool** into fixed-size blocks and assigns those blocks to nodes.[^calicoblock] The default block is a `/26` (64 addresses).[^calicocidr]
+Calico's own IPAM (`calico-ipam`) doesn't use `node.spec.podCIDR` at all. Instead, it divides an **IP pool** into fixed-size blocks and assigns those blocks to nodes.[^calicoblock] The default block is a `/26` (64 addresses).[^calicoippool]
 
 ```yaml
 apiVersion: projectcalico.org/v3
@@ -170,8 +169,8 @@ This is more efficient than fixed ranges: a quiet node holds one `/26`, a busy o
 Things to know:
 
 - **Block size is a trade-off.** Larger blocks mean fewer blocks per host and fewer routes; smaller blocks mean more routes. The docs advise having at least as many blocks in the pool as you have hosts.[^calicoippool]
-- **You can't change block size on a live pool.** It can only be set when the pool is created, so changing it means creating a replacement pool and migrating workloads.[^calicoplan]
-- **Borrowing breaks route aggregation.** A borrowed address needs its own `/32` route. If you want strict per-node blocks (for example, because your network can only route aggregated blocks), enable `strictAffinity`, at the cost of less efficient address use.[^calicoconf]
+- **You can't change block size on a live pool.** It can only be set when the pool is created, so changing it means creating a replacement pool and migrating workloads.[^calicoblocksize]
+- **Borrowing breaks route aggregation.** A borrowed address needs its own `/32` route. If you want strict per-node blocks (for example, because your network can only route aggregated blocks), enable `strictAffinity`, at the cost of less efficient address use.[^calicoipamconfig]
 - **Pools are a policy tool.** You can have multiple pools, restrict them to nodes with a `nodeSelector` (for example, one pool per zone or rack), mark a pool `assignmentMode: Manual` so it's only used on request,[^calicoippool] and pin a namespace or Pod to a pool with annotations like `cni.projectcalico.org/ipv4pools`.
 
 Useful commands:
@@ -187,7 +186,7 @@ calicoctl ipam check                 # find leaked or inconsistent allocations
 
 Cilium supports several IPAM modes and you choose one at install time.[^ciliumipam] The two most common general-purpose ones are:
 
-- **Cluster scope (`cluster-pool`, the default).** The Cilium operator manages a cluster-wide pool of CIDRs and hands out per-node subnets itself, instead of relying on `kube-controller-manager`.[^kodekloud] By default the pool is `10.0.0.0/8` with a `/24` per node.[^isovalent] The per-node CIDR is stored in the `CiliumNode` resource. You can add more CIDRs to the cluster pool when it fills up, but a node can't be given an extra CIDR once it has one.
+- **Cluster scope (`cluster-pool`, the default).** The Cilium operator manages a cluster-wide pool of CIDRs and hands out per-node subnets itself, instead of relying on `kube-controller-manager`.[^ciliumclusterpool] By default the pool is `10.0.0.0/8` with a `/24` per node.[^isovalent] The per-node CIDR is stored in the `CiliumNode` resource. You can add more CIDRs to the cluster pool when it fills up, but a node can't be given an extra CIDR once it has one.
 - **Multi-pool.** Multiple pools, defined as `CiliumPodIPPool` resources, and the pool for a Pod is chosen based on workload annotations and node labels.[^ciliummulti] A Pod or namespace annotated with `ipam.cilium.io/ip-pool=<name>` gets its address from that pool. Nodes can also get extra CIDRs from a pool on demand, which solves cluster-pool's "one CIDR per node, forever" problem.
 
 ```yaml
@@ -202,9 +201,9 @@ spec:
     maskSize: 24
 ```
 
-Cilium also has a `kubernetes` mode (use `node.spec.podCIDR` from the node IPAM controller), a CRD-backed mode where something external fills in the allowed addresses, and cloud modes for AWS ENI, Azure and GKE. Multi-pool pools must not overlap, because Cilium identifies endpoints by IP in its IPCache, so every pod IP must be unique in the cluster.[^ciliummultidocs]
+Cilium also has a `kubernetes` mode (use `node.spec.podCIDR` from the node IPAM controller), a CRD-backed mode where something external fills in the allowed addresses, and cloud modes for AWS ENI, Azure and GKE. Multi-pool pools must not overlap, because Cilium identifies endpoints by IP in its IPCache, so every pod IP must be unique in the cluster.[^ciliummulti]
 
-Choose carefully: the safest path to change IPAM mode is a fresh cluster.[^ciliumstable] The only online migration currently available is from cluster-pool to multi-pool.[^ciliumipam]
+Choose carefully: the safest path to change IPAM mode is a fresh cluster.[^ciliumipam] The only online migration currently available is from cluster-pool to multi-pool.[^ciliumipam]
 
 ### Model 4: real VPC addresses (cloud-native IPAM)
 
@@ -222,9 +221,9 @@ kubectl set env daemonset aws-node -n kube-system ENABLE_PREFIX_DELEGATION=true
 kubectl set env daemonset aws-node -n kube-system WARM_PREFIX_TARGET=1
 ```
 
-With prefix delegation, AWS's `max-pods-calculator.sh` gives 110 Pods for a `c5.4xlarge`, and 250 for a `c5.24xlarge`.[^setevoy]
+With prefix delegation, the address limit stops being the cap. AWS's recommended maximum takes over: 110 Pods for instances with fewer than 30 vCPUs, such as a `c5.4xlarge`, and 250 for larger ones, such as a `c5.24xlarge`.[^awsprocedure]
 
-Cloud-native IPAM moves the bottleneck from the cluster to the VPC. **Every Pod (plus every warm address) consumes a real subnet address**, so a `/24` node subnet that was fine for 50 VMs is far too small for 50 nodes running Pods. Prefix delegation adds a fragmentation problem: it needs contiguous free `/28`s in the subnet, which a subnet full of scattered single addresses may not have. The usual fixes are larger subnets, subnet CIDR reservations for prefixes, secondary VPC CIDRs (for example from `100.64.0.0/10`) with "custom networking", or IPv6, where prefix mode is the default and address space stops being a concern.[^hackmd]
+Cloud-native IPAM moves the bottleneck from the cluster to the VPC. **Every Pod (plus every warm address) consumes a real subnet address**, so a `/24` node subnet that was fine for 50 VMs is far too small for 50 nodes running Pods. Prefix delegation adds a fragmentation problem: it needs contiguous free `/28`s in the subnet, which a subnet full of scattered single addresses may not have. The usual fixes are larger subnets, subnet CIDR reservations for prefixes, secondary VPC CIDRs (for example from `100.64.0.0/10`) with "custom networking", or IPv6, where prefix mode is the default and address space stops being a concern.[^awsipv6]
 
 Azure (Azure CNI, including its overlay and dynamic-allocation variants) and GKE (VPC-native clusters using alias IP ranges) offer equivalent models with their own limits and knobs.
 
@@ -232,7 +231,7 @@ Azure (Azure CNI, including its overlay and dynamic-allocation variants) and GKE
 
 Some workloads (telco, storage, anything with a dedicated data-plane network) need *extra* interfaces on Pods, usually attached with Multus and a plugin like `macvlan` or `ipvlan`. These interfaces sit on a flat L2 network shared by all nodes, so per-node ranges don't work: a Pod must get the same kind of address whichever node it lands on, without colliding with Pods elsewhere.
 
-**Whereabouts** is the standard answer. It's a cluster-wide IPAM plugin that tracks allocations in a shared store (Kubernetes custom resources or etcd) and always assigns the lowest available address in the range. It also has a "Fast IPAM" mode that pre-allocates slices of the range to nodes.[^whereabouts] Compared with `host-local`, which only knows about addresses on its own node, Whereabouts assigns addresses across the whole cluster.[^tanzu]
+**Whereabouts** is the standard answer. It's a cluster-wide IPAM plugin that tracks allocations in a shared store (Kubernetes custom resources or etcd) and always assigns the lowest available address in the range. It also has an experimental "Fast IPAM" mode that pre-allocates slices of the range to nodes. Compared with `host-local`, which only knows about addresses on its own node, Whereabouts assigns addresses across the whole cluster.[^whereabouts]
 
 ```yaml
 apiVersion: k8s.cni.cncf.io/v1
@@ -259,7 +258,7 @@ ClusterIPs have nothing to do with the CNI. They are virtual addresses allocated
 
 For most of Kubernetes' history, the range came from a single flag, `--service-cluster-ip-range`, configured independently on each apiserver, and allocations were tracked in one bitmap. If you ran out, the only fix was a disruptive reconfiguration.
 
-That changed with **multiple Service CIDRs** (KEP-1880). It was alpha in 1.29 and beta in 1.31, and in Kubernetes v1.33 the two new APIs it introduced, `ServiceCIDR` and `IPAddress`, became generally available. Cluster administrators can now increase the number of addresses available for ClusterIP Services just by creating new `ServiceCIDR` objects.[^k8s133]
+That changed with **multiple Service CIDRs** (KEP-1880). It was alpha from 1.27 and beta in 1.31, and in Kubernetes v1.33 the two new APIs it introduced, `ServiceCIDR` and `IPAddress`, became generally available. Cluster administrators can now increase the number of addresses available for ClusterIP Services just by creating new `ServiceCIDR` objects.[^k8s133]
 
 ```bash
 kubectl get servicecidr
@@ -267,7 +266,7 @@ kubectl get servicecidr
 
 ```text
 NAME         CIDRS          AGE
-kubernetes   10.96.0.0/28   98m
+kubernetes   10.96.0.0/12   98m
 ```
 
 The apiserver creates a default `ServiceCIDR` called `kubernetes` from its flags. To add room:
@@ -282,14 +281,14 @@ spec:
     - 172.21.0.0/24
 ```
 
-New Services then get addresses from the new range once the old one is full. Every allocated ClusterIP is now also an `IPAddress` object, so `kubectl get ipaddresses` shows exactly which Service owns which IP, and conflicts are caught by the API server instead of by a bitmap.
+New Services can then get addresses from either range; the allocator does not fill one before using the other. Every allocated ClusterIP is now also an `IPAddress` object, so `kubectl get ipaddresses` shows exactly which Service owns which IP, and conflicts are caught by the API server instead of by a bitmap.
 
 Rules worth knowing:
 
 - A `ServiceCIDR` can have at most two CIDRs, one per IP family, and the field is immutable.[^servicecidr131] To change a range, create a new object.
-- Deleting a `ServiceCIDR` is protected by a finalizer: you have to delete the Services that use its addresses first.[^doit]
-- The first address of the default range is always taken by the `kubernetes.default` Service.[^k3s]
-- Each range is split into a lower band reserved for Services that ask for a specific `clusterIP` (for example a fixed DNS address like `10.96.0.10`) and an upper band for dynamic allocation, so dynamically allocated Services rarely steal an address someone wanted to hard-code. This came from KEP-3070.
+- Deleting a `ServiceCIDR` is protected by a finalizer: you have to delete the Services that use its addresses first.[^extendsvc]
+- The first address of the default range is always taken by the `kubernetes.default` Service.[^extendsvc]
+- Each range is split into a lower band reserved for Services that ask for a specific `clusterIP` (for example a fixed DNS address like `10.96.0.10`) and an upper band for dynamic allocation, so dynamically allocated Services rarely steal an address someone wanted to hard-code. This came from KEP-3070.[^clusteripalloc]
 - Anything that assumed a single Service range (custom kube-proxy replacements, firewalls, CoreDNS reverse zones) needs to know about the new CIDRs.[^kep1880]
 
 ## Dual-stack
@@ -316,7 +315,7 @@ Typical symptoms and where to look:
 | Symptom | Likely cause | Where to look |
 | --- | --- | --- |
 | Pods stuck in `ContainerCreating`, events show `failed to allocate for range` or `no IP addresses available` | Node range full, or leaked allocations | `kubectl describe pod`; on the node, `/var/lib/cni/networks/`; `calicoctl ipam show --show-blocks`; `CiliumNode` status |
-| New node stays `NotReady`, CNI never starts | Node never got a pod CIDR: cluster CIDR exhausted | `kubectl get node -o yaml` (empty `podCIDRs`); `kube-controller-manager` logs for `out of CIDRs` |
+| New node stays `NotReady`, CNI never starts | Node never got a pod CIDR: cluster CIDR exhausted | `kubectl get node -o yaml` (empty `podCIDRs`); `CIDRNotAvailable` events on the node; `kube-controller-manager` logs saying there are `no remaining CIDRs left to allocate` |
 | Pods pending with `Too many pods` well below expected density | `maxPods` set from cloud ENI limits | `kubectl describe node` (allocatable pods); VPC CNI config |
 | Pods slow to start on cloud nodes | Warm pool too small, cloud API calls on each Pod | CNI/ipamd logs; warm-target settings |
 | Service creation fails with an internal error about allocating a ClusterIP | Service range full | `kubectl get servicecidr`, `kubectl get ipaddresses`; add a `ServiceCIDR` |
@@ -349,8 +348,7 @@ kubectl get ipaddresses | wc -l
 
 ## References
 
-[^nodecidr]: [How to configure pod network CIDR allocation per node](https://oneuptime.com/blog/post/2026-02-09-pod-network-cidr-per-node/view), OneUptime.
-[^nodecidrmd]: [How to configure pod network CIDR allocation per node (dual-stack flags)](https://oneuptime.com/blog/post/2026-02-09-pod-network-cidr-per-node/markdown), OneUptime.
+[^nodecidr]: [kube-controller-manager](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-controller-manager/), Kubernetes command-line reference.
 [^azureipam]: [Node IPAM controller](https://cloud-provider-azure.sigs.k8s.io/topics/ipam/), Cloud Provider Azure documentation.
 [^maskbug]: [Support variable sized pod-CIDRs for different-sized nodes, issue #90922](https://github.com/kubernetes/kubernetes/issues/90922), kubernetes/kubernetes.
 [^kep2593ml]: [KEP-2593: Enhanced NodeIPAM to support Discontiguous Cluster CIDR](https://groups.google.com/g/kubernetes-sig-network/c/nts1xEZ--gQ/m/2aTOUNFFAAAJ), kubernetes-sig-network mailing list. See also [KEP-2593](https://www.kubernetes.dev/resources/keps/2593/).
@@ -358,27 +356,23 @@ kubectl get ipaddresses | wc -l
 [^hostlocal]: [host-local IP address management plugin](https://www.cni.dev/plugins/current/ipam/host-local/), CNI documentation.
 [^hostlocalgo]: [host-local README](https://github.com/containernetworking/plugins/tree/main/plugins/ipam/host-local), containernetworking/plugins.
 [^flannel]: [Flannel CNI plugin](https://pkg.go.dev/github.com/flannel-io/cni-plugin), flannel-io.
-[^calicoblock]: [Configure BlockAffinity Behavior in Calico](https://oneuptime.com/blog/post/2026-03-13-configure-blockaffinity-behavior-calico/markdown), OneUptime.
-[^calicocidr]: [Troubleshoot Node CIDR Planning in Calico](https://oneuptime.com/blog/post/2026-03-13-troubleshoot-node-cidr-planning-calico/markdown), OneUptime.
+[^calicoblock]: [Get started with IP address management](https://docs.tigera.io/calico/latest/networking/ipam/get-started-ip-addresses), Calico documentation.
 [^calicov38]: [IP pool resource (v3.8)](https://docs.tigera.io/archive/v3.8/reference/resources/ippool), Calico documentation.
 [^calicoippool]: [IP pool resource](https://docs.tigera.io/calico/latest/reference/resources/ippool), Calico documentation.
-[^calicoplan]: [Configure Node CIDR Planning with Calico](https://oneuptime.com/blog/post/2026-03-13-configure-node-cidr-planning-calico/view), OneUptime.
-[^calicoconf]: [How to Use calicoctl ipam configure](https://oneuptime.com/blog/post/2026-03-15-calicoctl-ipam-configure/markdown), OneUptime.
-[^ciliumipam]: [IP Address Management (IPAM)](https://docs.cilium.io/en/latest/network/concepts/ipam/), Cilium documentation.
-[^kodekloud]: [Cilium IP Address Management (IPAM)](https://notes.kodekloud.com/docs/Prep-Course-Cilium-Certified-Associate-CCA-Certification/Exploring-Cilium/IP-Address-Management-IPAM/page.md), KodeKloud.
+[^ciliumipam]: [IP Address Management (IPAM)](https://docs.cilium.io/en/stable/network/concepts/ipam/), Cilium documentation.
 [^isovalent]: [Overcoming Kubernetes IP Address Exhaustion with Cilium](https://isovalent.com/blog/post/overcoming-kubernetes-ip-address-exhaustion-with-cilium/), Isovalent.
 [^ciliummulti]: [Multi-Pool IPAM](https://docs.cilium.io/en/stable/network/concepts/ipam/multi-pool/), Cilium documentation.
-[^ciliummultidocs]: [Multi-Pool (Beta): limitations](https://cilium.readthedocs.io/en/stable/network/concepts/ipam/multi-pool/), Cilium documentation.
-[^ciliumstable]: [IP Address Management (IPAM), stable docs](https://cilium.readthedocs.io/en/stable/network/concepts/ipam/), Cilium documentation.
 [^awsprefixja]: [Prefix Mode for Linux](https://docs.aws.amazon.com/eks/latest/best-practices/prefix-mode-linux.html), Amazon EKS Best Practices Guide.
 [^awsblog]: [Amazon VPC CNI increases pods per node limits](https://aws.amazon.com/blogs/containers/amazon-vpc-cni-increases-pods-per-node-limits), AWS Containers Blog.
 [^awsprocedure]: [Increase the available IP addresses for your Amazon EKS node](https://docs.aws.amazon.com/eks/latest/userguide/cni-increase-ip-addresses-procedure.html), Amazon EKS User Guide.
-[^setevoy]: [AWS: VPC Prefix and the maximum of Pods on Kubernetes WorkerNodes](https://itnext.io/aws-vpc-prefix-and-the-maximum-of-pods-on-kubernetes-workernodes-b670d2d3a303), Arseny Zinchenko.
-[^hackmd]: [Prefix delegation notes (IPv6 prefix mode)](https://hackmd.io/@sheetjos/pd), based on the EKS Best Practices Guide.
 [^whereabouts]: [Whereabouts IPAM CNI plugin](https://github.com/k8snetworkplumbingwg/whereabouts), k8snetworkplumbingwg.
-[^tanzu]: [Install Multus with Whereabouts](https://docs.vmware.com/en/VMware-Tanzu-Packages/latest/tanzu-packages/packages-whereabouts-mc.html), VMware Tanzu documentation.
 [^k8s133]: [Kubernetes v1.33: Octarine](https://kubernetes.io/blog/2025/04/23/kubernetes-v1-33-release/), Kubernetes blog.
-[^servicecidr131]: [ServiceCIDR v1beta1 API reference](https://v1-31.docs.kubernetes.io/docs/reference/kubernetes-api/cluster-resources/service-cidr-v1beta1), Kubernetes documentation. See also the [v1 reference](https://kubernetes.io/docs/reference/kubernetes-api/networking/service-cidr-v1/).
-[^doit]: [Scaling Kubernetes: How to Seamlessly Expand Service IP Ranges](https://www.doit.com/blog/scaling-kubernetes-how-to-seamlessly-expand-service-ip-ranges), DoiT.
-[^k3s]: [How to Configure K3s Service CIDR](https://oneuptime.com/blog/post/2026-03-20-k3s-service-cidr/markdown), OneUptime.
+[^servicecidr131]: [ServiceCIDR v1 API reference](https://kubernetes.io/docs/reference/kubernetes-api/networking/service-cidr-v1/), Kubernetes documentation.
 [^kep1880]: [KEP-1880: Multiple Service CIDRs](https://www.kubernetes.dev/resources/keps/1880/), Kubernetes enhancements.
+[^multicidrgate]: [MultiCIDRRangeAllocator feature gate](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates-removed/), Kubernetes documentation: alpha from v1.25 to v1.28, then removed.
+[^calicoblocksize]: [Change IP pool block size](https://docs.tigera.io/calico/latest/networking/ipam/change-block-size), Calico documentation.
+[^calicoipamconfig]: [IPAM configuration resource](https://docs.tigera.io/calico/latest/reference/resources/ipamconfig), Calico documentation.
+[^ciliumclusterpool]: [Cluster Scope IPAM](https://docs.cilium.io/en/stable/network/concepts/ipam/cluster-pool/), Cilium documentation.
+[^awsipv6]: [Running IPv6 EKS clusters](https://docs.aws.amazon.com/eks/latest/best-practices/ipv6.html), Amazon EKS Best Practices Guide.
+[^extendsvc]: [Extend Service IP ranges](https://kubernetes.io/docs/tasks/network/extend-service-ip-ranges/), Kubernetes documentation.
+[^clusteripalloc]: [Service ClusterIP allocation](https://kubernetes.io/docs/concepts/services-networking/cluster-ip-allocation/), Kubernetes documentation.
