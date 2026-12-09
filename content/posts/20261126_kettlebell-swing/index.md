@@ -139,7 +139,7 @@ Typical starting weights for the two-hand swing:
 | **Women** | 8 kg | 12 kg | 16 kg |
 | **Men** | 12–16 kg | 16–20 kg | 24 kg |
 
-These match common coaching guidance[^9] and the loads used in studies: 16 kg for men[^3][^5] and 8 kg for women,[^5] or 12–16 kg depending on body weight.[^4]
+These are rules of thumb, not tested recommendations. They are in line with the loads used in studies: 16 kg for men[^3][^5] and 8 kg for women,[^5] or 12–16 kg depending on body weight.[^4]
 
 To make progress, move to the next bell size, one step up from your current bell (usually 4 kg heavier: 8 → 12 → 16 → 20 → 24 kg), once you can do five clean sets of 10 with your current bell. Expect your first sets with the new bell to be shorter again.
 
@@ -245,7 +245,7 @@ Overall: swings are a good tool for hip power and decent for strength, especiall
 
 ### What is not known
 
-There are no large or long-term trials. There are hardly any comparisons with a matched barbell program at equal effort. Almost nothing has been published on hypertrophy. A practical article from Dr. Muscle sums up the hypertrophy case fairly: swings build the posterior chain and conditioning, but for muscle growth you still want heavier compound lifts in the 8–12 rep range.[^19]
+There are no large or long-term trials. There are hardly any comparisons with a matched barbell program at equal effort. Almost nothing has been published on hypertrophy. A network meta-analysis of 28 trials found similar muscle growth with light, moderate and heavy loads, but it only included trials where sets went to failure.[^19] Swing sets normally end when the hip snap fades, well before that point. So it is a reasonable guess, not a finding, that swings alone build muscle inefficiently and that slower lifts taken close to failure do that job better.
 
 ## Summary
 
@@ -277,7 +277,6 @@ The GIFs above are short clips; the full videos have more detail:
 [^6]: [Effects of weightlifting vs. kettlebell training on vertical jump, strength, and body composition](https://pubmed.ncbi.nlm.nih.gov/22344061/), Otto, Coburn, Brown & Spiering, *Journal of Strength and Conditioning Research*, 2012.
 [^7]: [Effects of Kettlebell Training on Aerobic Capacity](https://pubmed.ncbi.nlm.nih.gov/26102260/), Falatic et al., *Journal of Strength and Conditioning Research*, 2015.
 [^8]: [Effects of kettlebell training on postural coordination and jump performance: a randomized controlled trial](https://pubmed.ncbi.nlm.nih.gov/22843044/), Jay et al., *Journal of Strength and Conditioning Research*, 2013.
-[^9]: [What Is the Best Kettlebell Weight to Start With?](https://www.onnit.com/academy/what-is-the-best-kettlebell-weight-to-start-with), Onnit Academy.
 [^10]: [Kettlebell Simple & Sinister](https://www.strongfirst.com/sinister/), Pavel Tsatsouline, StrongFirst.
 [^11]: [Insights from the 10,000 Rep Challenge](https://medium.com/@danjohn84123/insights-from-the-10-000-rep-challenge-d6a01c32c89f), Dan John.
 [^12]: [Kettlebell swing targets semitendinosus and supine leg curl targets biceps femoris: an EMG study with rehabilitation implications](https://pubmed.ncbi.nlm.nih.gov/22736206/), Zebis et al., *British Journal of Sports Medicine*, 2013.
@@ -287,5 +286,5 @@ The GIFs above are short clips; the full videos have more detail:
 [^16]: [EMG Analysis and Sagittal Plane Kinematics of the Two-Handed and Single-Handed Kettlebell Swing: A Descriptive Study](https://pmc.ncbi.nlm.nih.gov/articles/PMC4637916/), Van Gelder et al., *International Journal of Sports Physical Therapy*, 2015.
 [^17]: [Core Muscle Activation in One-Armed and Two-Armed Kettlebell Swing](https://pubmed.ncbi.nlm.nih.gov/26473519/), Andersen et al., *Journal of Strength and Conditioning Research*, 2016.
 [^18]: [Effects of 8-week kettlebell training on body composition, muscle strength, pulmonary function, and chronic low-grade inflammation in elderly women with sarcopenia](https://pubmed.ncbi.nlm.nih.gov/30243898/), Chen et al., *Experimental Gerontology*, 2018.
-[^19]: [Maximize Hypertrophy with Kettlebell Swings](https://dr-muscle.com/maximize-hypertrophy-with-kettlebell-swings/), Dr. Muscle Editorial Team.
+[^19]: [Resistance training load effects on muscle hypertrophy and strength gain: systematic review and network meta-analysis](https://doi.org/10.1249/MSS.0000000000002585), Lopez et al., *Medicine & Science in Sports & Exercise*, 2021.
 [^yt1]: [Kettlebell swing PRO TIP](https://www.youtube.com/shorts/uIcE5ehBVOM), Zack Henderson.
