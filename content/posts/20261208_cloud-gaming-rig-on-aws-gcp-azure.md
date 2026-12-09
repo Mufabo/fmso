@@ -77,7 +77,7 @@ Everything included: Spot VM, egress at 20 Mbit/s after the free allowance, IP a
 | --- | --- | --- | --- | --- |
 | Azure `NC4as_T4_v3` Spot (T4) | $25 | $33 | $53 | $72 |
 | Azure `NV12ads_A10_v5` Spot (⅓ A10) | $25 | $33 | $52 | $71 |
-| AWS `g4dn.xlarge` Spot (T4) | $23 | $32 | $53 | $75 |
+| AWS `g4dn.xlarge` Spot (T4) | $23 | $32 | $54 | $75 |
 | **GCP `g2-standard-4` Spot (L4)** | **$29** | **$34** | **$54** | **$76** |
 | AWS `g6.xlarge` Spot (L4, us-east-1) | $27 | $41 | $72 | $102 |
 | GeForce NOW Ultimate (for comparison) | $19.99 | $19.99 | $19.99 | $19.99 |
@@ -128,7 +128,7 @@ The setup the scripts build:
 
 ### The bootstrap script
 
-All three deployment scripts pass the same `bootstrap.sh` to the VM as cloud-init user data, after filling in the placeholders. It runs once as root on first boot, then reboots into the finished setup.
+All three deployment scripts pass the same `bootstrap.sh` to the VM as cloud-init user data, after filling in the placeholders. It runs once as root on first boot, then reboots into the finished setup. It joins the tailnet as its first step, so if a later step fails you can still log in over Tailscale SSH and read the log.
 
 ```bash
 #!/bin/bash
@@ -145,6 +145,14 @@ IDLE_MINUTES="__IDLE_MINUTES__"   # power off after this many minutes without st
 RESOLUTION="__RESOLUTION__"       # virtual screen size, e.g. 1920x1080
 CLOUD="__CLOUD__"                 # aws, gcp or azure
 export DEBIAN_FRONTEND=noninteractive
+
+# --- Tailscale first: the only way in ------------------------------------------
+# Joining the tailnet before anything else means a failure further down still
+# leaves a way to log in and read this script's log.
+apt-get update
+apt-get install -y curl ca-certificates
+curl -fsSL https://tailscale.com/install.sh | sh
+tailscale up --auth-key="$TS_AUTHKEY" --hostname=cloud-rig --ssh
 
 # --- Packages: Steam needs multiverse and 32-bit libraries ------------------
 dpkg --add-architecture i386
@@ -336,10 +344,6 @@ OnUnitActiveSec=1min
 WantedBy=timers.target
 EOF
 systemctl enable rig-idle.timer
-
-# --- Tailscale: the only way in ----------------------------------------------------
-curl -fsSL https://tailscale.com/install.sh | sh
-tailscale up --auth-key="$TS_AUTHKEY" --hostname=cloud-rig --ssh
 
 # Reboot once to load the GPU driver and start everything
 systemctl reboot
@@ -536,7 +540,7 @@ export TS_AUTHKEY=tskey-auth-...
 ./rig-gcp.sh up          # prints the Sunshine web UI password
 ```
 
-1. Wait about ten minutes for the bootstrap and reboot. `cloud-rig` then appears in your Tailscale admin console. If it doesn't, connect with `tailscale ssh rig@cloud-rig` (or the image's default user) and read `/var/log/rig-bootstrap.log`.
+1. `cloud-rig` appears in your Tailscale admin console after a minute or two. The rest of the bootstrap and the reboot take about ten minutes more. To watch it, or to see why it stopped, connect with `tailscale ssh ubuntu@cloud-rig` (`rig@cloud-rig` on Azure) and read `/var/log/rig-bootstrap.log` with `sudo`. If the VM never appears in the tailnet, nothing can reach it from outside, so read its boot output through the cloud instead: `gcloud compute instances get-serial-port-output`, `aws ec2 get-console-output --latest`, or `az vm run-command invoke` with a `tail` of the log.
 2. In Moonlight, add the host `cloud-rig` (or its 100.x address). Moonlight shows a PIN.
 3. Open `https://cloud-rig:47990` (self-signed certificate), log in as `gamer` with the printed password, and enter the PIN on the PIN page.
 4. Start **Steam Big Picture** from Moonlight. The first time, Ubuntu's Steam package shows a "Steam installer" dialog: click *Install*. Steam then downloads and unpacks about 2.5 GB, which took around eight minutes on the test VM, before the sign-in screen appears.
@@ -549,8 +553,9 @@ Day to day it's `./rig-gcp.sh start`, play, and walk away. The watchdog switches
 - **Anti-cheat.** Games with kernel-level anti-cheat often don't run under Proton, and some refuse to run in any VM, Windows included. Check a game on [Are We Anti-Cheat Yet?](https://areweanticheatyet.com/) before you rely on it.[^26]
 - **Spot interruptions.** You can lose a session at any time, with 30 seconds to two minutes of warning. Save often. If a zone keeps reclaiming your VM, try another zone, or switch to on-demand (`SPOT=0` in the AWS script).
 - **Prices move.** Spot prices change daily, and the AWS L4 currently costs almost as much on Spot as on-demand. Check the current price before you pick a region.
-- **The idle watchdog is a heuristic.** It treats less than 256 KiB of traffic per minute as idle. A stream always sends far more than that, even on a static screen, because the audio alone is above the threshold. A large Steam download also counts as activity.
-- **What was tested.** All four scripts pass ShellCheck, and every cloud CLI call is accepted by the current `aws`, `gcloud` and `az` argument parsers. `bootstrap.sh` ran on a real AWS `g4dn.xlarge` (Tesla T4, Ubuntu 24.04), skipping only the Tailscale login. The `MetaModes` and Steam-flag fixes came after that run and were applied on the same VM by hand, so the final script hasn't had a clean run from scratch. The tests covered the driver install, the X server, OpenGL 4.6 and Vulkan 1.4 on the T4, Sunshine's X11 capture with H.264 and HEVC NVENC (no AV1, as expected on a T4), the services starting at boot, Steam Big Picture up to the sign-in screen, and the idle watchdog powering the VM off after its 10-minute grace period and 20 quiet minutes. No game was streamed through Moonlight end to end, because the test VM wasn't on a tailnet. The GCP and Azure scripts have only been checked against their CLIs, not run, and Azure's self-deallocation and the GRID driver path for fractional A10s are untested. The L4 and A10 may not come with the virtual monitor the AWS T4 has. In that case `MetaModes` has nothing to apply to, and X runs on the empty virtual screen instead.
+- **The idle watchdog is a heuristic.** It treats less than 256 KiB of traffic per minute as idle. A stream always sends far more than that, even on a static screen, because the audio alone is above the threshold. A large Steam download also counts as activity. It was only tested with Steam at its sign-in screen. A signed-in Steam client talks to Valve in the background, and if that exceeds the threshold the VM stays on, so check that yours really powers off after the first session.
+- **Secrets in logs.** The script traces every command, so the Tailscale key and the Sunshine password appear in `/var/log/rig-bootstrap.log` (readable by root only), in cloud-init's own output log and in the VM's console output, which anyone with access to the cloud project can read. The Tailscale key is single-use and short-lived. Change the Sunshine password in its web UI if others share the project.
+- **What was tested.** All four scripts pass ShellCheck, and every cloud CLI call is accepted by the current `aws`, `gcloud` and `az` argument parsers. `bootstrap.sh` ran on a real AWS `g4dn.xlarge` (Tesla T4, Ubuntu 24.04), skipping only the Tailscale login. The Tailscale step has since moved from the end of the script to the start, and that order is untested too. The `MetaModes` and Steam-flag fixes came after that run and were applied on the same VM by hand, so the final script hasn't had a clean run from scratch. The tests covered the driver install, the X server, OpenGL 4.6 and Vulkan 1.4 on the T4, Sunshine's X11 capture with H.264 and HEVC NVENC (no AV1, as expected on a T4), the services starting at boot, Steam Big Picture up to the sign-in screen, and the idle watchdog powering the VM off after its 10-minute grace period and 20 quiet minutes. No game was streamed through Moonlight end to end, because the test VM wasn't on a tailnet. The GCP and Azure scripts have only been checked against their CLIs, not run, and Azure's self-deallocation and the GRID driver path for fractional A10s are untested. The L4 and A10 may not come with the virtual monitor the AWS T4 has. In that case `MetaModes` has nothing to apply to, and X runs on the empty virtual screen instead.
 
 ## Closing thoughts
 

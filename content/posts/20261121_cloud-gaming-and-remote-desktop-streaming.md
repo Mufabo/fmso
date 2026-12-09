@@ -1,11 +1,10 @@
 ---
 title: "Cloud Gaming and Remote Desktop Streaming: Rent the Frames or Stream Your Own PC"
-date: 2026-12-08
+date: 2026-12-09
 draft: true
 description: "How cloud gaming and low-latency remote desktop streaming work, what changed in 2026 (hour caps on GeForce NOW, Xbox Cloud Gaming and Shadow), and how to self-host your own game streaming with Steam Remote Play, Sunshine and Moonlight, Apollo, Parsec or Wolf in containers."
 summary: "Cloud gaming spent 2026 putting a meter on the clock: GeForce NOW, Xbox Cloud Gaming and Shadow all introduced hour caps. Meanwhile, self-hosted streaming with Sunshine, Moonlight and friends has never been better. Here is how game streaming works under the hood, what the commercial services offer now, and how to turn your own PC into a private cloud gaming server."
 tags: ["cloud gaming", "game streaming", "remote desktop", "sunshine", "moonlight", "parsec", "geforce now", "xbox cloud gaming", "self-hosting", "docker", "linux"]
-categories: ["Infrastructure"]
 ---
 
 "Cloud gaming" and "remote desktop" sound like two different things. One is a consumer subscription that lets you play Cyberpunk on a phone; the other is what IT uses to fix your laptop. Under the hood they are the same idea: a powerful computer somewhere renders frames, compresses them into a video stream, and sends them to a thin client that sends keyboard, mouse and controller input back.
@@ -86,14 +85,14 @@ If all your games are on Steam, start here. Remote Play is built into the Steam 
 
 Steam also has **Remote Play Together**, which is the easiest way to play local co-op games with friends over the internet. Only the host needs to own the game. Friends join from their own Steam client, or from a browser link without a Steam account, and up to four players are supported (more on fast connections)[^16].
 
-Valve is betting heavily on this kind of streaming. Its **Steam Frame** VR headset, which reached its first buyers in autumn 2026, is explicitly "streaming-first": it ships with a dedicated 6 GHz Wi-Fi 6E adapter for the PC, and uses eye tracking for **foveated streaming**, sending the highest quality only to where you're looking[^17][^18]. That also applies to ordinary flat-screen Steam games played inside the headset, not just to VR titles.
+Valve is betting heavily on this kind of streaming. Its **Steam Frame** VR headset, which launched on 14 September 2026, is explicitly "streaming-first": it ships with a dedicated 6 GHz Wi-Fi 6E adapter for the PC, and uses eye tracking for **foveated streaming**, sending the highest quality only to where you're looking[^17][^18]. That also applies to ordinary flat-screen Steam games played inside the headset, not just to VR titles.
 
 ### Sunshine and Moonlight: the open source standard
 
 The most popular self-hosted setup is a pair of open source projects:
 
 - **Moonlight** is the client. It started life as an open source reimplementation of NVIDIA's GameStream protocol, the technology behind the NVIDIA Shield, and runs on Windows, macOS, Linux, Android, iOS, Apple TV, the Steam Deck and more[^19].
-- **Sunshine**, by the LizardByte project, is the host. It runs on the gaming PC, captures the screen, encodes with the GPU and streams to Moonlight. Unlike NVIDIA's original GameStream, it supports AMD, Intel and NVIDIA GPUs, with software encoding as a fallback. It's GPL-3.0 licensed[^20].
+- **Sunshine** is the host. It started under the LizardByte project, and its repository now lives in the `SunshineStream` organisation on GitHub. It runs on the gaming PC, captures the screen, encodes with the GPU and streams to Moonlight. Unlike NVIDIA's original GameStream, it supports AMD, Intel and NVIDIA GPUs, with software encoding as a fallback. It's GPL-3.0 licensed[^20].
 
 When NVIDIA retired GameStream in early 2023, Sunshine became the default replacement, and it has kept improving since. The May 2026 release alone brought Vulkan-based encoding and PipeWire and KWin capture on Linux, ARM64 support and signed installers on Windows, a signed macOS package with audio capture, a modernised web UI with per-client access control, and split-frame encoding on GPUs with more than one NVENC unit[^21].
 
@@ -182,9 +181,9 @@ The more interesting development is on the other side. Your own PC is now a perf
 [^17]: [Valve Steam Frame: release date, price, specs](https://vr.org/steam-frame), VR.org.
 [^18]: [Valve's Steam Frame VR headset is finally official](https://www.engadget.com/ar-vr/valves-steam-frame-vr-headset-is-finally-official-and-its-coming-in-2026-181909387.html), Engadget.
 [^19]: [Moonlight Game Streaming](https://moonlight-stream.org/), Moonlight project.
-[^20]: [LizardByte/Sunshine](https://github.com/LizardByte/Sunshine), GitHub.
+[^20]: [SunshineStream/Sunshine](https://github.com/SunshineStream/Sunshine), GitHub.
 [^21]: [Sunshine game streaming tool adds Vulkan encoding plus XDG PipeWire and KWin direct screencast capture](https://www.gamingonlinux.com/2026/05/sunshine-game-streaming-tool-adds-vulkan-encoding-plus-xdg-pipewire-and-kwin-direct-screencast-capture/), GamingOnLinux.
-[^22]: [Sunshine security advisories](https://github.com/LizardByte/Sunshine/security/advisories), LizardByte on GitHub.
+[^22]: [Sunshine security advisories](https://github.com/SunshineStream/Sunshine/security/advisories), SunshineStream on GitHub.
 [^23]: [GHSA-5rvh-v25g-vrgv: Remote heap buffer overflow in Moonlight Qt H.264 SPS fixup path](https://github.com/moonlight-stream/moonlight-qt/security/advisories/GHSA-5rvh-v25g-vrgv), moonlight-stream on GitHub (CVE-2026-41210).
 [^24]: [Apollo](https://github.com/ClassicOldSong/Apollo), ClassicOldSong on GitHub.
 [^25]: [Artemis Android](https://github.com/ClassicOldSong/moonlight-android), ClassicOldSong on GitHub.
@@ -192,7 +191,7 @@ The more interesting development is on the other side. Your own PC is now a perf
 [^27]: [sunshine-virtual-display](https://github.com/ImStillBlue/sunshine-virtual-display) and [sunshine-hyprland-virtual-display](https://github.com/jhonsnake/sunshine-hyprland-virtual-display), GitHub.
 [^28]: [Parsec App for Linux](https://support.parsec.app/hc/en-us/articles/32381494397332-Parsec-App-for-Linux), Parsec support.
 [^29]: [Parsec pricing](https://parsec.app/pricing), Parsec.
-[^30]: [Games on Whales overview](https://games-on-whales.github.io/gow/overview.html), Games on Whales.
+[^30]: [games-on-whales/gow](https://github.com/games-on-whales/gow), Games on Whales on GitHub.
 [^31]: [Wolf: Apps](https://games-on-whales.github.io/wolf/stable/apps/index.html), Games on Whales.
 [^32]: [Wolf documentation](https://games-on-whales.github.io/wolf/stable), Games on Whales.
 [^33]: [Wolf README](https://github.com/games-on-whales/wolf), games-on-whales on GitHub.
