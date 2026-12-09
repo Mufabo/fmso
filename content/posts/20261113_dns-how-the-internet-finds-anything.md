@@ -3,13 +3,13 @@ title: "DNS: How the Internet Finds Anything"
 date: 2026-12-09
 draft: true
 tags: ["networking", "dns", "internet", "security", "linux"]
-categories: ["networking"]
+description: "How DNS turns a name like example.com into an IP address: the namespace tree, resolvers and root servers, record types, caching, encrypted transports, DNSSEC, how Linux resolves names, and why dig does not see what applications see."
 summary: "A plain-language look at the Domain Name System: how a name like example.com becomes an IP address, how Linux resolves names, why dig doesn't see what your apps see, and how DNS fails."
 ---
 
-Computers on the internet talk to each other using IP addresses like `93.184.215.14` or `2606:2800:21f:cb07:6820:80da:af6b:8b2c`. People don't remember numbers like that. They remember `example.com`.
+Computers on the internet talk to each other using IP addresses like `192.0.2.10` or `2001:db8::10`. People don't remember numbers like that. They remember `example.com`. (The addresses in this post come from ranges reserved for documentation, so a real lookup of `example.com` returns different ones.)
 
-The **Domain Name System (DNS)** connects the two. It's a globally distributed database that turns names into addresses (and much more), answers billions of queries a day, and has no single owner. It's often called the internet's phone book, but a phone book is one printed list. DNS is closer to a huge chain of referrals: nobody knows every answer, but everyone knows who to ask next.
+The **Domain Name System (DNS)** connects the two. It's a globally distributed database that turns names into addresses (and much more), answers queries around the clock at enormous scale, and has no single owner. It's often called the internet's phone book, but a phone book is one printed list. DNS is closer to a huge chain of referrals: nobody knows every answer, but everyone knows who to ask next.
 
 ## Before DNS: one text file
 
@@ -56,7 +56,7 @@ Say your resolver's cache is empty and you ask for `www.example.com`:
 1. Your stub resolver asks the recursive resolver: *what's the A record for `www.example.com`?*
 2. The recursive resolver asks a **root server**. The root answers with a referral: *I don't know, but here are the name servers for `com`.*
 3. The resolver asks a **`com` server**, which replies: *here are the name servers for `example.com`.*
-4. The resolver asks an **`example.com` server**, which gives the real answer: `93.184.215.14`.
+4. The resolver asks an **`example.com` server**, which gives the real answer: `192.0.2.10`.
 5. The resolver caches every step and returns the answer to you.
 
 You can watch this happen with `dig`:
@@ -83,8 +83,8 @@ Every piece of data in DNS is a **resource record** with a name, a type, a class
 
 | Type    | Purpose                                      | Example value                     |
 |---------|----------------------------------------------|-----------------------------------|
-| `A`     | IPv4 address                                 | `93.184.215.14`                   |
-| `AAAA`  | IPv6 address                                 | `2606:2800:21f:cb07:...`          |
+| `A`     | IPv4 address                                 | `192.0.2.10`                   |
+| `AAAA`  | IPv6 address                                 | `2001:db8::10`|
 | `CNAME` | Alias to another name                        | `example.com.`                    |
 | `MX`    | Mail server for the domain, with priority    | `10 mail.example.com.`            |
 | `NS`    | Authoritative name servers for a zone        | `ns1.example.com.`                |
@@ -107,11 +107,11 @@ $TTL 3600
                   3600 )     ; negative-cache TTL
 @       IN  NS    ns1.example.com.
 @       IN  NS    ns2.example.net.
-@       IN  A     93.184.215.14
-@       IN  AAAA  2606:2800:21f:cb07:6820:80da:af6b:8b2c
+@       IN  A     192.0.2.10
+@       IN  AAAA  2001:db8::10
 www     IN  CNAME example.com.
 @       IN  MX    10 mail.example.com.
-mail    IN  A     93.184.215.20
+mail    IN  A     192.0.2.20
 ```
 
 One well-known gotcha: a `CNAME` can't share a name with other records, so you can't put one at the zone apex (`example.com` itself) next to the `SOA` and `NS` records. Many DNS providers work around this with non-standard "ALIAS" or "CNAME flattening" features.
@@ -186,7 +186,7 @@ When a program like `curl`, `ssh`, `ping`, or your browser wants an address, it 
 
 ### /etc/nsswitch.conf: the order of lookups
 
-The `hosts:` line in `/etc/nsswitch.conf` lists the sources in order.[^16] A typical line on a desktop distro with systemd-resolved looks something like this (the exact line varies by distribution):
+The `hosts:` line in `/etc/nsswitch.conf` lists the sources in order.[^16] On a distribution that uses systemd-resolved through NSS, such as Fedora, it looks something like this (the exact line varies; Ubuntu's default, for example, has no `resolve` entry):
 
 ```text
 hosts: files mdns4_minimal [NOTFOUND=return] resolve [!UNAVAIL=return] dns myhostname
@@ -352,25 +352,25 @@ The next time a page loads instantly, it's because a resolver somewhere remember
 
 ## References
 
-[^1]: P. Mockapetris, "Domain Names — Concepts and Facilities", RFC 1034 — [https://www.rfc-editor.org/rfc/rfc1034](https://www.rfc-editor.org/rfc/rfc1034)
-[^2]: P. Mockapetris, "Domain Names — Implementation and Specification", RFC 1035 — [https://www.rfc-editor.org/rfc/rfc1035](https://www.rfc-editor.org/rfc/rfc1035)
-[^3]: Root Server Technical Operations Association — [https://root-servers.org/](https://root-servers.org/)
-[^4]: ICANN, "Root Server System Advisory Committee (RSSAC) FAQ" — [https://www.icann.org/groups/rssac/faq](https://www.icann.org/groups/rssac/faq)
-[^5]: W. Kumari, P. Hoffman, "Running a Root Server Local to a Resolver", RFC 8806 — [https://www.rfc-editor.org/rfc/rfc8806](https://www.rfc-editor.org/rfc/rfc8806)
-[^6]: M. Andrews, "Negative Caching of DNS Queries (DNS NCACHE)", RFC 2308 — [https://www.rfc-editor.org/rfc/rfc2308](https://www.rfc-editor.org/rfc/rfc2308)
-[^7]: J. Damas, M. Graff, P. Vixie, "Extension Mechanisms for DNS (EDNS(0))", RFC 6891 — [https://www.rfc-editor.org/rfc/rfc6891](https://www.rfc-editor.org/rfc/rfc6891)
-[^8]: Z. Hu et al., "Specification for DNS over Transport Layer Security (TLS)", RFC 7858 — [https://www.rfc-editor.org/rfc/rfc7858](https://www.rfc-editor.org/rfc/rfc7858)
-[^9]: P. Hoffman, P. McManus, "DNS Queries over HTTPS (DoH)", RFC 8484 — [https://www.rfc-editor.org/rfc/rfc8484](https://www.rfc-editor.org/rfc/rfc8484)
-[^10]: C. Huitema, S. Dickinson, A. Mankin, "DNS over Dedicated QUIC Connections", RFC 9250 — [https://www.rfc-editor.org/rfc/rfc9250](https://www.rfc-editor.org/rfc/rfc9250)
-[^11]: S. Bortzmeyer, R. Dolmans, P. Hoffman, "DNS Query Name Minimisation to Improve Privacy", RFC 9156 — [https://www.rfc-editor.org/rfc/rfc9156](https://www.rfc-editor.org/rfc/rfc9156)
-[^12]: CERT/CC, "Vulnerability Note VU#800113: Multiple DNS implementations vulnerable to cache poisoning" — [https://www.kb.cert.org/vuls/id/800113](https://www.kb.cert.org/vuls/id/800113)
-[^13]: Cloudflare Learning Center, "What is the Mirai Botnet?" — [https://www.cloudflare.com/learning/ddos/glossary/mirai-botnet/](https://www.cloudflare.com/learning/ddos/glossary/mirai-botnet/)
-[^14]: Meta Engineering, "More details about the October 4 outage" — [https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/)
-[^15]: R. Arends et al., "DNS Security Introduction and Requirements", RFC 4033 — [https://www.rfc-editor.org/rfc/rfc4033](https://www.rfc-editor.org/rfc/rfc4033)
-[^16]: Linux manual page, "nsswitch.conf(5)" — [https://man7.org/linux/man-pages/man5/nsswitch.conf.5.html](https://man7.org/linux/man-pages/man5/nsswitch.conf.5.html)
-[^17]: Linux manual page, "resolv.conf(5)" — [https://man7.org/linux/man-pages/man5/resolv.conf.5.html](https://man7.org/linux/man-pages/man5/resolv.conf.5.html)
-[^18]: Kubernetes documentation, "DNS for Services and Pods" — [https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/)
-[^19]: systemd, "systemd-resolved.service(8)" — [https://www.freedesktop.org/software/systemd/man/latest/systemd-resolved.service.html](https://www.freedesktop.org/software/systemd/man/latest/systemd-resolved.service.html)
-[^20]: systemd, "resolved.conf(5)" — [https://www.freedesktop.org/software/systemd/man/latest/resolved.conf.html](https://www.freedesktop.org/software/systemd/man/latest/resolved.conf.html)
-[^21]: ISC, "BIND 9 Manual Pages: dig — DNS lookup utility" — [https://bind9.readthedocs.io/en/latest/manpages.html](https://bind9.readthedocs.io/en/latest/manpages.html)
-[^22]: Go standard library, "net package: Name Resolution" — [https://pkg.go.dev/net#hdr-Name_Resolution](https://pkg.go.dev/net#hdr-Name_Resolution)
+[^1]: [Domain Names — Concepts and Facilities](https://www.rfc-editor.org/rfc/rfc1034), P. Mockapetris, RFC 1034.
+[^2]: [Domain Names — Implementation and Specification](https://www.rfc-editor.org/rfc/rfc1035), P. Mockapetris, RFC 1035.
+[^3]: [Root Server Technical Operations Association](https://root-servers.org/).
+[^4]: [Root Server System Advisory Committee (RSSAC) FAQ](https://www.icann.org/groups/rssac/faq), ICANN.
+[^5]: [Running a Root Server Local to a Resolver](https://www.rfc-editor.org/rfc/rfc8806), W. Kumari, P. Hoffman, RFC 8806.
+[^6]: [Negative Caching of DNS Queries (DNS NCACHE)](https://www.rfc-editor.org/rfc/rfc2308), M. Andrews, RFC 2308.
+[^7]: [Extension Mechanisms for DNS (EDNS(0))](https://www.rfc-editor.org/rfc/rfc6891), J. Damas, M. Graff, P. Vixie, RFC 6891.
+[^8]: [Specification for DNS over Transport Layer Security (TLS)](https://www.rfc-editor.org/rfc/rfc7858), Z. Hu et al., RFC 7858.
+[^9]: [DNS Queries over HTTPS (DoH)](https://www.rfc-editor.org/rfc/rfc8484), P. Hoffman, P. McManus, RFC 8484.
+[^10]: [DNS over Dedicated QUIC Connections](https://www.rfc-editor.org/rfc/rfc9250), C. Huitema, S. Dickinson, A. Mankin, RFC 9250.
+[^11]: [DNS Query Name Minimisation to Improve Privacy](https://www.rfc-editor.org/rfc/rfc9156), S. Bortzmeyer, R. Dolmans, P. Hoffman, RFC 9156.
+[^12]: [Vulnerability Note VU#800113: Multiple DNS implementations vulnerable to cache poisoning](https://www.kb.cert.org/vuls/id/800113), CERT/CC.
+[^13]: [What is the Mirai Botnet?](https://www.cloudflare.com/learning/ddos/glossary/mirai-botnet/), Cloudflare Learning Center.
+[^14]: [More details about the October 4 outage](https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/), Meta Engineering.
+[^15]: [DNS Security Introduction and Requirements](https://www.rfc-editor.org/rfc/rfc4033), R. Arends et al., RFC 4033.
+[^16]: [nsswitch.conf(5)](https://man7.org/linux/man-pages/man5/nsswitch.conf.5.html), Linux manual page.
+[^17]: [resolv.conf(5)](https://man7.org/linux/man-pages/man5/resolv.conf.5.html), Linux manual page.
+[^18]: [DNS for Services and Pods](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/), Kubernetes documentation.
+[^19]: [systemd-resolved.service(8)](https://www.freedesktop.org/software/systemd/man/latest/systemd-resolved.service.html), systemd.
+[^20]: [resolved.conf(5)](https://www.freedesktop.org/software/systemd/man/latest/resolved.conf.html), systemd.
+[^21]: [BIND 9 Manual Pages: dig — DNS lookup utility](https://bind9.readthedocs.io/en/latest/manpages.html), ISC.
+[^22]: [net package: Name Resolution](https://pkg.go.dev/net#hdr-Name_Resolution), Go standard library.
