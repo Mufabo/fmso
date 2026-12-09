@@ -1,6 +1,6 @@
 ---
 title: "An Introduction to cert-manager on Kubernetes"
-date: 2026-11-20
+date: 2026-12-09
 draft: true
 description: "What cert-manager is, how its Issuers, Certificates and ACME challenges fit together, how to install it, get Let's Encrypt certificates for a Gateway or Ingress with HTTP-01 and DNS-01, run your own internal CA, and debug issuance when it gets stuck."
 summary: "TLS certificates expire, and they are about to expire a lot faster. cert-manager turns them into ordinary Kubernetes resources that request and renew themselves. Here is how it works and how to set it up."
@@ -57,7 +57,7 @@ helm install cert-manager oci://quay.io/jetstack/charts/cert-manager \
 This creates three Deployments:
 
 - **cert-manager**, the controller that does the actual work.
-- **cert-manager-webhook**, an admission webhook that validates and defaults cert-manager resources. (If you want to know how those work, see my post on writing your own admission webhook.)
+- **cert-manager-webhook**, an admission webhook that validates and defaults cert-manager resources. (If you want to know how those work, see the post on writing your own admission webhook.)
 - **cert-manager-cainjector**, which copies CA bundles into webhook and APIService configurations. More on that later.
 
 Two things worth knowing about the chart:
@@ -168,7 +168,7 @@ kubectl get certificate -n gateway -w
 # shop-example-com   True    shop-example-com-tls   48s
 ```
 
-`rotationPolicy: Always` generates a fresh private key on every renewal instead of reusing the old one, which limits the damage from a leaked key. It's been the default since v1.18, but I like having it written down.
+`rotationPolicy: Always` generates a fresh private key on every renewal instead of reusing the old one, which limits the damage from a leaked key. It's been the default since v1.18, but having it written down is clearer.
 
 The Secret must live in the same namespace as the thing that uses it. For a Gateway, that's the Gateway's namespace, not the application's.
 
@@ -208,7 +208,7 @@ spec:
 
 Keep the plain HTTP listener: the HTTP-01 solver needs it.
 
-The Secret is created in the Gateway's namespace, which is a limitation[^5]: every new hostname means editing a shared Gateway. Gateway API's **ListenerSet** addresses this by letting application teams attach their own listeners. cert-manager supports annotating ListenerSets since v1.20, behind a feature gate (`config.gatewayAPI.enableListenerSet=true` and `config.featureGates.ListenerSets=true`), and it needs Gateway API v1.5 or later[^5]. (My post on the Gateway API covers listeners and routes in more detail.)
+The Secret is created in the Gateway's namespace, which is a limitation[^5]: every new hostname means editing a shared Gateway. Gateway API's **ListenerSet** addresses this by letting application teams attach their own listeners. cert-manager supports annotating ListenerSets since v1.20, behind a feature gate (`config.gatewayAPI.enableListenerSet=true` and `config.featureGates.ListenerSets=true`), and it needs Gateway API v1.5 or later[^5]. (The post on the Gateway API covers listeners and routes in more detail.)
 
 ### Or the Ingress
 
@@ -373,7 +373,7 @@ spec:
 
 Because nothing needs to be validated over the internet, internal certificates can be short-lived. 30 days or less is reasonable.
 
-This setup is fine for a homelab or a development cluster. For production, think about where the root key lives. Here it's a Secret in etcd, so the advice from my post on Kubernetes Secrets applies in full: encrypt at rest, and restrict who can read Secrets or create Pods in `cert-manager`. A step up is an offline root that signs an intermediate, and only putting the intermediate in the cluster. Further still, cert-manager can delegate signing to **Vault**, **AWS Private CA**, **Google CAS** or a **Venafi/CyberArk** platform, so the CA key never enters the cluster.
+This setup is fine for a homelab or a development cluster. For production, think about where the root key lives. Here it's a Secret in etcd, so the advice from the post on Kubernetes Secrets applies in full: encrypt at rest, and restrict who can read Secrets or create Pods in `cert-manager`. A step up is an offline root that signs an intermediate, and only putting the intermediate in the cluster. Further still, cert-manager can delegate signing to **Vault**, **AWS Private CA**, **Google CAS** or a **Venafi/CyberArk** platform, so the CA key never enters the cluster.
 
 ### Distributing trust
 
@@ -417,7 +417,7 @@ kubectl get order,challenge -n gateway
 kubectl describe challenge <name> -n gateway
 ```
 
-`cmctl status certificate shop-example-com -n gateway` shows the whole chain at once, and is usually where I start.
+`cmctl status certificate shop-example-com -n gateway` shows the whole chain at once, and is usually the best place to start.
 
 The usual suspects:
 

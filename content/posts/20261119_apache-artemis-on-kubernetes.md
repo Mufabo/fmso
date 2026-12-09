@@ -1,6 +1,6 @@
 ---
 title: "Apache Artemis: An Introduction, and How to Run It on Kubernetes"
-date: 2026-11-19
+date: 2026-12-09
 draft: true
 description: "What Apache Artemis is now that it's an independent Apache project, how its addresses, queues, journal and HA work, and two ways to run it on Kubernetes: a plain StatefulSet with the official image, and the ArkMQ broker operator."
 summary: "Apache Artemis, formerly ActiveMQ Artemis, became its own top-level Apache project in late 2025. Here is a quick tour of how the broker works, followed by two ways to deploy it on Kubernetes: a hand-written StatefulSet for a single broker, and the ArkMQ operator for clusters."
@@ -8,14 +8,14 @@ tags: ["kubernetes", "activemq artemis", "messaging", "message broker", "operato
 categories: ["Programming"]
 ---
 
-In my earlier post on message brokers I compared RabbitMQ and ActiveMQ Artemis at a high level. This post goes deeper on Artemis: what has changed with the project, how the broker is put together, and how to actually run it on Kubernetes.
+The earlier post on message brokers compared RabbitMQ and ActiveMQ Artemis at a high level. This post goes deeper on Artemis: what has changed with the project, how the broker is put together, and how to actually run it on Kubernetes.
 
 There are two realistic ways to deploy it:
 
 1. **A plain StatefulSet** with the official container image. Simple, transparent, good for a single broker.
 2. **The ArkMQ broker operator**, the community operator for Artemis. Better for clusters, scale-down with message migration, and managing addresses as Kubernetes resources.
 
-We'll do both.
+This post does both.
 
 ## First, the name change
 
@@ -404,7 +404,7 @@ For anything beyond the generated admin user, the operator uses **`extraMounts`*
 | Upgrades | Change the image tag | Operator handles rolling restarts |
 | Good for | Dev, CI, small internal workloads | Production, multiple teams, HA |
 
-My rule of thumb: start with the StatefulSet to learn how the broker behaves, and switch to the operator as soon as you need more than one broker.
+A rule of thumb: start with the StatefulSet to learn how the broker behaves, and switch to the operator as soon as you need more than one broker.
 
 ## Production checklist
 

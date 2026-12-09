@@ -1,6 +1,6 @@
 ---
 title: "Deploy a Kubernetes Cluster with kubeadm"
-date: 2026-12-08
+date: 2026-12-09
 draft: true
 description: "A step-by-step guide to building a three-node Kubernetes v1.37 cluster with kubeadm: node preparation, containerd and the cgroup driver, installing kubeadm, kubelet and kubectl from pkgs.k8s.io, kubeadm init with a config file, a Pod network, joining workers, smoke tests, and what to do when it goes wrong."
 summary: "kubeadm turns a handful of Linux machines into a conformant Kubernetes cluster in about half an hour. Here is every step, from swap and kernel modules to the first Pod, with an explanation of what each command actually does."
@@ -93,7 +93,7 @@ cat <<EOF | sudo tee -a /etc/hosts
 EOF
 ```
 
-`k8s-api.lab.internal` is the name we'll use as the cluster's API endpoint. It points at `cp1` for now. Why bother will become clear in [Step 4](#step-4-initialise-the-control-plane).
+`k8s-api.lab.internal` is the name used as the cluster's API endpoint. It points at `cp1` for now. Why bother will become clear in [Step 4](#step-4-initialise-the-control-plane).
 
 ### Open the ports
 
@@ -165,7 +165,7 @@ You can keep it enforcing if you're prepared to write the policy yourself, but k
 
 ## Step 2: install the container runtime
 
-The kubelet doesn't run containers itself. It talks to a **container runtime** over the Container Runtime Interface (CRI). Docker Engine on its own no longer qualifies (dockershim was removed in v1.24, and Docker now needs the `cri-dockerd` adapter), so the usual choices are **containerd** and **CRI-O**.[^4] We'll use containerd.
+The kubelet doesn't run containers itself. It talks to a **container runtime** over the Container Runtime Interface (CRI). Docker Engine on its own no longer qualifies (dockershim was removed in v1.24, and Docker now needs the `cri-dockerd` adapter), so the usual choices are **containerd** and **CRI-O**.[^4] This guide uses containerd.
 
 On all nodes:
 
@@ -553,9 +553,9 @@ One control plane node is a single point of failure: if `cp1` dies, the workload
 - **Stacked etcd**: each control plane node also runs an etcd member. Three control plane nodes means a three-member etcd cluster that survives one failure. Simpler, and the default.
 - **External etcd**: etcd runs on its own machines. More hardware, but losing a control plane node doesn't also cost an etcd member.
 
-The setup differs from what we did in only three ways:
+The setup differs from the steps above in only three ways:
 
-1. Put a **load balancer** (HAProxy plus keepalived, kube-vip, or a cloud load balancer) in front of port 6443 on all control plane nodes, and point `controlPlaneEndpoint` at it. This is why we used a DNS name above.
+1. Put a **load balancer** (HAProxy plus keepalived, kube-vip, or a cloud load balancer) in front of port 6443 on all control plane nodes, and point `controlPlaneEndpoint` at it. This is why the setup above used a DNS name.
 2. Initialise the first node with **`--upload-certs`**. This encrypts the shared CA and service account keys and stores them in a Secret, so the other control plane nodes can fetch them instead of you copying `/etc/kubernetes/pki` around by hand.
 3. Join the other control plane nodes with **`--control-plane --certificate-key <key>`**. The key is printed by `kubeadm init`; the uploaded certificates are deleted after two hours, so regenerate them if needed with `sudo kubeadm init phase upload-certs --upload-certs`.
 
@@ -570,7 +570,7 @@ sudo kubeadm certs renew all       # then restart the control plane static Pods
 
 **Back up etcd.** Everything the cluster knows lives in etcd. Take snapshots with `etcdctl snapshot save`, and copy `/etc/kubernetes/pki` too.
 
-**Upgrade one minor version at a time.** kubeadm handles the control plane, but the order matters: see my post on [upgrading a cluster with kubeadm]({{< relref "20261107_kubeadm-cluster-upgrade.md" >}}).
+**Upgrade one minor version at a time.** kubeadm handles the control plane, but the order matters: see the post on [upgrading a cluster with kubeadm]({{< relref "20261107_kubeadm-cluster-upgrade.md" >}}).
 
 **What's still missing.** A bare kubeadm cluster has no persistent storage, no ingress or Gateway controller, no metrics-server (so `kubectl top` and the HorizontalPodAutoscaler won't work), no monitoring and no log collection. Each is an add-on you choose. Related posts: [persistent storage in Kubernetes]({{< relref "20261117_persistent-storage-in-kubernetes.md" >}}), [vertical pod autoscaling]({{< relref "20261103_vertical-pod-autoscaling.md" >}}) and [logging with the EFK stack]({{< relref "20261120_intro-to-logging-with-the-efk-stack.md" >}}).
 

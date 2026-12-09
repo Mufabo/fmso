@@ -1,9 +1,9 @@
 ---
 title: "Writing an Operating System in Go"
-date: 2026-11-14
+date: 2026-12-09
 draft: true
 description: "Can you write a kernel in Go? People have. What gets in the way, how existing projects solve it, what it costs in performance, and how to boot your first bare-metal Go program."
-summary: "Go was never designed to run without an operating system underneath it, but kernels, unikernels, firmware and whole Linux userlands have been written in it anyway. What the Go runtime expects from an OS, the four ways people work around it, what Biscuit's measurements tell us, and where the upstream bare-metal proposal stands."
+summary: "Go was never designed to run without an operating system underneath it, but kernels, unikernels, firmware and whole Linux userlands have been written in it anyway. What the Go runtime expects from an OS, the four ways people work around it, what Biscuit's measurements show, and where the upstream bare-metal proposal stands."
 tags: ["go", "operating systems", "kernel", "osdev", "bare metal", "unikernel", "talos"]
 categories: ["Programming"]
 ---
@@ -198,7 +198,7 @@ The current attempt is [issue #73608](https://github.com/golang/go/issues/73608)
 func printk(c byte)
 ```
 
-That snippet is from the proposal itself[^hn-proposal]. The idea is that this narrow interface is the only thing the runtime needs, so the rest of the bare-metal support (drivers, boards) can live entirely outside the Go repository. The open questions are the same ones that sank earlier attempts: freezing a stable runtime API that bare-metal code can depend on, and keeping it working as the compiler and runtime change[^besthub]. At the most recent snapshot of the issue I could find, it was still open; check the issue for its current status before relying on it.
+That snippet is from the proposal itself[^hn-proposal]. The idea is that this narrow interface is the only thing the runtime needs, so the rest of the bare-metal support (drivers, boards) can live entirely outside the Go repository. The open questions are the same ones that sank earlier attempts: freezing a stable runtime API that bare-metal code can depend on, and keeping it working as the compiler and runtime change[^besthub]. At the most recent snapshot of the issue found for this post, it was still open; check the issue for its current status before relying on it.
 
 If it's accepted, writing a Go kernel would no longer require a patched toolchain. You would build with the standard `go` command and supply the functions yourself. That would be the biggest change to Go OS development since Biscuit.
 

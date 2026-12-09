@@ -1,6 +1,6 @@
 ---
 title: 'Open source alternatives to GitHub and GitHub Actions'
-date: 2026-10-24
+date: 2026-12-09
 draft: false
 tags: [git, ci/cd, self-hosting, open source]
 description: 'Open source forges (Forgejo, Gitea, GitLab CE, SourceHut, Radicle and more) and CI systems that can replace GitHub and GitHub Actions, with a comparison and recommendations.'
@@ -13,7 +13,7 @@ that was hard to set up, and that's the point of this post: GitHub is a
 very good default, but it isn't the only option for hosting code or
 running CI, and the open source options have become quite good.
 
-Here is the landscape as I see it, in two parts: where your repositories
+Here is the landscape in two parts: where your repositories
 live, and what runs your pipelines.
 
 ## Why look elsewhere at all
@@ -207,7 +207,7 @@ locally, which is handy while you migrate.
 | Woodpecker | CI          | Apache 2.0 | Codeberg CI       | No                 |
 | Jenkins    | CI          | MIT        | —                 | No                 |
 
-## What I'd pick
+## What to pick
 
 For a personal project or a small team that likes the GitHub workflow,
 **Forgejo** is the easy answer: on Codeberg if you want zero

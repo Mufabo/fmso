@@ -1,6 +1,6 @@
 ---
 title: "Build Your Own Docker: Containers from Scratch with Namespaces, cgroups and pivot_root"
-date: 2026-11-18
+date: 2026-12-09
 draft: true
 description: "Build a working container runtime from scratch: a root filesystem, chroot and pivot_root, Linux namespaces with unshare, resource limits with cgroups v2, image layers with overlayfs, networking with veth pairs, and finally a small container runtime in about 120 lines of Go."
 summary: "A container is just a Linux process with a different view of the system. This post builds one by hand, first with shell commands and then as a ~120-line Go program, using the same kernel features Docker uses: namespaces, cgroups, pivot_root and overlayfs."
@@ -17,9 +17,9 @@ Three kernel features do the lying:
 | **cgroups** | How much can the process *use*? | Limits on memory, CPU, number of processes |
 | **A different root filesystem** | What files does the process *have*? | An image's files instead of the host's |
 
-Everything else Docker does (images, registries, Dockerfiles, volumes, port mapping) is tooling around those three. In this post we build a container by hand, one feature at a time, using nothing but shell commands. Then we put it all together in a small Go program, `mydocker`, that can run `mydocker run ./rootfs /bin/sh` and drop you into an isolated, resource-limited shell.
+Everything else Docker does (images, registries, Dockerfiles, volumes, port mapping) is tooling around those three. This post builds a container by hand, one feature at a time, using nothing but shell commands. Then it all comes together in a small Go program, `mydocker`, that can run `mydocker run ./rootfs /bin/sh` and drop you into an isolated, resource-limited shell.
 
-You need a Linux machine (a throwaway VM is ideal, since we will be running things as root), the `util-linux` and `iproute2` packages (installed almost everywhere), and Go 1.20 or newer for the last part. Your kernel should use **cgroups v2**, which every current distribution does by default; check with `stat -fc %T /sys/fs/cgroup`, which should print `cgroup2fs`.
+You need a Linux machine (a throwaway VM is ideal, since everything runs as root), the `util-linux` and `iproute2` packages (installed almost everywhere), and Go 1.20 or newer for the last part. Your kernel should use **cgroups v2**, which every current distribution does by default; check with `stat -fc %T /sys/fs/cgroup`, which should print `cgroup2fs`.
 
 ## Step 1: a root filesystem
 
@@ -68,7 +68,7 @@ my-laptop
 $ sudo umount rootfs/proc
 ```
 
-The process sees every process on the host, shares the host's hostname, and the `proc` mount we made inside the chroot is visible (and has to be cleaned up) on the host. The filesystem view changed; nothing else did. Worse, `chroot` only affects path lookup for that one process, and a root process inside a chroot can escape it with well-known tricks. We need namespaces.
+The process sees every process on the host, shares the host's hostname, and the `proc` mount made inside the chroot is visible (and has to be cleaned up) on the host. The filesystem view changed; nothing else did. Worse, `chroot` only affects path lookup for that one process, and a root process inside a chroot can escape it with well-known tricks. That takes namespaces.
 
 ## Step 3: namespaces with unshare
 
@@ -85,7 +85,7 @@ A **namespace** wraps a global system resource so that processes inside it see t
 | Cgroup | `CLONE_NEWCGROUP` | The view of the cgroup hierarchy |
 | Time | `CLONE_NEWTIME` | Boot and monotonic clocks |
 
-The `unshare` command runs a program in new namespaces.[^unshare] Let's combine it with our chroot:
+The `unshare` command runs a program in new namespaces.[^unshare] Combine it with the chroot:
 
 ```sh
 sudo unshare --pid --fork --mount --uts --ipc --net chroot rootfs /bin/sh
@@ -95,8 +95,8 @@ The flags, one by one:
 
 - `--pid --fork`: a new PID namespace. The first process created in it becomes PID 1, which is why `--fork` is needed: `unshare` itself stays outside, and its child is the new PID 1.
 - `--mount`: a new mount namespace. `unshare` also makes all mounts private by default, so mounts made inside never propagate back to the host.
-- `--uts`: our own hostname.
-- `--ipc`: our own shared memory and message queues.
+- `--uts`: its own hostname.
+- `--ipc`: its own shared memory and message queues.
 - `--net`: a completely empty network stack.
 
 Now repeat the experiment:
@@ -132,7 +132,7 @@ Same process, two different PIDs depending on who is asking. That is the whole i
 
 ## Step 4: pivot_root instead of chroot
 
-There is still a problem. Inside our new mount namespace, the host's root filesystem is still mounted; we just cannot reach it by path because `chroot` hides it. Real runtimes use `pivot_root` instead, which *swaps* the root mount of the mount namespace and moves the old one somewhere we can then unmount.[^pivotroot] After that, the host filesystem is not just hidden, it is gone from the container's mount table.
+There is still a problem. Inside the new mount namespace, the host's root filesystem is still mounted; it just cannot be reached by path because `chroot` hides it. Real runtimes use `pivot_root` instead, which *swaps* the root mount of the mount namespace and moves the old one somewhere it can then be unmounted.[^pivotroot] After that, the host filesystem is not just hidden, it is gone from the container's mount table.
 
 `pivot_root` has a few requirements: the new root must be a mount point, and neither it nor the old root may be a shared mount. A bind mount of the directory onto itself takes care of the first; the private propagation that `unshare --mount` sets up takes care of the second.
 
@@ -228,7 +228,7 @@ Docker images take this one step further: `lowerdir` accepts a colon-separated l
 
 ## Step 7: networking
 
-Our container has `--net` isolation and therefore no network at all. Docker's default bridge network is built from three pieces: a **veth pair** (a virtual cable with one end on the host and one in the container), a **bridge** (a virtual switch, `docker0`) connecting all the host ends, and an **iptables NAT rule** so that traffic leaving the bridge gets the host's address. I've covered building that by hand in detail in [Linux Network Namespaces]({{< relref "20261118_linux-network-namespaces.md" >}}), so here is the minimal version: a single cable between host and container.
+The container has `--net` isolation and therefore no network at all. Docker's default bridge network is built from three pieces: a **veth pair** (a virtual cable with one end on the host and one in the container), a **bridge** (a virtual switch, `docker0`) connecting all the host ends, and an **iptables NAT rule** so that traffic leaving the bridge gets the host's address. Building that by hand is covered in detail in [Linux Network Namespaces]({{< relref "20261118_linux-network-namespaces.md" >}}), so here is the minimal version: a single cable between host and container.
 
 Find the PID of a running container from step 3, then on the host:
 
@@ -255,7 +255,7 @@ Add a bridge, a default route via `10.10.0.1`, `net.ipv4.ip_forward=1` and a `MA
 
 ## Step 8: putting it together in Go
 
-Now let's turn the shell session into a program. Docker's low-level runtime, `runc`, is written in Go, and Go's `syscall` package exposes everything we need.[^sysprocattr] The design follows Liz Rice's well-known "Containers From Scratch" talk:[^lizrice]
+Now let's turn the shell session into a program. Docker's low-level runtime, `runc`, is written in Go, and Go's `syscall` package exposes everything needed.[^sysprocattr] The design follows Liz Rice's well-known "Containers From Scratch" talk:[^lizrice]
 
 1. `mydocker run <rootfs> <cmd>` creates a cgroup and re-executes **itself** (`/proc/self/exe`) as `mydocker child <rootfs> <cmd>`, asking the kernel to start that child in new namespaces and directly inside the cgroup.
 2. The child, now inside the namespaces, sets the hostname, pivots into the root filesystem, mounts `/proc` and finally `exec`s the user's command, which replaces the child and becomes PID 1 of the container.
@@ -436,14 +436,14 @@ Some easy extensions, each a few lines:
 
 `mydocker` is a fun toy, but it is not safe to run untrusted code in. The process inside is still root with almost every capability, and can call any system call the kernel offers. A production runtime layers several more defences on top of namespaces and cgroups:
 
-- **Capabilities.** Root's powers are split into about forty capabilities, such as `CAP_SYS_ADMIN` or `CAP_NET_RAW`.[^capabilities] Docker drops most of them by default; our container keeps them all, so for example it can mount filesystems or load kernel modules if they are available.
+- **Capabilities.** Root's powers are split into about forty capabilities, such as `CAP_SYS_ADMIN` or `CAP_NET_RAW`.[^capabilities] Docker drops most of them by default; this container keeps them all, so for example it can mount filesystems or load kernel modules if they are available.
 - **seccomp.** A filter that blocks dangerous system calls. Docker's default profile disables around 44 of the 300+ system calls, such as `reboot`, `kexec_load` and `init_module`.[^seccomp]
 - **User namespaces.** Map root inside the container to an unprivileged user outside. This is what makes rootless Docker and Podman possible, and what turns "root in the container" from dangerous into merely inconvenient.
 - **LSMs.** AppArmor or SELinux profiles restrict which files and operations the container may touch, even as root.
 - **Masked paths.** Parts of `/proc` and `/sys` that leak host information or allow host changes (`/proc/kcore`, `/proc/sys`, ...) are hidden or mounted read-only.
 - **Images and registries.** Pulling, verifying and unpacking layered OCI images, which is a whole project of its own.
 
-The architecture has also been split into layers. The `docker` CLI talks to `dockerd`, which delegates container lifecycle to `containerd`, which uses a shim process to call `runc`. `runc` is the piece we just rebuilt: it takes a root filesystem and a JSON config defined by the OCI Runtime Specification,[^oci] sets up namespaces, cgroups, mounts, capabilities and seccomp, and then `exec`s your process. Kubernetes talks to containerd (or CRI-O) directly and never involves Docker at all, which is why "Kubernetes removed Docker" changed so little in practice: the containers were always `runc` underneath.
+The architecture has also been split into layers. The `docker` CLI talks to `dockerd`, which delegates container lifecycle to `containerd`, which uses a shim process to call `runc`. `runc` is the piece just rebuilt here: it takes a root filesystem and a JSON config defined by the OCI Runtime Specification,[^oci] sets up namespaces, cgroups, mounts, capabilities and seccomp, and then `exec`s your process. Kubernetes talks to containerd (or CRI-O) directly and never involves Docker at all, which is why "Kubernetes removed Docker" changed so little in practice: the containers were always `runc` underneath.
 
 ## Wrapping up
 

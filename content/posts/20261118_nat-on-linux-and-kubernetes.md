@@ -1,6 +1,6 @@
 ---
 title: "NAT: From Your Home Router to Linux Netfilter to Kubernetes Services"
-date: 2026-11-18
+date: 2026-12-09
 draft: true
 description: "A practical guide to Network Address Translation: what SNAT, DNAT, masquerading and NAPT are, how Linux implements NAT with netfilter, conntrack, iptables and nftables, and where NAT hides inside Kubernetes Services, NodePorts and pod egress."
 summary: "NAT is the reason your laptop, your containers and your Kubernetes Services can all reach each other with too few IP addresses. Here is how NAT works in general, how the Linux kernel does it with conntrack and netfilter, and where Kubernetes quietly rewrites your packets."
@@ -327,7 +327,7 @@ Because every Service connection goes through conntrack, Kubernetes nodes stress
 
 ## Debugging checklist
 
-When traffic through NAT misbehaves, on a Linux box or a Kubernetes node, I go through roughly this list:
+When traffic through NAT misbehaves, on a Linux box or a Kubernetes node, go through roughly this list:
 
 1. **Is forwarding on?** `sysctl net.ipv4.ip_forward` must be `1` on anything that routes.
 2. **What do the rules say?** `sudo iptables -t nat -S` and `sudo nft list ruleset`. On modern distributions `iptables` is often a frontend to nftables (`iptables -V` shows `nf_tables`), and rules from both tools end up in the same kernel.

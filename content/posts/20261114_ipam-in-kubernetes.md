@@ -1,6 +1,6 @@
 ---
 title: "IPAM in Kubernetes: Who Hands Out the IP Addresses?"
-date: 2026-11-14
+date: 2026-12-09
 draft: true
 description: "How IP address management works in Kubernetes: node pod CIDRs, CNI IPAM plugins, the block, pool and cloud-native models used by Calico, Cilium and the AWS VPC CNI, Service IP allocation with ServiceCIDR, and how to plan address space so you don't run out."
 summary: "Every Pod and every Service in Kubernetes needs an IP address, but Kubernetes itself hands out surprisingly few of them. Here is who actually allocates pod and Service IPs, the main IPAM models CNI plugins use, and how to size your ranges before they run out."
@@ -100,7 +100,7 @@ Two limitations of the built-in controller matter in practice:
 
 There was an effort (KEP-2593) to fix both with a `ClusterCIDR` API that allowed multiple, discontiguous ranges and per-node-pool mask sizes. SIG Network decided not to build it into `kube-controller-manager` and instead created a separate node IPAM controller with its own CRDs.[^kep2593ml] That project, [`kubernetes-sigs/node-ipam-controller`](https://github.com/kubernetes-sigs/node-ipam-controller), watches Node and ClusterCIDR resources and sets `node.spec.podCIDRs`; to use it, you turn off the built-in controller with `--allocate-node-cidrs=false`.[^nodeipamctl]
 
-Note that `node.spec.podCIDR` is only a *suggestion*. Some CNIs use it (Flannel, Cilium in `kubernetes` mode, Calico when configured with `host-local`); many ignore it completely and run their own IPAM, as we'll see.
+Note that `node.spec.podCIDR` is only a *suggestion*. Some CNIs use it (Flannel, Cilium in `kubernetes` mode, Calico when configured with `host-local`); many ignore it completely and run their own IPAM, as shown below.
 
 ## Layer 2: picking an address on the node
 

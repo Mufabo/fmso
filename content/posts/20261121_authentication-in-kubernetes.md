@@ -1,6 +1,6 @@
 ---
 title: "Authentication in Kubernetes"
-date: 2026-12-06
+date: 2026-12-09
 draft: true
 description: "How the Kubernetes API server works out who is making a request: users without user objects, X.509 client certificates, service account tokens, OIDC and structured authentication configuration, webhook token authentication, authenticating proxies, anonymous requests, kubeconfig credential plugins and kubelet authentication, as of v1.37."
 summary: "Kubernetes has no user database, yet every request has to be tied to an identity. Here is how authentication works, which methods exist, how to configure them, and which ones to avoid."
@@ -8,7 +8,7 @@ tags: ["kubernetes", "security", "authentication", "oidc", "x509", "service-acco
 categories: ["Programming"]
 ---
 
-Every request to the Kubernetes API server goes through three gates. **Authentication** works out who is asking. **Authorization** decides whether they may do what they ask. **Admission control** looks at the object and may change or reject it. My earlier post on [authorization]({{< relref "20261116_authorization-in-kubernetes.md" >}}) covered the second gate. This one is about the first.
+Every request to the Kubernetes API server goes through three gates. **Authentication** works out who is asking. **Authorization** decides whether they may do what they ask. **Admission control** looks at the object and may change or reject it. The earlier post on [authorization]({{< relref "20261116_authorization-in-kubernetes.md" >}}) covered the second gate. This one is about the first.
 
 Authentication in Kubernetes surprises people coming from other systems, because there is no `User` object. You can't `kubectl create user`. Kubernetes doesn't store passwords and doesn't keep a list of who exists. Instead it trusts a set of **authenticators** to tell it who a request comes from, and then forgets about it again until the next request.
 
@@ -148,7 +148,7 @@ Pods get them through a projected volume, mounted at `/var/run/secrets/kubernete
 kubectl create token ci -n shop --duration=10m
 ```
 
-The old style, a non-expiring token stored in a Secret of type `kubernetes.io/service-account-token`, is no longer created automatically. Auto-generated ones left over from older clusters are labelled invalid by the controller manager after a year without use, and deleted after another unused year[^12]. You can still create such a Secret by hand, but you almost never should. My post on [service account tokens]({{< relref "20261107_kubernetes-service-account-tokens.md" >}}) goes into the details.
+The old style, a non-expiring token stored in a Secret of type `kubernetes.io/service-account-token`, is no longer created automatically. Auto-generated ones left over from older clusters are labelled invalid by the controller manager after a year without use, and deleted after another unused year[^12]. You can still create such a Secret by hand, but you almost never should. The post on [service account tokens]({{< relref "20261107_kubernetes-service-account-tokens.md" >}}) goes into the details.
 
 The API server signs tokens with the key given by `--service-account-signing-key-file`, and verifies them with the keys in `--service-account-key-file`. Since v1.36, it can instead hand signing to an **external signer** such as a cloud KMS or an HSM, through a gRPC plugin listening on the local socket given by `--service-account-signing-endpoint`[^4][^11]. The private key then never touches the control plane's disk.
 
@@ -335,7 +335,7 @@ Strictly speaking, impersonation isn't an authenticator. A user authenticates no
 kubectl get pods -n shop --as=jane --as-group=developers
 ```
 
-This is a matter of authorization, so it's covered in my [authorization post]({{< relref "20261116_authorization-in-kubernetes.md" >}}), including the constrained impersonation that is beta since v1.36. For authentication, the point is: whoever may impersonate an identity effectively has its credentials.
+This is a matter of authorization, so it's covered in the [authorization post]({{< relref "20261116_authorization-in-kubernetes.md" >}}), including the constrained impersonation that is beta since v1.36. For authentication, the point is: whoever may impersonate an identity effectively has its credentials.
 
 ## The client side: kubeconfig
 

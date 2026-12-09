@@ -1,6 +1,6 @@
 ---
 title: "Vertical Pod Autoscaling in Kubernetes: What It Is and How It Works"
-date: 2026-11-03
+date: 2026-12-09
 draft: true
 description: "What the Vertical Pod Autoscaler does, why right-sizing CPU and memory requests matters, and how VPA's recommender, updater and admission controller work together, including the new in-place update modes."
 summary: "Most Pods ask for the wrong amount of CPU and memory. The Vertical Pod Autoscaler watches what they actually use and fixes their requests for you. Here is what it does, why you need it, and how it works under the hood."
@@ -238,7 +238,7 @@ Every minute it compares each Pod's current requests with the recommendation, an
 
 What the updater then does depends on the update mode. Traditionally, it could only do one thing: **evict the Pod**. The workload controller creates a replacement, the admission controller gives the replacement the new requests, and the job is done. The updater respects PodDisruptionBudgets, by default doesn't act on workloads with fewer than two replicas, and limits how many Pods of a workload it evicts at once.
 
-Eviction works, but it means a restart: connections are dropped, caches are cold, a JVM has to warm up again. That was the main reason people were reluctant to let VPA run automatically. Which brings us to the biggest change in VPA's recent history.
+Eviction works, but it means a restart: connections are dropped, caches are cold, a JVM has to warm up again. That was the main reason people were reluctant to let VPA run automatically. Which leads to the biggest change in VPA's recent history.
 
 ## In-place resize: vertical scaling without restarts
 
@@ -246,7 +246,7 @@ For most of Kubernetes' life, a Pod's resources were immutable. The only way to 
 
 That changed with **in-place Pod resize** (KEP-1287), which went alpha in Kubernetes v1.27, beta (enabled by default) in v1.33, and stable in v1.35.[^4] CPU and memory requests and limits can now be changed on a running Pod through its `resize` subresource.[^5] The kubelet adjusts the container's cgroup, usually without restarting the container. The Pod's status shows what was actually applied, and two conditions, `PodResizePending` and `PodResizeInProgress`, report progress. If the node doesn't have room, the resize is marked `Deferred` (and retried later) or `Infeasible`.
 
-VPA builds on this with new update modes, which brings us to the full list.
+VPA builds on this with new update modes, which leads to the full list.
 
 ## Update modes
 

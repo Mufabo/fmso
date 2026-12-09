@@ -1,13 +1,13 @@
 ---
 title: "LDAP: Why It Still Matters, How to Run OpenLDAP, and How It Compares to Entra ID"
-date: 2026-11-25
+date: 2026-12-09
 draft: true
 description: "What LDAP is and why a 1990s protocol still sits under so much infrastructure, a hands-on OpenLDAP setup (DIT, users and groups, TLS, ACLs, indexes, replication, SSSD), and an honest comparison with Microsoft Entra ID, including Entra Domain Services and hybrid setups."
 summary: "LDAP is the protocol your Linux servers, network gear and self-hosted apps still use to ask 'who is this user and what groups are they in?'. Here is how the protocol works, how to run OpenLDAP properly, and where Microsoft Entra ID, which doesn't speak LDAP at all, fits in."
 tags: ["ldap", "openldap", "entra id", "active directory", "identity", "sssd", "linux", "security"]
 ---
 
-Every organisation past a handful of people runs into the same problem: who are our users, what are their passwords, and which groups are they in? Without an answer in one place, you end up with a local account on every server, a separate user table in every app, and an offboarding process that consists of hoping someone remembers all of them.
+Every organisation past a handful of people runs into the same problem: who are the users, what are their passwords, and which groups are they in? Without an answer in one place, you end up with a local account on every server, a separate user table in every app, and an offboarding process that consists of hoping someone remembers all of them.
 
 The **Lightweight Directory Access Protocol** (LDAP) is the oldest widely used answer to that problem that is still in production everywhere. Your Linux servers can log users in against it, your Wi-Fi can authenticate against it, and nearly every self-hosted application (GitLab, Grafana, Jenkins, Nextcloud, Keycloak, Harbor, ...) has an "LDAP" tab in its settings. Active Directory, which runs most corporate networks, is at its core an LDAP directory with Kerberos bolted on.
 
@@ -419,7 +419,7 @@ Same idea, different universe: JSON over HTTPS with OData filters instead of BER
 
 Because Entra ID doesn't speak LDAP, organisations that need it have three options:
 
-1. **Keep on-premises Active Directory** as the LDAP and Kerberos directory, and synchronise it to Entra ID with **Entra Connect** or **Entra Cloud Sync**.[^13] This is the standard hybrid setup: AD remains the source of truth for users, servers join the AD domain (see my post on [joining GCP VMs to an on-premises AD domain]({{< relref "20261122_ad-join-gcp-vms-to-on-prem-domain-controllers.md" >}})), and Entra ID handles cloud sign-in and MFA.
+1. **Keep on-premises Active Directory** as the LDAP and Kerberos directory, and synchronise it to Entra ID with **Entra Connect** or **Entra Cloud Sync**.[^13] This is the standard hybrid setup: AD remains the source of truth for users, servers join the AD domain (see the post on [joining GCP VMs to an on-premises AD domain]({{< relref "20261122_ad-join-gcp-vms-to-on-prem-domain-controllers.md" >}})), and Entra ID handles cloud sign-in and MFA.
 2. **Entra Domain Services**: a managed, Microsoft-run pair of domain controllers in an Azure virtual network that synchronises one way *from* Entra ID.[^14] It offers LDAP, LDAPS, Kerberos, NTLM and Group Policy, so legacy apps and VMs in Azure can bind to it. The catches: it is read-only for synchronised users (you can't change a user over LDAP), you don't get Domain Admin rights, schema extensions are limited, and cloud-only users must change their password once after it is enabled so that the NTLM and Kerberos hashes it needs get generated. Secure LDAP access from outside the VNet has to be explicitly enabled with your own certificate.[^15]
 3. **Provision from Entra ID into your own LDAP directory**: Entra ID's provisioning service can push users into an on-premises LDAP server such as OpenLDAP through the provisioning agent's ECMA connector.[^16] Entra ID stays the source of truth, and OpenLDAP becomes a downstream copy for Linux hosts and legacy apps. Passwords are the weak point here: Entra ID doesn't hand out password hashes, so users either get a separately managed LDAP password, or the apps move to SSO.
 

@@ -1,6 +1,6 @@
 ---
 title: "Infrastructure as Code: Principles, Tools and Practice in 2026"
-date: 2026-11-16
+date: 2026-12-09
 draft: false
 description: "What Infrastructure as Code actually is, why it matters, how declarative tools like Terraform and OpenTofu work under the hood (state, plans, drift), how to structure, test and secure IaC, and what the tool landscape looks like after the Terraform license change and the IBM acquisition."
 summary: "Infrastructure as Code means your servers, networks and cloud accounts are defined in version-controlled files and changed through the same review process as application code. Here are the core ideas, a worked OpenTofu example, the practices that keep it sane, and where the tools stand in 2026."
@@ -86,7 +86,7 @@ The workflow that made Terraform popular is the **plan**: before changing anythi
 
 ## A worked example with OpenTofu
 
-The examples use OpenTofu, but the HCL is identical in Terraform: replace `tofu` with `terraform`. We'll create a versioned, private S3 bucket for application logs in two environments.
+The examples use OpenTofu, but the HCL is identical in Terraform: replace `tofu` with `terraform`. The example creates a versioned, private S3 bucket for application logs in two environments.
 
 ### Layout
 
@@ -382,7 +382,7 @@ Terraform, in turn, has things OpenTofu doesn't, mainly on the commercial side: 
 
 On the commercial side, HashiCorp retired the legacy HCP Terraform Free plan on March 31, 2026 and moved remaining organisations to the "enhanced" free tier.[^8] That tier is capped at 500 managed resources, and paid plans are billed per managed resource per month.[^9]
 
-My take: for a new project with no attachment to HCP Terraform, OpenTofu is the default choice. It's open source, compatible, and currently shipping more user-facing features. For an existing Terraform estate that's working, there's no urgency to move unless the license, pricing or a missing feature actually bites.
+The recommendation: for a new project with no attachment to HCP Terraform, OpenTofu is the default choice. It's open source, compatible, and currently shipping more user-facing features. For an existing Terraform estate that's working, there's no urgency to move unless the license, pricing or a missing feature actually bites.
 
 ### Pulumi
 

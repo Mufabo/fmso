@@ -1,6 +1,6 @@
 ---
 title: "How to Contribute to Open Source Projects, Using O3DE as an Example"
-date: 2026-11-08
+date: 2026-12-09
 draft: true
 description: "A practical guide to contributing to open source projects, walked through with the Open 3D Engine (O3DE): finding where help is needed, the fork-and-pull-request workflow, DCO sign-off, Special Interest Groups, RFCs, code review, and non-code contributions like documentation."
 summary: "Contributing to a big open source project like the Open 3D Engine looks intimidating from the outside, but the process is mostly the same everywhere: find the right people, pick a small issue, fork, branch, sign off your commits, open a pull request and respond to review. Here is how that works in practice, with O3DE as the worked example."
@@ -8,7 +8,7 @@ tags: ["open source", "o3de", "github", "git", "gamedev", "game engines", "contr
 categories: ["Programming"]
 ---
 
-In my [look at open source game engines in 2026](/posts/20261108_state-of-open-source-game-engines-2026/) I called the Open 3D Engine (O3DE) "the heavyweight": a large, modular C++ engine descended from Amazon Lumberyard and now run by the Open 3D Foundation under the Linux Foundation. That size is exactly why it's a good case study for contributing to open source. If you can find your way around a project this big, smaller ones will feel easy.
+The [look at open source game engines in 2026](/posts/20261108_state-of-open-source-game-engines-2026/) called the Open 3D Engine (O3DE) "the heavyweight": a large, modular C++ engine descended from Amazon Lumberyard and now run by the Open 3D Foundation under the Linux Foundation. That size is exactly why it's a good case study for contributing to open source. If you can find your way around a project this big, smaller ones will feel easy.
 
 This post covers the general approach first, then walks through how it works for O3DE specifically.
 

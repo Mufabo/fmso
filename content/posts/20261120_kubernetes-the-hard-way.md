@@ -1,6 +1,6 @@
 ---
 title: "Kubernetes the Hard Way, on Your Own Laptop"
-date: 2026-11-20
+date: 2026-12-09
 draft: true
 description: "A walkthrough of mmumshad's local edition of Kubernetes the Hard Way: what it builds, how it differs from Kelsey Hightower's original, what each lab teaches, and how to get through it without losing an evening to a typo."
 summary: "kubeadm hides a lot. Kubernetes the Hard Way takes it all apart again: certificates, kubeconfigs, etcd, systemd units, TLS bootstrapping. Here is what the local, VirtualBox-based edition builds, what each lab teaches, and how to get the most out of it."
@@ -133,7 +133,7 @@ Then you look at `kubectl get csr` and find one still `Pending`: the kubelet's *
 
 ### 12. Remote kubectl
 
-Configure an admin kubeconfig that goes through the load balancer, and you are working the way you would with any other cluster. `kubectl get nodes` shows two `NotReady` nodes, which brings us to the next lab.
+Configure an admin kubeconfig that goes through the load balancer, and you are working the way you would with any other cluster. `kubectl get nodes` shows two `NotReady` nodes, which leads to the next lab.
 
 ### 13. Pod networking
 

@@ -1,6 +1,6 @@
 ---
 title: "Staying Healthy in the Home Office: Eyes, Sitting, Exercise Snacks and Screen Light"
-date: 2026-12-02
+date: 2026-12-09
 draft: false
 description: "An evidence-based guide to working from home without wrecking your body: digital eye strain and the 20-20-20 rule, what prolonged sitting does and how to interrupt it, exercise snacks that fit between meetings, and how screen light affects your circadian rhythm and sleep."
 summary: "Working from home removes the commute, the walk to the meeting room and the trip to the canteen. What is left is a chair, a screen and very little movement. Here is what that does to your eyes, your metabolism and your sleep, and the small, cheap habits that counteract it."
@@ -86,7 +86,7 @@ The WHO's 2020 physical activity guidelines sum up the state of the evidence: ad
 
 ## Exercise snacks
 
-"Exercise snacks" are short bursts of exercise, usually under a minute or two of vigorous effort, spread through the day. They are perfect for the home office, because no gym, changing or shower is needed. I've written about the research in more detail in [Exercise Snacks]({{< relref "20261031_exercise-snacks.md" >}}). Here is the short version.
+"Exercise snacks" are short bursts of exercise, usually under a minute or two of vigorous effort, spread through the day. They are perfect for the home office, because no gym, changing or shower is needed. The research is covered in more detail in [Exercise Snacks]({{< relref "20261031_exercise-snacks.md" >}}). Here is the short version.
 
 **They improve fitness.** In a McMaster University trial, sedentary young adults climbed three flights of stairs as fast as they could (about 60 steps), three times a day with 1–4 hours between bouts, three days a week for six weeks. Their cardiorespiratory fitness (VO₂peak) improved compared with a control group, and they got stronger legs.[^10] Reviews conclude that such snacks are a feasible way to improve cardiometabolic health, especially for people who don't exercise otherwise.[^11]
 

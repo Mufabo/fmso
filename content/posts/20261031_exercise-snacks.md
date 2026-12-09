@@ -1,6 +1,6 @@
 ---
 title: "Exercise Snacks: What the Research Says About Short Bursts Spread Through the Day"
-date: 2026-12-02
+date: 2026-12-09
 draft: false
 description: "What randomised trials, meta-analyses and large wearable studies show about exercise snacks: brief bursts of vigorous effort, a few times a day, a few days a week."
 summary: "Three 20-second stair climbs a day, three days a week, raised fitness in sedentary adults. A research-backed look at exercise snacks, VILPA, what they improve and what they don't."
@@ -64,7 +64,7 @@ The headline numbers on exercise snacks come from a series of studies by Emmanue
 
 **Heart attacks, heart failure and stroke (Stamatakis et al., 2025, *British Journal of Sports Medicine*).**[^12] Among 13,018 women and 9,350 men followed for about 8 years, the results split by sex. In women, a median of 3.4 minutes of VILPA a day was associated with a 45% lower risk of major cardiovascular events (HR 0.55) and a 67% lower risk of heart failure (HR 0.33). Even 1.2–1.6 minutes a day was linked to a 30% lower risk of major events. In men, the dose-response was weaker and less clear: the median of 5.6 minutes a day was associated with only a 16% lower risk.
 
-### How much should we trust these numbers?
+### How far can these numbers be trusted?
 
 These are well-conducted cohort studies, but they cannot show cause and effect.
 
@@ -89,7 +89,7 @@ Cardiorespiratory fitness, usually measured as VO2peak or VO2max, is one of the 
 
 ### Cycling sprints
 
-**Sprint snacks vs classic sprint intervals (Little et al., 2019).**[^6] Inactive young adults did three 20-second all-out cycle sprints three times a week for six weeks. One group (n = 12) spread the sprints 1–4 hours apart; the other (n = 16) did them in a single 10-minute session with 3 minutes of rest between sprints. VO2peak rose by about 4% in the snack group and 6% in the classic group, and time-trial performance improved by about 9% and 13%, with no significant difference between groups. There was no non-exercising control group, so this study tells us that spreading the sprints out works about as well, not how much either works beyond doing nothing. Interestingly, enjoyment rose only in the single-session group, possibly because the snack group had to come to the lab three times a day.
+**Sprint snacks vs classic sprint intervals (Little et al., 2019).**[^6] Inactive young adults did three 20-second all-out cycle sprints three times a week for six weeks. One group (n = 12) spread the sprints 1–4 hours apart; the other (n = 16) did them in a single 10-minute session with 3 minutes of rest between sprints. VO2peak rose by about 4% in the snack group and 6% in the classic group, and time-trial performance improved by about 9% and 13%, with no significant difference between groups. There was no non-exercising control group, so this study shows that spreading the sprints out works about as well, not how much either works beyond doing nothing. Interestingly, enjoyment rose only in the single-session group, possibly because the snack group had to come to the lab three times a day.
 
 ### What the meta-analyses say
 
@@ -155,7 +155,7 @@ In short, exercise snacks are a fitness tool, not a fat-loss or cholesterol tool
 The direction is consistent, but the trials are small and short.
 
 - **Small samples.** Most training groups had 10 to 30 people.
-- **Short durations.** Interventions lasted 4 to 12 weeks. We have no randomised data on what happens over a year or more.
+- **Short durations.** Interventions lasted 4 to 12 weeks. There are no randomised data on what happens over a year or more.
 - **Young, healthy participants.** Most fitness trials recruited inactive university students. The evidence for VO2max gains in people over 50 is thin.
 - **Lab conditions.** Most positive fitness trials were supervised, sometimes in a stairwell next to the lab. The two 12-week real-world trials from Gibala's and Little's groups found people stuck with snacks at home, but neither found a fitness gain over a stretching placebo.[^8][^9] That is the most important caveat in the field.
 - **Observational vs experimental.** The dramatic mortality and cancer numbers come from VILPA cohort studies, not from trials. The trials show fitness improves; the cohorts suggest that matters for long-term health. Neither alone proves the full chain.

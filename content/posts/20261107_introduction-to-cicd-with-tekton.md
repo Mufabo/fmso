@@ -1,6 +1,6 @@
 ---
 title: "An Introduction to CI/CD with Tekton"
-date: 2026-11-07
+date: 2026-12-09
 draft: true
 description: "What Tekton is, how its Tasks, Pipelines and runs map onto Kubernetes Pods and containers, and how to build, run and trigger a first CI pipeline on a local cluster."
 summary: "Tekton turns CI/CD into Kubernetes objects: every step is a container, every task is a Pod, and every pipeline is YAML you can apply with kubectl. Here is how it works and how to build your first pipeline."
@@ -12,7 +12,7 @@ Most CI systems are a server with a queue of jobs and a fleet of workers. Jenkin
 
 This post explains what that means in practice: the handful of concepts you need, what actually happens in the cluster when a pipeline runs, and how to build, run and trigger a small CI pipeline on a local cluster.
 
-Everything here uses the `tekton.dev/v1` API. Tekton Pipelines reached 1.0 in May 2025[^2], and the most recent long-term-support line I could confirm at the time of writing is v1.15, released at the end of July 2026 and supported until July 2027[^3].
+Everything here uses the `tekton.dev/v1` API. Tekton Pipelines reached 1.0 in May 2025[^2], and the most recent long-term-support line confirmed at the time of writing is v1.15, released at the end of July 2026 and supported until July 2027[^3].
 
 ## CI/CD in one paragraph
 
@@ -287,7 +287,7 @@ spec:
 
 A few things to notice:
 
-- **The workspace is declared, not provided.** The Pipeline says it needs a workspace called `source` and wires it into each Task (`git-clone` calls its workspace `output`; our Task calls it `source`). Which volume backs it is decided by the run.
+- **The workspace is declared, not provided.** The Pipeline says it needs a workspace called `source` and wires it into each Task (`git-clone` calls its workspace `output`; the Task here calls it `source`). Which volume backs it is decided by the run.
 - **`runAfter` creates the graph.** `test` and `vet` both wait for `fetch`, but not for each other, so they run at the same time.
 - **`finally` tasks always run**, after everything else, whether the pipeline succeeded or failed. They're the place for notifications and cleanup. `$(tasks.status)` gives the aggregate status (`Succeeded`, `Failed`, `Completed` or `None`). One catch: if a `finally` Task reads a result from a Task that never produced it (here, if the clone fails), that `finally` Task is skipped.
 - **`taskSpec` embeds a Task inline**, handy for one-off glue that isn't worth a separate object.

@@ -1,6 +1,6 @@
 ---
 title: "Create Your Own Kubernetes Admission Webhook"
-date: 2026-11-17
+date: 2026-12-09
 draft: true
 description: "A hands-on guide to writing, deploying and operating a validating and mutating admission webhook in Go: the AdmissionReview protocol, JSON Patch, TLS with cert-manager, webhook configuration, testing on kind, and the mistakes that take clusters down."
 summary: "Admission webhooks let you run your own code on every write to the Kubernetes API, to reject objects or change them before they are stored. Here is how to build one from scratch in Go, deploy it safely, and decide when you shouldn't write one at all."
@@ -10,7 +10,7 @@ categories: ["Programming"]
 
 Every write to the Kubernetes API passes through a chain of **admission controllers** before it reaches etcd. Most of them are compiled into the API server: `NamespaceLifecycle`, `LimitRanger`, `PodSecurity`, `NodeRestriction` and so on[^7]. Two of them are hooks for your own code: `MutatingAdmissionWebhook` and `ValidatingAdmissionWebhook`. With these, the API server sends the object to an HTTPS service you run, and your service decides whether to allow it, reject it, or change it[^1].
 
-This is how tools like Kyverno, OPA Gatekeeper, Istio's sidecar injector and cert-manager plug into the cluster. In this post we'll build a small one ourselves, called `pod-guard`, that:
+This is how tools like Kyverno, OPA Gatekeeper, Istio's sidecar injector and cert-manager plug into the cluster. This post builds a small one, called `pod-guard`, that:
 
 - **rejects** Pods without a `team` label, and Pods whose images use `:latest` or no tag at all;
 - **warns** about containers without a memory limit;
@@ -86,7 +86,7 @@ That's the whole contract. Anything that can serve HTTPS and speak this JSON can
 
 ## Writing the webhook in Go
 
-We'll use only the standard library plus the Kubernetes API types. No controller-runtime, no framework, so every moving part is visible.
+The code uses only the standard library plus the Kubernetes API types. No controller-runtime, no framework, so every moving part is visible.
 
 ```bash
 mkdir pod-guard && cd pod-guard
@@ -523,7 +523,7 @@ ENTRYPOINT ["/pod-guard"]
 
 The API server needs two things: a serving certificate for the webhook whose name matches the Service DNS name, and the CA that signed it in the webhook configuration's `caBundle` field. You can generate these with `openssl` and paste base64 into YAML, but then you have to rotate them by hand. **cert-manager** does both: it issues the certificate into a Secret, and its **CA injector** copies the CA into any webhook configuration annotated with `cert-manager.io/inject-ca-from`[^5].
 
-My [post on TLS](/posts/20261105_tls-explained-etcd-https/) explains what's happening underneath if the terms are unfamiliar.
+The [post on TLS](/posts/20261105_tls-explained-etcd-https/) explains what's happening underneath if the terms are unfamiliar.
 
 ```yaml
 apiVersion: v1
@@ -734,7 +734,7 @@ webhooks:
 
 What each field is for[^1]:
 
-| Field | What it does | What we chose |
+| Field | What it does | Choice here |
 | --- | --- | --- |
 | `rules` | Which API groups, versions, resources and operations are sent. | Pods only. Mutation on `CREATE`; validation also on `UPDATE`, because a Pod's image can be changed. |
 | `namespaceSelector` | Only send requests for objects in matching namespaces. | **Opt-in** by label. Roll out namespace by namespace; `kube-system` and `pod-guard` itself are never sent. |
@@ -811,7 +811,7 @@ Admission webhooks are one of the few pieces of user code that sit in the critic
 
 **Be idempotent and deterministic.** The same input must give the same answer, on every replica, on every reinvocation.
 
-**Don't trust that you see everything.** Webhooks don't see requests for webhook configurations or admission policies themselves, so you can't use a webhook to protect itself from deletion. Use RBAC for that, and remember from my [post on privilege escalation](/posts/20261116_preventing-privilege-escalation-in-kubernetes/) that permission to edit webhook configurations is effectively cluster-admin: a malicious mutating webhook can inject anything into every new Pod.
+**Don't trust that you see everything.** Webhooks don't see requests for webhook configurations or admission policies themselves, so you can't use a webhook to protect itself from deletion. Use RBAC for that, and remember from the [post on privilege escalation](/posts/20261116_preventing-privilege-escalation-in-kubernetes/) that permission to edit webhook configurations is effectively cluster-admin: a malicious mutating webhook can inject anything into every new Pod.
 
 **Watch the API server's metrics.** `apiserver_admission_webhook_admission_duration_seconds` shows latency per webhook, `apiserver_admission_webhook_rejection_count` shows rejections (including those caused by failures and timeouts, labelled by `error_type`), and `apiserver_admission_webhook_fail_open_count` shows how often `failurePolicy: Ignore` let something through[^2]. Alert on all three.
 

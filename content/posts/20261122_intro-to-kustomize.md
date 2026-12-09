@@ -1,6 +1,6 @@
 ---
 title: "Intro to Kustomize: Template-Free Kubernetes Configuration"
-date: 2026-12-07
+date: 2026-12-09
 draft: false
 description: "A practical intro to Kustomize: bases and overlays, the everyday kustomization.yaml fields, v5 migration, Helm vs Kustomize, and a hands-on lab."
 summary: "You have one app and three environments, and the YAML differs by a replica count, an image tag and a hostname. Kustomize handles that without a single template: plain manifests as a base, small overlays on top, and kubectl already has it built in."
@@ -212,7 +212,7 @@ patches:
 
 With a `target` selector, one patch can apply to many resources, for example adding a `securityContext` to every Deployment with `labelSelector: app.kubernetes.io/part-of=shop`.
 
-Patches have more depth (and more traps) than fits here: merge keys, deleting things, lists that get replaced instead of merged, and why custom resources behave differently. I've covered them in their own post: [Kustomize Patches]({{< relref "20261207_kustomize-patches.md" >}}).
+Patches have more depth (and more traps) than fits here: merge keys, deleting things, lists that get replaced instead of merged, and why custom resources behave differently. They have their own post: [Kustomize Patches]({{< relref "20261207_kustomize-patches.md" >}}).
 
 ### `configMapGenerator` and `secretGenerator`
 
@@ -234,7 +234,7 @@ secretGenerator:
 
 The generated object gets a **content hash suffix**, like `web-config-7b2k9h4m5f`, and Kustomize rewrites every reference to `web-config` to use the hashed name. When the content changes, the name changes, so the Deployment's pod template changes and Kubernetes rolls out new pods. That fixes the classic "I updated the ConfigMap but the pods still have the old config" problem.[^8] Old ConfigMaps are left behind; `kubectl apply --prune` or your GitOps tool cleans them up. If something outside Kustomize needs a stable name, turn the suffix off with `options: { disableNameSuffixHash: true }`.
 
-A warning about `secretGenerator`: it only base64-encodes values, like any Secret. Never commit the source files in plain text. Pair Kustomize with SOPS (via the ksops plugin or Flux's built-in decryption) or the External Secrets Operator; see my post on [Kubernetes Secrets]({{< relref "20261112_kubernetes-secrets.md" >}}).
+A warning about `secretGenerator`: it only base64-encodes values, like any Secret. Never commit the source files in plain text. Pair Kustomize with SOPS (via the ksops plugin or Flux's built-in decryption) or the External Secrets Operator; see the post on [Kubernetes Secrets]({{< relref "20261112_kubernetes-secrets.md" >}}).
 
 ### `replacements`
 
@@ -322,7 +322,7 @@ diff before.yaml after.yaml
 
 ## Kustomize vs Helm
 
-They solve overlapping problems from opposite ends. (I've covered Helm in its own post: [Helm for Kubernetes]({{< relref "20261111_helm-for-kubernetes.md" >}}).)
+They solve overlapping problems from opposite ends. (Helm has its own post: [Helm for Kubernetes]({{< relref "20261111_helm-for-kubernetes.md" >}}).)
 
 | | Kustomize | Helm |
 |---|---|---|

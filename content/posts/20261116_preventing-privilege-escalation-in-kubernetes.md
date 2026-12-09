@@ -1,6 +1,6 @@
 ---
 title: "Preventing Privilege Escalation in Kubernetes"
-date: 2026-11-16
+date: 2026-12-09
 draft: true
 description: "The ways an attacker turns a small foothold in a Kubernetes cluster into full control, and how to close each of them: RBAC, Pod Security Admission, user namespaces, node isolation, admission policies and detection."
 summary: "Most Kubernetes compromises don't start with cluster-admin. They start with one weak Pod or one over-broad role and climb from there. Here is how that climb works, and how to take away every step of the ladder."
@@ -10,7 +10,7 @@ categories: ["Programming"]
 
 Attackers rarely break into a Kubernetes cluster as `cluster-admin`. They get in through something small: a vulnerable web app in a container, a leaked CI token, a developer laptop with a kubeconfig. What they do next is **privilege escalation**: turning that small foothold into more access, step by step, until they control a node, the whole cluster, or the cloud account behind it.
 
-This post is about breaking that chain. It looks at the four places where escalation happens, the specific techniques at each one, and the controls that stop them. It builds on my earlier posts on authorization and service account tokens, so RBAC basics are only touched on briefly here.
+This post is about breaking that chain. It looks at the four places where escalation happens, the specific techniques at each one, and the controls that stop them. It builds on the earlier posts on authorization and service account tokens, so RBAC basics are only touched on briefly here.
 
 Everything here is based on Kubernetes v1.37, the current release at the time of writing.
 
@@ -144,7 +144,7 @@ A container is a group of Linux processes that share the host's kernel, isolated
 | `allowPrivilegeEscalation` not set to `false` | A process can gain privileges through setuid binaries or file capabilities. |
 | No seccomp profile | The full set of system calls is reachable, which means the full kernel attack surface. |
 
-My post on Docker privileged containers goes deeper into what `privileged` actually turns off.
+The post on Docker privileged containers goes deeper into what `privileged` actually turns off.
 
 ### `allowPrivilegeEscalation` in one paragraph
 

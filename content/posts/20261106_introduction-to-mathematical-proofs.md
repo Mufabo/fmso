@@ -1,8 +1,8 @@
 ---
 title: "An Introduction to Mathematical Proofs: Why Every 4-Digit Palindrome Is Divisible by 11"
-date: 2026-11-06
+date: 2026-12-09
 draft: true
-description: "A long-form, beginner-friendly introduction to writing mathematical proofs. We take one small, surprising fact (every four-digit palindrome is divisible by 11) and use it to learn what a proof is, how to turn a claim into precise mathematics, how to write a direct proof, how proofs go wrong, and how to generalise."
+description: "A long-form, beginner-friendly introduction to writing mathematical proofs. It takes one small, surprising fact (every four-digit palindrome is divisible by 11) and uses it to show what a proof is, how to turn a claim into precise mathematics, how to write a direct proof, how proofs go wrong, and how to generalise."
 summary: "1221, 4554, 9009, 7337: every four-digit palindrome is a multiple of 11. Checking examples won't tell you why, and won't tell you it's always true. A proof will. This post uses that one fact to teach how mathematical proofs work, from definitions and quantifiers to a full written proof, common mistakes, other proof techniques, and a machine-checked version."
 tags: ["mathematics", "proofs", "logic", "number-theory", "divisibility", "palindromes", "lean"]
 categories: ["Mathematics"]
@@ -55,7 +55,7 @@ Mathematicians use a handful of related words, depending on the role a statement
 | Word | What it is | Example from this post |
 | --- | --- | --- |
 | **Definition** | Fixes the meaning of a word. It isn't proven; it's agreed on. | "d divides n" means n = d · k for some integer k. |
-| **Axiom** | A starting assumption accepted without proof. Everything else is built on axioms. | Here we take the ordinary rules of algebra as given, such as a(b + c) = ab + ac. |
+| **Axiom** | A starting assumption accepted without proof. Everything else is built on axioms. | Here the ordinary rules of algebra are taken as given, such as a(b + c) = ab + ac. |
 | **Conjecture** | Believed true, but not yet proven. | The palindrome claim, after checking a few examples but before Step 3. |
 | **Theorem** | A proven statement, important enough to be a main result. | Every four-digit palindrome is divisible by 11. |
 | **Lemma** | A proven statement whose main job is to help prove something else. | 10ʲ ≡ (−1)ʲ (mod 11), proved in the induction section. |
@@ -65,7 +65,7 @@ The difference between a theorem, a lemma and a corollary is about how a stateme
 
 ### Hypothesis and conclusion
 
-Most theorems have the shape **"if P, then Q"**. P is the **hypothesis**: what you're allowed to assume. Q is the **conclusion**: what you have to show. Our theorem fits this shape once you rephrase it slightly:
+Most theorems have the shape **"if P, then Q"**. P is the **hypothesis**: what you're allowed to assume. Q is the **conclusion**: what you have to show. The theorem here fits this shape once you rephrase it slightly:
 
 > If n is a four-digit palindrome, then n is divisible by 11.
 
@@ -78,7 +78,7 @@ A theorem promises the conclusion only when the hypothesis holds. It says nothin
 You'll hear the word *formal* used in two ways, and it's worth separating them early.
 
 - In everyday mathematical writing, a "formal proof" means a **rigorous** one: precise definitions, explicit logical steps, no hand-waving. That's what textbooks and papers contain, and it's the main subject of this post.
-- In logic and computer science, a **fully formal proof** is one written in a strict symbolic language where every step is an application of a fixed rule, so that a computer program can check it mechanically. We'll see one of those at the end.
+- In logic and computer science, a **fully formal proof** is one written in a strict symbolic language where every step is an application of a fixed rule, so that a computer program can check it mechanically. One of those appears at the end.
 
 A rigorous written proof is really a compressed description of a fully formal one: it leaves out steps that any competent reader can fill in. Learning where that line sits is a big part of learning to write proofs.
 
@@ -86,7 +86,7 @@ A rigorous written proof is really a compressed description of a fully formal on
 
 Before proving anything, you need to know *exactly* what you're claiming. Mathematical statements are built from defined words, and if you're vague about the definitions, your proof will be vague too.
 
-Our claim is:
+The claim is:
 
 > Every four-digit palindrome is divisible by 11.
 
@@ -94,7 +94,7 @@ There are three ideas in there to pin down: *four-digit number*, *palindrome*, a
 
 ### Definition: divisible
 
-For integers d and n, we say **d divides n**, written **d ∣ n**, if there is an integer k such that
+For integers d and n, **d divides n**, written **d ∣ n**, if there is an integer k such that
 
 ```text
 n = d · k
@@ -102,7 +102,7 @@ n = d · k
 
 So "11 divides 1221" means there's an integer k with 1221 = 11 · k (namely k = 111).
 
-Notice what this definition does for us: it turns a statement about *division* (which has remainders, fractions, and other complications) into a statement about *the existence of an integer*. That's a typical move. To prove that 11 divides something, we'll need to **produce the integer k**, or at least show one exists.
+Notice what this definition does: it turns a statement about *division* (which has remainders, fractions, and other complications) into a statement about *the existence of an integer*. That's a typical move. To prove that 11 divides something, you need to **produce the integer k**, or at least show one exists.
 
 ### Definition: four-digit number
 
@@ -128,15 +128,15 @@ So every four-digit palindrome has the shape **abba**: some digit a, then b, the
 
 ### Putting it together: the precise statement
 
-Now we can rewrite the claim with no ambiguity at all:
+Now the claim can be rewritten with no ambiguity at all:
 
 > **Theorem.** For all integers a and b with 1 ≤ a ≤ 9 and 0 ≤ b ≤ 9, the number with decimal digits a, b, b, a is divisible by 11.
 
 Or, using the place-value formula:
 
-> **Theorem.** For all integers a and b with 1 ≤ a ≤ 9 and 0 ≤ b ≤ 9, we have 11 ∣ (1000a + 100b + 10b + a).
+> **Theorem.** For all integers a and b with 1 ≤ a ≤ 9 and 0 ≤ b ≤ 9, 11 ∣ (1000a + 100b + 10b + a).
 
-This rephrasing has done a lot of work already. We started with an English sentence about "palindromes"; we now have an algebraic statement about two integers a and b. The proof will be about the algebra.
+This rephrasing has done a lot of work already. It started as an English sentence about "palindromes"; it is now an algebraic statement about two integers a and b. The proof will be about the algebra.
 
 ### Quantifiers: "for all" and "there exists"
 
@@ -157,7 +157,7 @@ These two words, *for all* (∀) and *there exists* (∃), are the most importan
 | "For all x, P(x)" is **false** | Find **one** x where P(x) fails: a counterexample. |
 | "There exists x with P(x)" is **false** | Show that **every** x fails P(x). |
 
-The order matters too. "For all a, b there exists k" means k is allowed to depend on a and b. Different palindromes get different quotients, which is exactly what we saw: 1221 gives 111, 4554 gives 414.
+The order matters too. "For all a, b there exists k" means k is allowed to depend on a and b. Different palindromes get different quotients, which is exactly what the examples showed: 1221 gives 111, 4554 gives 414.
 
 ## Step 2: Find the idea
 
@@ -185,7 +185,7 @@ abba = 1001a + 110b
      = 11·(91a + 10b)
 ```
 
-And there's our k: **k = 91a + 10b**. Check it on an example: for 4554, a = 4 and b = 5, so k = 91·4 + 10·5 = 364 + 50 = 414, matching 4554 / 11 = 414.
+And there's the k: **k = 91a + 10b**. Check it on an example: for 4554, a = 4 and b = 5, so k = 91·4 + 10·5 = 364 + 50 = 414, matching 4554 / 11 = 414.
 
 This is the moment the problem goes from mysterious to obvious. Most good proofs have a moment like this: one idea that makes everything fall into place. The rest is writing it down carefully.
 
@@ -199,7 +199,7 @@ Here is the proof written the way you'd find it in a textbook.
 >
 > n = 1000a + 100b + 10b + a = 1001a + 110b.
 >
-> Since 1001 = 11 · 91 and 110 = 11 · 10, we have
+> Since 1001 = 11 · 91 and 110 = 11 · 10, it follows that
 >
 > n = 11 · 91a + 11 · 10b = 11 · (91a + 10b).
 >
@@ -212,10 +212,10 @@ The ∎ symbol (or "Q.E.D.", *quod erat demonstrandum*, "which was to be shown")
 It's short, but every sentence is doing a specific job. Let's annotate it.
 
 **"Let n be a four-digit palindrome."**
-This is how you prove a *for all* statement. We don't pick a particular palindrome like 1221; we name an **arbitrary** one, n, and assume nothing about it except what the hypothesis gives us. Whatever we conclude about n will then hold for every four-digit palindrome, because n could have been any of them.
+This is how you prove a *for all* statement. The proof doesn't pick a particular palindrome like 1221; it names an **arbitrary** one, n, and assumes nothing about it except what the hypothesis gives. Whatever it concludes about n will then hold for every four-digit palindrome, because n could have been any of them.
 
 **"…its decimal representation has the form abba, where 1 ≤ a ≤ 9 and 0 ≤ b ≤ 9."**
-This *unpacks the definitions* of "four-digit" and "palindrome". We've turned the hypothesis into something we can calculate with. Note the ranges: they come straight from the definitions, and it's good practice to state them, even though this particular proof only needs a and b to be integers.
+This *unpacks the definitions* of "four-digit" and "palindrome". The hypothesis has become something to calculate with. Note the ranges: they come straight from the definitions, and it's good practice to state them, even though this particular proof only needs a and b to be integers.
 
 **"By the place-value representation…, n = 1000a + 100b + 10b + a = 1001a + 110b."**
 This is the bridge from digits to arithmetic. The phrase "by the place-value representation" is a **justification**: it tells the reader which known fact licenses this step. Then a routine simplification.
@@ -227,10 +227,10 @@ Two facts the reader can verify by multiplication. A proof doesn't need to justi
 Factoring out the common 11, using the distributive law.
 
 **"Let k = 91a + 10b. Because a and b are integers, k is an integer…"**
-This is how you prove a *there exists* statement: **exhibit the witness**. The definition of divisibility asks for an *integer* k, so we must say why k is an integer. (Sums and products of integers are integers.) It's a small point, but skipping it is a genuine gap: if k were allowed to be a fraction, every number would be "divisible" by 11.
+This is how you prove a *there exists* statement: **exhibit the witness**. The definition of divisibility asks for an *integer* k, so the proof must say why k is an integer. (Sums and products of integers are integers.) It's a small point, but skipping it is a genuine gap: if k were allowed to be a fraction, every number would be "divisible" by 11.
 
 **"By the definition of divisibility, 11 ∣ n."**
-We close the loop by pointing back to the definition we started from. The conclusion is exactly the claim.
+The proof closes the loop by pointing back to the definition it started from. The conclusion is exactly the claim.
 
 ### The anatomy of a direct proof
 
@@ -269,7 +269,7 @@ Is that a proof? **Yes, actually.** It's a **proof by exhaustion**: when a state
 But it's a proof with two weaknesses:
 
 - **It doesn't explain anything.** It tells you *that* the claim is true, not *why*. You'd learn nothing about six-digit palindromes, or about why 11 is special.
-- **It doesn't scale.** The algebraic proof adapts to palindromes of any even length (we'll do this below). Exhaustion runs out of road as soon as the set is infinite.
+- **It doesn't scale.** The algebraic proof adapts to palindromes of any even length (done below). Exhaustion runs out of road as soon as the set is infinite.
 
 Mathematicians value proofs that explain. The algebraic proof shows you the mechanism: 1001 and 110 are multiples of 11.
 
@@ -281,7 +281,7 @@ This sounds like an explanation but isn't one. "Symmetric" isn't defined, and no
 
 ### Proving the converse by accident
 
-A classic logical slip is proving, or assuming, the **converse** of a statement. Our theorem says:
+A classic logical slip is proving, or assuming, the **converse** of a statement. The theorem says:
 
 > If n is a four-digit palindrome, then 11 ∣ n.
 
@@ -291,11 +291,11 @@ The converse is:
 
 These are completely different claims, and the converse is false. One counterexample is enough to kill it: **1012 = 11 × 92**, which is divisible by 11 but is not a palindrome. Only 90 of the 819 four-digit multiples of 11 are palindromes.
 
-A related mistake is "proving" the theorem by starting from the conclusion: assuming n = 11k and then showing something about palindromes. When you work backwards to *discover* a proof (as we did in Step 2), that's fine. But the written proof must run forwards, from hypothesis to conclusion.
+A related mistake is "proving" the theorem by starting from the conclusion: assuming n = 11k and then showing something about palindromes. When you work backwards to *discover* a proof (as in Step 2), that's fine. But the written proof must run forwards, from hypothesis to conclusion.
 
 ### Forgetting the edge cases
 
-Our definition required the leading digit a to be at least 1. Does the proof break if a = 0? Not here: the number would be 0bb0 = 110b, which is still a multiple of 11. But it would no longer be a four-digit number (0440 is just 440), so it's simply outside the theorem's scope. Being explicit about ranges is how you notice when an edge case *does* matter. In many proofs (division, square roots, logarithms) forgetting that something could be zero is exactly where the error hides.
+The definition required the leading digit a to be at least 1. Does the proof break if a = 0? Not here: the number would be 0bb0 = 110b, which is still a multiple of 11. But it would no longer be a four-digit number (0440 is just 440), so it's simply outside the theorem's scope. Being explicit about ranges is how you notice when an edge case *does* matter. In many proofs (division, square roots, logarithms) forgetting that something could be zero is exactly where the error hides.
 
 ## The same theorem, proved other ways
 
@@ -309,11 +309,11 @@ If you're allowed to use that rule as a known result, the proof is one line:
 
 > **Proof.** The alternating digit sum of *abba* is a − b + b − a = 0, which is divisible by 11. By the divisibility rule for 11, so is *abba*. ∎
 
-This shows something important about proofs: **what counts as a proof depends on what you're allowed to assume.** The proof is short because the hard work is hidden in the rule. To be complete, you'd need to know the rule has itself been proven. (It has; the reason is that 10 is one less than 11, so powers of 10 are alternately one more and one less than multiples of 11. We'll use this idea below.)
+This shows something important about proofs: **what counts as a proof depends on what you're allowed to assume.** The proof is short because the hard work is hidden in the rule. To be complete, you'd need to know the rule has itself been proven. (It has; the reason is that 10 is one less than 11, so powers of 10 are alternately one more and one less than multiples of 11. This idea is used below.)
 
 ### Proof with modular arithmetic
 
-**Modular arithmetic** is the arithmetic of remainders. We write
+**Modular arithmetic** is the arithmetic of remainders. The notation is
 
 ```text
 x ≡ y (mod 11)
@@ -346,13 +346,13 @@ This proof is more abstract, but it shows you the real reason the theorem works:
 
 In a **proof by contradiction**, you assume the statement is false and show that this leads to something impossible.
 
-> **Proof.** Suppose, for contradiction, that some four-digit palindrome n = abba is *not* divisible by 11. But n = 1001a + 110b = 11(91a + 10b), and 91a + 10b is an integer, so 11 ∣ n. This contradicts our assumption. Hence every four-digit palindrome is divisible by 11. ∎
+> **Proof.** Suppose, for contradiction, that some four-digit palindrome n = abba is *not* divisible by 11. But n = 1001a + 110b = 11(91a + 10b), and 91a + 10b is an integer, so 11 ∣ n. This contradicts the assumption. Hence every four-digit palindrome is divisible by 11. ∎
 
 This is valid, but notice that the contradiction part adds nothing: the "proof" inside is just the direct proof. That's a common beginner's habit, and a good rule of thumb is: **if your proof by contradiction never actually uses the assumption you're contradicting, write it as a direct proof instead.** Contradiction earns its keep when the assumption gives you something to work with, like the famous proof that √2 is irrational, or that there are infinitely many primes.
 
 ### Proof by contrapositive
 
-Every statement "if P, then Q" is logically equivalent to its **contrapositive**: "if not Q, then not P". (Unlike the converse, which is not equivalent.) For us:
+Every statement "if P, then Q" is logically equivalent to its **contrapositive**: "if not Q, then not P". (Unlike the converse, which is not equivalent.) Here:
 
 > If a four-digit number is **not** divisible by 11, then it is **not** a palindrome.
 
@@ -366,7 +366,7 @@ Is the claim true for palindromes of every length? Let's test the natural genera
 
 To disprove a "for all" statement, you need just one counterexample. **131** is a three-digit palindrome, and 131 = 11 × 11 + 10, so it isn't divisible by 11. The claim is false. **101** works too.
 
-Notice the asymmetry: proving a universal statement needs a general argument; disproving it needs a single, specific case. And a good counterexample doesn't just kill a claim, it points at the true one. Both of ours have an **odd** number of digits. That's a hint.
+Notice the asymmetry: proving a universal statement needs a general argument; disproving it needs a single, specific case. And a good counterexample doesn't just kill a claim, it points at the true one. Both of these have an **odd** number of digits. That's a hint.
 
 ## Generalising: palindromes of even length
 
@@ -394,9 +394,9 @@ This is how mathematics tends to grow: prove a specific case, understand why the
 
 ## A tour of the standard proof techniques
 
-We've now seen most of the basic proof techniques. Here they are in one place, with when to reach for each.
+That covers most of the basic proof techniques. Here they are in one place, with when to reach for each.
 
-| Technique | Shape | When it's useful | Our example |
+| Technique | Shape | When it's useful | Example here |
 | --- | --- | --- | --- |
 | **Direct proof** | Assume P, deduce Q. | The default. Try it first. | 1001a + 110b = 11(91a + 10b) |
 | **Exhaustion / cases** | Split into finitely many cases, prove each. | Finite sets; or when different cases behave differently (even/odd, positive/negative). | Check all 90 palindromes. |
@@ -409,7 +409,7 @@ We've now seen most of the basic proof techniques. Here they are in one place, w
 
 **Mathematical induction** is the standard tool for proving that something holds for every natural number. It works like dominoes: show the first one falls (the **base case**), and show that each one knocks over the next (the **inductive step**). Then they all fall.
 
-The modular proof above relied on 10ʲ ≡ (−1)ʲ (mod 11) for every j ≥ 0. We took it for granted, but here's how you'd prove it by induction:
+The modular proof above relied on 10ʲ ≡ (−1)ʲ (mod 11) for every j ≥ 0. It was taken for granted, but here's how you'd prove it by induction:
 
 > **Lemma.** For every integer j ≥ 0, 10ʲ ≡ (−1)ʲ (mod 11).
 >
@@ -441,13 +441,13 @@ Correctness is the minimum. A good proof is also readable. Some habits that help
 - **Re-read it as a sceptic.** Imagine a reader who will only accept what you've actually written. Where would they object?
 - **Finish clearly.** Restate the conclusion and mark the end.
 
-And a habit for *finding* proofs rather than writing them: **work examples first**. Our proof came from expanding 4554 and noticing 1001 and 110. Examples can't prove a general claim, but they're the best source of ideas for how to.
+And a habit for *finding* proofs rather than writing them: **work examples first**. The proof here came from expanding 4554 and noticing 1001 and 110. Examples can't prove a general claim, but they're the best source of ideas for how to.
 
 ## Fully formal proofs: letting a computer check
 
-At the start we separated rigorous proofs from **fully formal** ones, written in a language precise enough for software to verify. Programs that do this are called **proof assistants**; well-known ones include Lean, Coq (now Rocq),[^4] Isabelle and Agda. Large parts of mathematics have been formalised in them, and mathematicians increasingly use them to check difficult new results.
+The start of this post separated rigorous proofs from **fully formal** ones, written in a language precise enough for software to verify. Programs that do this are called **proof assistants**; well-known ones include Lean, Coq (now Rocq),[^4] Isabelle and Agda. Large parts of mathematics have been formalised in them, and mathematicians increasingly use them to check difficult new results.
 
-Here's the core of our theorem in **Lean 4** with its mathematics library, Mathlib:
+Here's the core of the theorem in **Lean 4** with its mathematics library, Mathlib:
 
 ```lean
 import Mathlib
@@ -462,7 +462,7 @@ theorem palindrome_four_digit_dvd_eleven (a b : ℕ) :
 Read it like the written proof:
 
 - The statement says: for all natural numbers a and b, 11 divides 1000a + 100b + 10b + a.
-- In Lean, `11 ∣ n` is defined as "there exists c with n = 11 * c", exactly our definition of divisibility.
+- In Lean, `11 ∣ n` is defined as "there exists c with n = 11 * c", exactly the definition of divisibility used here.
 - `⟨91 * a + 10 * b, …⟩` **exhibits the witness** k = 91a + 10b.
 - `by ring` asks Lean to verify that 1000a + 100b + 10b + a really equals 11 · (91a + 10b), using the algebra of commutative rings.[^5]
 
@@ -474,7 +474,7 @@ Notice that the formal version doesn't need the digit ranges at all: it proves t
 
 - **A theorem is a statement that has been proven.** Until it's proven it's a conjecture. Lemmas and corollaries are proven too; the names only describe the role a result plays.
 - **A proof is a step-by-step argument that a statement must be true**, from definitions and known results, in a way any reader can check. Examples are evidence; only a proof makes a theorem.
-- **Start by making the claim precise.** Unpack every definition. For our theorem: "four-digit palindrome" became *abba* with 1 ≤ a ≤ 9, and "divisible by 11" became "equals 11k for an integer k".
+- **Start by making the claim precise.** Unpack every definition. For this theorem: "four-digit palindrome" became *abba* with 1 ≤ a ≤ 9, and "divisible by 11" became "equals 11k for an integer k".
 - **Quantifiers tell you what to do.** "For all" means argue about an arbitrary object. "There exists" means produce a witness. One counterexample disproves a "for all".
 - **Find the idea, then write it carefully.** *abba* = 1001a + 110b = 11(91a + 10b). That one observation is the whole proof; the rest is presentation.
 - **The same theorem has many proofs.** Direct, exhaustive, by divisibility rule, modular, by contradiction. Each teaches a technique, and the best one explains *why*.

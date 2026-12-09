@@ -1,6 +1,6 @@
 ---
 title: "Putting a Load Balancer in Front of the Kubernetes API Server"
-date: 2026-12-08
+date: 2026-12-09
 draft: true
 description: "How to make the Kubernetes control plane highly available with a load balancer in front of kube-apiserver: the controlPlaneEndpoint, TCP passthrough vs TLS termination, health checks, HAProxy plus keepalived, kube-vip, cloud load balancers, and the pitfalls (port clashes, certificate SANs, the kube-vip super-admin.conf workaround)."
 summary: "Three control plane nodes give you nothing if every kubeconfig points at just one of them. Here is how to put a stable, health-checked address in front of kube-apiserver with HAProxy and keepalived, kube-vip, or a cloud load balancer."
@@ -8,7 +8,7 @@ tags: ["kubernetes", "kubeadm", "high availability", "haproxy", "keepalived", "k
 categories: ["Programming"]
 ---
 
-In [Deploy a Kubernetes Cluster with kubeadm]({{< relref "20261122_deploy-kubernetes-cluster-with-kubeadm.md" >}}) I insisted on setting `controlPlaneEndpoint` to a DNS name, even for a single control plane node. This post is the payoff: turning that name into a **load-balanced, highly available address** in front of several API servers.
+[Deploy a Kubernetes Cluster with kubeadm]({{< relref "20261122_deploy-kubernetes-cluster-with-kubeadm.md" >}}) insisted on setting `controlPlaneEndpoint` to a DNS name, even for a single control plane node. This post is the payoff: turning that name into a **load-balanced, highly available address** in front of several API servers.
 
 ## Why the API server needs a load balancer
 
@@ -105,7 +105,7 @@ HAProxy runs on the same nodes as kube-apiserver, and kube-apiserver already lis
 - **Different port**: HAProxy listens on `8443`, and `controlPlaneEndpoint` is `k8s-api.lab.internal:8443`. Simple, and what the kubeadm guide's templates assume.[^4]
 - **Same port, bound only to the VIP**: set the API server's `bind-address` to the node IP and HAProxy to `10.0.0.100:6443`. Needs `net.ipv4.ip_nonlocal_bind=1` so HAProxy can bind the VIP on backup nodes that don't currently hold it.
 
-I'll use port 8443.
+The examples use port 8443.
 
 ### haproxy.cfg
 
@@ -323,7 +323,7 @@ sudo kubeadm join k8s-api.lab.internal:8443 --token ... \
 
 ## Adding a load balancer to an existing cluster
 
-If you built the cluster with a DNS name as `controlPlaneEndpoint` (as in my kubeadm post), this is easy: build the load balancer, repoint the name at it, and add more control plane nodes with `kubeadm join --control-plane`. Nothing else changes.
+If you built the cluster with a DNS name as `controlPlaneEndpoint` (as in the kubeadm post), this is easy: build the load balancer, repoint the name at it, and add more control plane nodes with `kubeadm join --control-plane`. Nothing else changes.
 
 If the endpoint is a node's IP address, it's much more work, because that address is baked into the API server certificate, every kubeconfig on every node, the `kubeadm-config` and `cluster-info` ConfigMaps, and the kube-proxy ConfigMap. You need to add the new address to the certificate SANs, regenerate the API server certificate, update all of those, and restart the kubelets. It's doable, but it's the strongest argument for always setting `controlPlaneEndpoint` to a name from day one.
 

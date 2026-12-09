@@ -1,6 +1,6 @@
 ---
 title: "Kustomize Patches: Changing Manifests Without Copying Them"
-date: 2026-12-07
+date: 2026-12-09
 draft: false
 description: "How Kustomize patches work: strategic merge patches, JSON patches, targeting many resources at once, deleting things, and the pitfalls that silently produce the wrong YAML."
 summary: "A practical guide to Kustomize patches: the two patch formats, when to use which, how to target resources, how to delete fields and objects, and the traps that bite in real overlays."
@@ -39,7 +39,7 @@ resources:
   - worker.yaml
 ```
 
-The Deployment we'll be patching has two containers, an app and a log shipper:
+The Deployment being patched has two containers, an app and a log shipper:
 
 ```yaml
 # base/deployment.yaml
@@ -71,7 +71,7 @@ spec:
           image: fluent/fluent-bit:3.1
 ```
 
-`worker.yaml` is a second, smaller Deployment named `worker` (label `app: worker`) whose single container starts with `args: ["--queue=default", "--concurrency=4"]`. The Service is a plain one pointing at port 8080 and won't matter until we delete it.
+`worker.yaml` is a second, smaller Deployment named `worker` (label `app: worker`) whose single container starts with `args: ["--queue=default", "--concurrency=4"]`. The Service is a plain one pointing at port 8080 and won't matter until it is deleted.
 
 You can render any directory with `kubectl kustomize <dir>` (or `kustomize build <dir>`) and apply it with `kubectl apply -k <dir>`. Rendering first and reading the output is the single best habit you can have with patches.
 
@@ -370,7 +370,7 @@ Patches are the general tool, but not always the best one:
 - **Copying a value from one resource into another** (a Service name into an Ingress, a ConfigMap hash into an env var): use `replacements`.[^6]
 - **Optional features shared across overlays** (monitoring sidecars, an "enable TLS" bundle): put the patches in a `Component` and include it with `components:` from whichever overlays need it.[^7]
 
-My rule of thumb: built-in resource, structural change → strategic merge patch. Custom resource, appending to a plain list, or a single surgical removal → JSON patch. And always look at the rendered YAML before trusting it.
+A rule of thumb: built-in resource, structural change → strategic merge patch. Custom resource, appending to a plain list, or a single surgical removal → JSON patch. And always look at the rendered YAML before trusting it.
 
 ## References
 

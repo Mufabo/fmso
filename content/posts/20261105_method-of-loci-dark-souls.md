@@ -1,6 +1,6 @@
 ---
 title: "Memory Palaces, Explained With a Dark Souls Speedrun"
-date: 2026-11-05
+date: 2026-12-09
 draft: true
 description: "An introduction to mnemonics and the method of loci, what they do to memory and the brain, whether the benefits transfer to anything else, and how to build a memory palace from three minutes of a Dark Souls speedrun."
 summary: "The method of loci reliably boosts recall of lists, and six weeks of training reshapes brain networks to resemble those of memory champions. But the skill stays narrow: there's little sign it makes you smarter or protects the ageing brain. Plus: a ten-room memory palace built from the opening of a Dark Souls world record."
@@ -12,7 +12,7 @@ The people who win memory championships are not unusually intelligent, and their
 
 That technique is the method of loci, also called the memory palace. This post covers what it is, how well it works, what it does to the brain, and the question that matters most if you're thinking of practising it: does getting better at it make you better at anything else?
 
-Along the way, we'll build a memory palace out of the opening three minutes of the Dark Souls Remastered glitchless world record.
+Along the way, this post builds a memory palace out of the opening three minutes of the Dark Souls Remastered glitchless world record.
 
 ## What mnemonics are
 
@@ -25,7 +25,7 @@ A mnemonic is any technique that makes information easier to remember by attachi
 - **The major system.** Convert digits into consonant sounds, then into words, so numbers become images.
 - **The method of loci.** Place vivid images of the items along a route you know well, then walk the route in your mind to retrieve them.
 
-They share a principle. Most things we need to remember, such as lists, numbers and names, are abstract and arbitrary. Human memory is much better at images, places and stories. Mnemonics translate the first kind of information into the second.
+They share a principle. Most things people need to remember, such as lists, numbers and names, are abstract and arbitrary. Human memory is much better at images, places and stories. Mnemonics translate the first kind of information into the second.
 
 ## How the method of loci works
 
@@ -37,7 +37,7 @@ The method has three ingredients:
 
 The route does two jobs. It provides cues, because each location prompts the image you left there. And it preserves order, because you always walk the same way. That's why the method is especially good for ordered lists, such as a speech, a deck of cards or the steps of a procedure.
 
-Why does it work so well? One explanation, from Martin Dresler, whose lab has studied memory athletes for years, is that it borrows brain systems that were vital for our ancestors. Knowing where things are and how to get back to them mattered for survival; remembering a list of unrelated words did not. The method of loci routes new information through the machinery for visual and spatial memory, which is very good at its job.
+Why does it work so well? One explanation, from Martin Dresler, whose lab has studied memory athletes for years, is that it borrows brain systems that were vital for human ancestors. Knowing where things are and how to get back to them mattered for survival; remembering a list of unrelated words did not. The method of loci routes new information through the machinery for visual and spatial memory, which is very good at its job.
 
 ## Building a memory palace from a Dark Souls speedrun
 
@@ -51,13 +51,13 @@ If a five-minute virtual walk works, a game world you've spent hundreds of hours
 
 A speedrun is simply one well-defined walk through that world. Runners repeat the same path thousands of times, and the video gives you a precise reference you can rewatch to fix the order of the stops.
 
-Here's the current Dark Souls Remastered Any% Glitchless world record by m3dic, with an in-game time of 44:40. The embed stops after three minutes, which covers the opening stretch we'll use.
+Here's the current Dark Souls Remastered Any% Glitchless world record by m3dic, with an in-game time of 44:40. The embed stops after three minutes, which covers the opening stretch used here.
 
 {{< youtube id="mVoS9mI0pYM" end="180" title="Dark Souls Remastered Any% Glitchless world record by m3dic" >}}
 
 ### The route
 
-The world-record route starts with a Hunter carrying the Master Key, kills the Asylum Demon with a longsword and heads to Firelink Shrine to pick up humanity and firebombs before going down towards New Londo.[^3] From that opening, we can take ten loci:
+The world-record route starts with a Hunter carrying the Master Key, kills the Asylum Demon with a longsword and heads to Firelink Shrine to pick up humanity and firebombs before going down towards New Londo.[^3] That opening gives ten loci:
 
 | # | Locus | What's there |
 | --- | --- | --- |
@@ -128,7 +128,7 @@ The best long-term evidence comes from the ACTIVE trial, which randomised 2,832 
 - **Memory training effects on memory performance were no longer detectable.**
 - All three training groups, including memory, reported less difficulty with everyday activities than controls.
 
-A 20-year follow-up linked to Medicare records found lower dementia diagnoses after speed training with booster sessions, but not significantly after memory training (covered in more detail in my [cognitive health guide](/posts/20261101_cognitive-health-guide/)).[^11] Even Dresler doubted that loci training would do much better or worse than other cognitive training regimes at preventing decline.
+A 20-year follow-up linked to Medicare records found lower dementia diagnoses after speed training with booster sessions, but not significantly after memory training (covered in more detail in the [cognitive health guide](/posts/20261101_cognitive-health-guide/)).[^11] Even Dresler doubted that loci training would do much better or worse than other cognitive training regimes at preventing decline.
 
 ## Does it transfer?
 

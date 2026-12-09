@@ -1,6 +1,6 @@
 ---
 title: "SIT vs HIIT vs MICT: What the Best Studies Actually Show"
-date: 2026-11-04
+date: 2026-12-09
 draft: true
 description: "A look at meta-analyses and large randomised trials comparing sprint interval training, high-intensity interval training and moderate continuous cardio for fitness, fat loss, metabolic health, longevity and adherence."
 summary: "Interval training buys a modest edge in aerobic fitness and saves time. For fat loss, blood sugar, longevity and sticking with it, the best evidence shows the three approaches are far closer than the hype suggests."
@@ -32,9 +32,9 @@ The labels get used loosely, so it helps to pin them down. Studies define them r
 
 VO2max, the maximum amount of oxygen your body can use, comes up a lot below. It is the standard measure of aerobic fitness, and higher values are strongly linked with lower mortality in observational studies.
 
-## How I picked the studies
+## How the studies were picked
 
-I leaned on three kinds of evidence, in rough order of trust:
+This post leans on three kinds of evidence, in rough order of trust:
 
 1. **Meta-analyses of randomised controlled trials** that directly compare the approaches, ideally with stricter inclusion rules.
 2. **Large, long randomised trials** with hundreds of participants and hard or clinical outcomes, such as Generation 100 and SMARTEX-HF.
@@ -195,7 +195,7 @@ That split is the best argument for combining them rather than picking one: most
 The broad conclusions are solid, but the details rest on a shaky base.
 
 - **Small trials.** Most included studies had 10 to 30 people per group, and many lasted only 6 to 12 weeks.
-- **Surrogate outcomes.** VO2max, fat mass and blood markers stand in for what we actually care about: disease, disability and death. Only Generation 100 measured mortality directly.
+- **Surrogate outcomes.** VO2max, fat mass and blood markers stand in for what actually matters: disease, disability and death. Only Generation 100 measured mortality directly.
 - **Unequal comparisons.** Some trials matched HIIT and MICT for energy expended, others for time, others for neither. This alone can swing the results.
 - **Heterogeneity.** "HIIT" ranges from 10 × 1-minute efforts to 4 × 4-minute efforts, and "SIT" from 3 × 20 seconds to 6 × 30 seconds. Pooling them hides real differences.
 - **Small-study bias.** Larger, stricter studies, such as SMARTEX-HF and the Steele meta-analysis, tend to find smaller differences than the early small trials did.

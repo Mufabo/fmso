@@ -1,6 +1,6 @@
 ---
 title: "What Is the Linux Kernel?"
-date: 2026-11-23
+date: 2026-12-09
 draft: true
 description: "What the Linux kernel is and what it does: kernel space vs user space, system calls, process scheduling, memory management, drivers, filesystems and networking. Covers how Linux boots, why it's a monolithic kernel with loadable modules, how the kernel is versioned and released, what 'Linux' vs 'GNU/Linux' means, and why every container on a host shares one kernel. With a hands-on lab exploring a running kernel and building a small kernel module."
 summary: "Every program on a Linux machine, from your shell to systemd to Docker, is a guest. The host is the kernel: the one program that controls the hardware and decides who gets to use it. Here is what it does, how programs talk to it, and how to look inside a running one."
@@ -143,7 +143,7 @@ When you run `ps`, `free` or `top`, they're mostly reading files in `/proc`.
 
 ## Networking
 
-The full network stack lives in the kernel: Ethernet, IP, routing tables, TCP and UDP, the netfilter firewall (iptables/nftables), bridges, VLANs, veth pairs, VXLAN tunnels and network namespaces. A program opens a socket and calls `connect()`; the kernel does the handshake, retransmits lost packets, and manages buffers. This is why Kubernetes networking, Docker's bridge and most CNI plugins are really just configuration of kernel features. My posts on [networking basics]({{< relref "20261113_networking-basics-for-lfcs.md" >}}) and [cross-node pod networking]({{< relref "20261116_troubleshooting-cross-node-pod-networking.md" >}}) go into those.
+The full network stack lives in the kernel: Ethernet, IP, routing tables, TCP and UDP, the netfilter firewall (iptables/nftables), bridges, VLANs, veth pairs, VXLAN tunnels and network namespaces. A program opens a socket and calls `connect()`; the kernel does the handshake, retransmits lost packets, and manages buffers. This is why Kubernetes networking, Docker's bridge and most CNI plugins are really just configuration of kernel features. The posts on [networking basics]({{< relref "20261113_networking-basics-for-lfcs.md" >}}) and [cross-node pod networking]({{< relref "20261116_troubleshooting-cross-node-pod-networking.md" >}}) go into those.
 
 **eBPF** has become the kernel's way to add logic to these paths without writing a kernel module. Small, verified programs can be attached to network hooks, syscalls and tracepoints; Cilium, Falco and most modern observability tools are built on it.
 

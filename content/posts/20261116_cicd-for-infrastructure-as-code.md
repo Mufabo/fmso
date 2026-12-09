@@ -1,13 +1,13 @@
 ---
 title: "CI/CD for Infrastructure as Code: Version Control, Pipelines and Multiple Environments"
-date: 2026-11-16
+date: 2026-12-09
 draft: false
 description: "How to run Infrastructure as Code like software: structuring the Git repository, versioning modules, separating dev, staging and production, promoting changes between environments, and building a plan-review-apply pipeline with GitHub Actions, OIDC and approval gates."
 summary: "Infrastructure as Code only pays off when changes flow through version control and an automated pipeline. Here is how to lay out the repository, keep environments separate but alike, promote changes from dev to prod, and build a pipeline that applies exactly what was reviewed."
 tags: ["infrastructure as code", "ci/cd", "opentofu", "terraform", "github actions", "gitops", "devops", "platform engineering"]
 ---
 
-In the [Infrastructure as Code post]({{< relref "20261116_infrastructure-as-code" >}}) I ended with "run it from a pipeline, not a laptop" and a small diagram. This post fills that in. It covers three things that are tightly linked:
+The [Infrastructure as Code post]({{< relref "20261116_infrastructure-as-code" >}}) ended with "run it from a pipeline, not a laptop" and a small diagram. This post fills that in. It covers three things that are tightly linked:
 
 1. **Version control**: how the repository is laid out, how modules are versioned, and which branching model works for infrastructure.
 2. **Multiple environments**: how dev, staging and production stay separate but similar.

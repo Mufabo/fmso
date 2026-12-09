@@ -1,6 +1,6 @@
 ---
 title: "Generating Game Assets with GenAI: 3D Models, Music and Sound Effects"
-date: 2026-12-03
+date: 2026-12-09
 draft: false
 description: "Using generative AI for game assets in 2026: 3D models, textures, music and sound effects, what still needs manual cleanup, and the license traps."
 summary: "You can now type a sentence and get a textured 3D model, a looping battle theme or a door creak. What comes out is rarely ready to ship. Here is what the tools actually produce, what you still have to do by hand, and the license and copyright traps for each kind of asset."
@@ -45,7 +45,7 @@ Image quality in, mesh quality out. A blurry, cluttered or oddly lit reference i
 **Open weights you can run yourself:**
 
 - **TRELLIS.2** (Microsoft, December 2025) is a 4-billion-parameter image-to-3D model built on a sparse voxel representation Microsoft calls O-Voxel, producing PBR-textured meshes at resolutions up to 1536³.[^1] Code and weights are public under the MIT license, which makes it the least complicated option legally.[^2] According to the README, the code is only tested on Linux and needs an NVIDIA GPU with at least 24 GB of memory.[^3]
-- **Hunyuan3D 2.1** (Tencent, June 2025) was the first release in its family to open-source its training code along with the weights, and it adds a PBR texture model.[^4] It is good and widely integrated (ComfyUI, Blender add-ons), with one big catch: its Community License opens by stating that it does not apply in the EU, the UK or South Korea, and defines the licensed territory as worldwide excluding those three.[^5] For me here in Germany, and for anyone else in the EU, the UK or South Korea, that rules it out. Tencent's newer versions (3.0 and 3.1) are only available as a hosted service and API, without open weights.[^6]
+- **Hunyuan3D 2.1** (Tencent, June 2025) was the first release in its family to open-source its training code along with the weights, and it adds a PBR texture model.[^4] It is good and widely integrated (ComfyUI, Blender add-ons), with one big catch: its Community License opens by stating that it does not apply in the EU, the UK or South Korea, and defines the licensed territory as worldwide excluding those three.[^5] For anyone in Germany or elsewhere in the EU, the UK or South Korea, that rules it out. Tencent's newer versions (3.0 and 3.1) are only available as a hosted service and API, without open weights.[^6]
 - **Cube 3D** (Roblox, March 2025) is a 1.8B-parameter text-to-mesh model trained on 1.5 million 3D assets, released alongside Roblox's in-engine generation tools.[^7] The weights and inference code are public, but under a *research-only* RAIL license that limits use to academic and research purposes,[^8] so it is a model to tinker with, not one to build a commercial game on. In May 2026 Roblox added CubePart to the repository, which generates an object as a set of named parts.[^9]
 
 **Hosted services:**

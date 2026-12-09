@@ -1,6 +1,6 @@
 ---
 title: "DSGVO for Cloud Architects: What You Need to Know in Germany"
-date: 2026-11-20
+date: 2026-12-09
 draft: true
 description: "What a cloud architect working in Germany needs to know about the DSGVO (GDPR): the German legal layer, controller and processor roles, third-country transfers and the US question, security measures, logs and deletion, documentation, BSI C5, and the regulations that overlap with it in late 2026."
 summary: "The GDPR rarely says anything about clouds, regions or Kubernetes. But almost every requirement turns into an architecture decision. Here is how the DSGVO lands on a cloud architect's desk in Germany, and what to build so the paperwork is true."
@@ -12,11 +12,11 @@ The DSGVO (*Datenschutz-Grundverordnung*) is the German name for the GDPR. If yo
 
 The regulation itself hardly mentions technology. It doesn't say "use region `eu-central-1`" or "encrypt your etcd". Instead, it sets principles and obligations, and leaves it to you to turn them into systems. That's why so much of GDPR compliance lands on architects: the decisions about where data lives, who can reach it, how long it stays and how fast you notice a breach are architecture decisions.
 
-This post covers what I think a cloud architect in Germany needs to know: the legal layers, the roles and contracts, third-country transfers, security measures, the data lifecycle, the documents you'll contribute to, and the regulations that overlap with the GDPR in late 2026.
+This post covers what a cloud architect in Germany needs to know: the legal layers, the roles and contracts, third-country transfers, security measures, the data lifecycle, the documents you'll contribute to, and the regulations that overlap with the GDPR in late 2026.
 
-A disclaimer up front: I'm not a lawyer, and this isn't legal advice. Your data protection officer and legal team decide what's sufficient. What I can do is show how the requirements map onto architecture.
+A disclaimer up front: This isn't legal advice, and it isn't written by a lawyer. Your data protection officer and legal team decide what's sufficient. What it does is show how the requirements map onto architecture.
 
-If you work in financial services, my post on Kubernetes in regulated environments (BaFin, DORA and GDPR) goes deeper on the platform side. This post stays at the cloud architecture level and focuses on data protection.
+If you work in financial services, the post on Kubernetes in regulated environments (BaFin, DORA and GDPR) goes deeper on the platform side. This post stays at the cloud architecture level and focuses on data protection.
 
 ## The legal layers
 
@@ -73,7 +73,7 @@ Every processor needs a contract that meets Art. 28[^1]. In German it's the **AV
 
 ### Why this is an architecture topic
 
-Every managed service you add can mean another processor, another contract and possibly another transfer. Adding "just a small SaaS for error tracking" to an architecture diagram creates legal work. I find it helps to treat processors like any other dependency: list them in your architecture documentation, with their AVV status, data categories, location and sub-processors, and review new ones in the same process as new technology choices.
+Every managed service you add can mean another processor, another contract and possibly another transfer. Adding "just a small SaaS for error tracking" to an architecture diagram creates legal work. It helps to treat processors like any other dependency: list them in your architecture documentation, with their AVV status, data categories, location and sub-processors, and review new ones in the same process as new technology choices.
 
 ## Third-country transfers
 
@@ -294,7 +294,7 @@ Involve the DPO in design reviews, not in the week before go-live. A five-minute
 The GDPR is no longer the only EU digital regulation a cloud architect deals with. In late 2026, these overlap with it most:
 
 - **NIS2.** Germany's NIS2 implementation act was published on 5 December 2025 and has been in force since 6 December 2025, replacing the old BSI Act (BSIG)[^16]. It imposes cybersecurity risk management, registration and incident reporting obligations on roughly 30,000 companies, with no transition period. Many Art. 32 controls do double duty here.
-- **DORA** for financial entities, with its own requirements on ICT risk, incident reporting and third-party risk. See my post on Kubernetes in regulated environments.
+- **DORA** for financial entities, with its own requirements on ICT risk, incident reporting and third-party risk. See the post on Kubernetes in regulated environments.
 - **EU Data Act.** Applicable since 12 September 2025, it includes obligations for cloud providers to make switching between providers easier[^17]. Useful leverage for your exit strategy.
 - **AI Act.** If personal data flows into AI systems, you'll need to consider both regimes, and probably a DPIA.
 - **Digital Omnibus.** In November 2025, the Commission proposed a package of targeted GDPR amendments, including a narrower definition of personal data and changes to the cookie rules. The EDPB and EDPS adopted a joint opinion in February 2026[^18], and civil society groups report that a first Council compromise removed several of the most controversial GDPR changes[^19]. Adoption is expected around the end of 2026, with effects possibly from 2027–2028[^20]. Watch it, but don't design around proposals that may not survive.

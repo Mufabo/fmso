@@ -1,6 +1,6 @@
 ---
 title: "Running a Calibre Server as a SaaS"
-date: 2026-12-06
+date: 2026-12-09
 draft: true
 description: "Turning the calibre Content server into a hosted multi-user ebook service: tenancy models, SQLite-safe storage, Kubernetes, SSO, backups and high availability."
 summary: "calibre already ships a web server with a decent in-browser reader, per-user accounts and per-library permissions. With some care around SQLite, isolation and authentication, it becomes a small hosted service where every user gets their own library. Here is how to build it, and where it stops scaling."
@@ -903,7 +903,7 @@ If you don't need calibre's metadata model at all, standalone servers such as **
 
 ## The legal side
 
-Running this for yourself and your family is one thing. Offering it to the public means you host files other people upload, most of which are copyrighted. I'm not a lawyer, and this isn't legal advice, but these are the questions to answer before you open signups:
+Running this for yourself and your family is one thing. Offering it to the public means you host files other people upload, most of which are copyrighted. This isn't legal advice, but these are the questions to answer before you open signups:
 
 - **Hosting liability.** In the US, the DMCA safe harbor for user-uploaded content depends on having a designated agent and acting on takedown notices.[^15] In the EU, the Digital Services Act sets similar notice-and-action duties for hosting services.[^16] A strictly private library (no sharing between tenants, no public links) is a much easier position than anything that lets users share books with each other.
 - **DRM.** calibre doesn't remove DRM, and your service shouldn't help users do it. Make "DRM-free books you own" part of your terms.

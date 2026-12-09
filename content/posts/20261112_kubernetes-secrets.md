@@ -1,6 +1,6 @@
 ---
 title: "Secrets in Kubernetes"
-date: 2026-12-07
+date: 2026-12-09
 draft: false
 description: "What Kubernetes Secrets are, how they are stored and delivered to Pods, why base64 is not encryption, how to encrypt them at rest with KMS v2, how to lock down access, and when to reach for Sealed Secrets, SOPS, External Secrets Operator or the Secrets Store CSI Driver."
 summary: "A Kubernetes Secret is a convenient place to keep a password, but out of the box it is neither encrypted nor very private. Here is how Secrets actually work, where they leak, and how to make them worthy of the name."
@@ -66,7 +66,7 @@ The `type` field tells Kubernetes (and humans) what's inside, and for some types
 | `kubernetes.io/dockerconfigjson` | Registry credentials for pulling images. |
 | `kubernetes.io/basic-auth` | `username` and `password`. |
 | `kubernetes.io/ssh-auth` | An `ssh-privatekey`. |
-| `kubernetes.io/service-account-token` | Legacy long-lived service account tokens. Avoid; see my post on [service account tokens]({{< relref "20261107_kubernetes-service-account-tokens.md" >}}). |
+| `kubernetes.io/service-account-token` | Legacy long-lived service account tokens. Avoid; see the post on [service account tokens]({{< relref "20261107_kubernetes-service-account-tokens.md" >}}). |
 | `bootstrap.kubernetes.io/token` | Node bootstrap tokens, used by kubeadm. |
 
 You can also invent your own type. Convention is to prefix it with a domain you own, for example `example.com/payment-api-key`.
@@ -157,7 +157,7 @@ Environment variables are convenient, and almost every framework reads them. The
 - **They spread.** Child processes inherit the whole environment. Crash reporters, debug pages and "print the config at startup" log lines love to dump it.
 - **They're readable from outside the process.** Anyone who can read `/proc/<pid>/environ` on the node, or run `kubectl exec ... env`, sees them.
 
-My rule of thumb: prefer files, and use environment variables only when the application gives you no other choice.
+A rule of thumb: prefer files, and use environment variables only when the application gives you no other choice.
 
 ### Required or optional
 
@@ -507,7 +507,7 @@ For a homelab or a small team without a secret manager, Sealed Secrets or SOPS i
 Many credentials in Kubernetes Secrets don't need to exist at all. The Kubernetes docs list alternatives to Secrets, and they mostly come down to **identity instead of passwords**:[^1]
 
 - **Workload identity for cloud access.** Instead of an AWS access key in a Secret, the Pod presents its projected service account token to the cloud provider and gets short-lived credentials back. EKS, GKE and AKS all support this, and it works for self-managed clusters too.
-- **Service account tokens for in-cluster services.** If both sides run in the cluster, the client can authenticate with a projected token with a custom audience, and the server validates it with TokenReview. (I covered this in detail in my post on [service account tokens]({{< relref "20261107_kubernetes-service-account-tokens.md" >}}).)
+- **Service account tokens for in-cluster services.** If both sides run in the cluster, the client can authenticate with a projected token with a custom audience, and the server validates it with TokenReview. (This is covered in detail in the post on [service account tokens]({{< relref "20261107_kubernetes-service-account-tokens.md" >}}).)
 - **Credential providers for image pulls.** Instead of `imagePullSecrets` with a long-lived registry password, a kubelet credential provider plugin fetches pull credentials on demand.[^10] Since v1.34 it can even use the Pod's service account token, so pull access follows the workload.
 - **Certificates from cert-manager or a custom signer** for TLS and mTLS, issued and renewed automatically.
 - **Dynamic database credentials** from Vault, created per Pod with a short TTL, so a leaked password expires on its own.

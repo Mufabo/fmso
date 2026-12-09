@@ -1,6 +1,6 @@
 ---
 title: "DNS: How the Internet Finds Anything"
-date: 2026-11-13
+date: 2026-12-09
 draft: true
 tags: ["networking", "dns", "internet", "security", "linux"]
 categories: ["networking"]
@@ -17,7 +17,7 @@ In the early ARPANET, every host's name and address lived in a single file, `HOS
 
 Paul Mockapetris designed the replacement. After early drafts in RFC 882 and 883, DNS was defined in November 1987 in **RFC 1034** (concepts) and **RFC 1035** (implementation and wire format).[^1][^2] Almost four decades later, every DNS message still uses the format from RFC 1035. Later extensions like EDNS(0) and DNSSEC were built to stay compatible with it.
 
-Your system still has a descendant of `HOSTS.TXT`: `/etc/hosts` on Linux and macOS, `C:\Windows\System32\drivers\etc\hosts` on Windows. It's usually checked before DNS, though as we'll see in the Linux section, not by every tool.
+Your system still has a descendant of `HOSTS.TXT`: `/etc/hosts` on Linux and macOS, `C:\Windows\System32\drivers\etc\hosts` on Windows. It's usually checked before DNS, though, as the Linux section shows, not by every tool.
 
 ## The namespace is a tree
 
@@ -149,7 +149,7 @@ There's an old sysadmin joke: *It's not DNS. There's no way it's DNS. It was DNS
 
 **Attacks on DNS providers.** In October 2016, the Mirai botnet, made up of hacked cameras and routers, flooded the managed DNS provider Dyn. Sites that used Dyn as their only DNS provider, including Twitter, Reddit, and Netflix, were unreachable for large parts of the US for hours.[^13] Many companies have since added a second DNS provider.
 
-**Self-inflicted outages.** In my [BGP post](/posts/20261110_bgp-the-protocol-holding-the-internet-together/), the October 2021 Facebook outage came up. Facebook's own DNS servers withdrew their BGP routes when they lost contact with the data centres. The DNS records were fine, but nobody could reach the servers holding them, so Facebook, Instagram, and WhatsApp simply disappeared.[^14]
+**Self-inflicted outages.** In the [BGP post](/posts/20261110_bgp-the-protocol-holding-the-internet-together/), the October 2021 Facebook outage came up. Facebook's own DNS servers withdrew their BGP routes when they lost contact with the data centres. The DNS records were fine, but nobody could reach the servers holding them, so Facebook, Instagram, and WhatsApp simply disappeared.[^14]
 
 **Everyday mistakes.** Expired domains, typos in records, forgotten delegations, and a `CNAME` pointing to a deleted cloud resource (which an attacker can then claim, a "subdomain takeover").
 
@@ -302,7 +302,7 @@ This isn't a bug. The two tools answer different questions:
 | Question | Tool |
 |----------|------|
 | What does a DNS server say about this name? | `dig`, `dig @server` |
-| What will my applications get for this name? | `getent hosts`, `getent ahosts` |
+| What will applications get for this name? | `getent hosts`, `getent ahosts` |
 | What does systemd-resolved return, and from which interface? | `resolvectl query` |
 
 The classic symptom is "`dig` works but `curl` doesn't" (or the reverse). Usually it's one of these: a stale `/etc/hosts` entry, a VPN that only installed its DNS servers on one interface in resolved, or a short name that only works with the search list. Check with `getent` and `resolvectl` before blaming the DNS server.

@@ -1,6 +1,6 @@
 ---
 title: "Why CAP_SYS_TIME Is a Dangerous Capability"
-date: 2026-12-06
+date: 2026-12-09
 draft: true
 description: "CAP_SYS_TIME looks like the most harmless Linux capability: it only sets the clock. But the wall clock is not namespaced, so a container holding it changes the time for the whole host, and time underpins TLS, tokens, Kerberos, TOTP, logs, cron, leases and databases. What the capability allows, what breaks when the clock moves, a real 2026 CVE, and how to keep it out of your cluster."
 summary: "Setting the clock sounds harmless. It isn't: the real-time clock is one of the few things in Linux that no namespace isolates, and almost every security mechanism you rely on quietly assumes the clock is honest. Here is why CAP_SYS_TIME belongs on the same list as SYS_ADMIN and NET_ADMIN."
@@ -239,7 +239,7 @@ curl -sSI https://kubernetes.io | head -1
 # curl: (60) SSL certificate problem: certificate has expired
 ```
 
-One flag on one container, and TLS is broken for the entire host. Notice we didn't need to disable seccomp: the default profile allows the clock syscalls as soon as the capability is present.
+One flag on one container, and TLS is broken for the entire host. Notice that seccomp didn't need to be disabled: the default profile allows the clock syscalls as soon as the capability is present.
 
 Put it back:
 

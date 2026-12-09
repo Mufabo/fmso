@@ -1,6 +1,6 @@
 ---
 title: "Version Control on Autopilot: semantic-release and Renovate"
-date: 2026-11-21
+date: 2026-12-09
 draft: true
 description: "How to automate versioning, changelogs and releases with semantic-release and Conventional Commits, keep dependencies current with Renovate, and make the two work together so dependency updates turn into the right releases without anyone touching a version number."
 summary: "Two bots, one loop: semantic-release turns commit messages into version numbers, changelogs and published releases, and Renovate keeps every dependency up to date with pull requests that speak the same commit language. Here is how to set up both and make them cooperate."
@@ -8,7 +8,7 @@ tags: ["semantic-release", "renovate", "conventional commits", "semver", "git", 
 categories: ["Programming"]
 ---
 
-In the [CI/CD for Infrastructure as Code post]({{< relref "20261116_cicd-for-infrastructure-as-code" >}}) I said modules should be released with semantic versions and that "dependency bots such as Renovate can open those bump PRs automatically". This post covers both halves of that sentence:
+The [CI/CD for Infrastructure as Code post]({{< relref "20261116_cicd-for-infrastructure-as-code" >}}) said modules should be released with semantic versions and that "dependency bots such as Renovate can open those bump PRs automatically". This post covers both halves of that sentence:
 
 1. **semantic-release** decides the next version number from your commit history, writes the changelog, tags the release and publishes it.
 2. **Renovate** watches every dependency you have (npm packages, container images, Helm charts, Terraform modules, GitHub Actions…) and opens a pull request whenever there's something newer.
@@ -203,7 +203,7 @@ Compared with GitHub's Dependabot, Renovate supports more ecosystems and platfor
 
 ### A sensible starting config
 
-Renovate's onboarding PR adds a `renovate.json` that extends `config:recommended`, the preset meant for most users regardless of language.[^9] For a project you care about, I'd start a step further, at `config:best-practices`, which adds the maintainers' best practices on top: pinning Docker image digests, treating packages without a release for a year as abandoned, weekly lock file maintenance and more.[^9]
+Renovate's onboarding PR adds a `renovate.json` that extends `config:recommended`, the preset meant for most users regardless of language.[^9] For a project you care about, it's worth starting a step further, at `config:best-practices`, which adds the maintainers' best practices on top: pinning Docker image digests, treating packages without a release for a year as abandoned, weekly lock file maintenance and more.[^9]
 
 ```json5
 // renovate.json5
@@ -260,7 +260,7 @@ You can check that Renovate understood your intent: the PR body says "Automerge:
 
 Automatically pulling in the newest version of everything has an obvious downside: if a maintainer account is compromised and a malicious version is published, you get it within the hour. Renovate's answer is `minimumReleaseAge`, a "dependency cooldown" that holds an update back until the release is a certain age; the point is to reduce supply-chain risk, not to slow things down. With 14 days, for example, security researchers and automated scanners get time to catch malicious releases first.[^13]
 
-After the wave of npm supply-chain attacks in 2025, the Renovate maintainers made a 3-day minimum release age the default for npm packages in `config:best-practices`, starting with Renovate 42.[^14] For anything you automerge, I'd go longer:
+After the wave of npm supply-chain attacks in 2025, the Renovate maintainers made a 3-day minimum release age the default for npm packages in `config:best-practices`, starting with Renovate 42.[^14] For anything you automerge, go longer:
 
 ```json5
 {

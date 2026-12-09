@@ -1,6 +1,6 @@
 ---
 title: "Container Storage Drivers: How overlay2 Turns Image Layers into a Filesystem"
-date: 2026-11-22
+date: 2026-12-09
 draft: true
 description: "What a container storage driver does, how overlay2 and the kernel's OverlayFS stack read-only image layers under a thin writable layer, copy-up and whiteouts, the other drivers (btrfs, zfs, vfs, fuse-overlayfs, and the removed aufs and devicemapper), containerd snapshotters and Docker 29's switch to the containerd image store. With a hands-on lab that builds an overlay mount by hand."
 summary: "Fifty containers from a 1 GB image don't use 50 GB of disk. The storage driver is why: it stacks shared, read-only image layers under a thin writable layer per container. Here is how overlay2 does it, what copy-up and whiteouts are, and why your database belongs in a volume."
@@ -12,7 +12,7 @@ Start 50 containers from the same 1 GB image and check your disk: you haven't us
 
 The part of the container runtime that pulls this off is the **storage driver** (Docker's term) or **snapshotter** (containerd's term). This post explains what it does, how the default one, overlay2, works on top of the kernel's OverlayFS, what the alternatives are, and what it all means for how you build images and where you put data.
 
-If you've read my post on [Linux storage, block devices and LVM]({{< relref "20261122_linux-storage-block-devices-filesystems-lvm.md" >}}), this sits one layer up: everything here happens *on top of* an ordinary file system like ext4 or XFS.
+If you've read the post on [Linux storage, block devices and LVM]({{< relref "20261122_linux-storage-block-devices-filesystems-lvm.md" >}}), this sits one layer up: everything here happens *on top of* an ordinary file system like ext4 or XFS.
 
 ## What a storage driver does
 

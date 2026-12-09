@@ -1,6 +1,6 @@
 ---
 title: "Turning Pre-Rendered Game Backgrounds into 3D Scenes with AI"
-date: 2026-11-11
+date: 2026-12-09
 draft: true
 description: "How to automatically turn the pre-rendered backgrounds of games like Onimusha: Warlords and Final Fantasy IX into 3D models with AI: depth and geometry estimation (Depth Anything 3, MoGe-2), single-image Gaussian splatting (Apple SHARP), generative world models (World Labs Marble, HunyuanWorld) and object reconstruction (SAM 3D), plus a practical pipeline and its limits."
 summary: "Games like Onimusha: Warlords and Final Fantasy IX hide their worlds inside flat, pre-rendered images. In 2026, a handful of open AI models can lift those images back into 3D: depth maps, point clouds, Gaussian splats and even full meshes. Here's how the pieces fit together, what a practical automatic pipeline looks like, and where it still falls apart."
@@ -8,7 +8,7 @@ tags: ["gamedev", "ai", "3d", "gaussian splatting", "depth estimation", "final f
 categories: ["Programming"]
 ---
 
-Final Fantasy IX's Alexandria, the Mist-covered towns, Onimusha's burning castle corridors: for many of us these places feel like real, solid spaces. They aren't. Each screen is a single image, rendered once on an expensive workstation in the late 1990s, with a few real-time 3D characters walking on top.
+Final Fantasy IX's Alexandria, the Mist-covered towns, Onimusha's burning castle corridors: for many players these places feel like real, solid spaces. They aren't. Each screen is a single image, rendered once on an expensive workstation in the late 1990s, with a few real-time 3D characters walking on top.
 
 For decades, that was the end of the story. You could upscale the images, but you couldn't walk *into* them. In 2026 that's changed. A new generation of AI models can take one flat image and estimate the 3D scene behind it, sometimes in under a second. This post looks at how to use them to turn pre-rendered backgrounds into 3D models, automatically, and what you realistically get out the other end.
 
@@ -22,7 +22,7 @@ The hard part was making the 3D characters fit into a 2D picture. The PlayStatio
 - **A walkmesh**, a simple set of triangles describing where characters can walk. FF7's field format stores the walkmesh triangles in their own section too[^3].
 - **Layers**, so a character can walk *behind* a pillar. FF7's backgrounds are split into several layers, with lower layers covered by higher ones[^3].
 
-That's worth remembering, because it means we're not starting from nothing. The game already knows where the camera was and roughly where the floor is. The AI only has to fill in everything else.
+That's worth remembering, because it means the work doesn't start from nothing. The game already knows where the camera was and roughly where the floor is. The AI only has to fill in everything else.
 
 ## Why do this at all?
 
@@ -36,7 +36,7 @@ The obvious use is remakes and fan projects: free camera, VR walkthroughs, new l
 
 Fans have been feeding these backgrounds through neural networks since 2019. The **Moguri Mod** for Final Fantasy IX is the best-known example: it upscales the field backgrounds with ESRGAN and, since version 9.0, Stable Diffusion, aiming to make them sharper and less noisy while respecting the original art[^9]. Version 9.0 re-rendered every background with Stable Diffusion's help, mixed with the earlier result, and fully reworked the battle backgrounds[^10]. Resident Evil got the same treatment, with modders combining AI tools with thousands of manual edits[^11].
 
-Upscaling is step one of our pipeline too. Every 3D method below works better with a clean, high-resolution input than with a 320×240 dithered image.
+Upscaling is step one of this pipeline too. Every 3D method below works better with a clean, high-resolution input than with a 320×240 dithered image.
 
 ## The AI building blocks
 
@@ -52,7 +52,7 @@ A depth map alone gives you a **2.5D relief**: displace a grid of vertices by de
 
 Depth isn't enough to build real geometry. To turn a depth map into 3D points, you also need the camera's field of view, and guessing that from one image is hard[^16]. Microsoft's **MoGe** sidesteps the problem by predicting a 3D point for every pixel directly, and deriving the depth map and focal length from that[^17]. **MoGe-2** adds metric scale, sharper detail and normal maps, all from one forward pass[^18]. It also masks out regions with no defined geometry, such as sky[^19].
 
-For our use case MoGe-2 is the workhorse: one image in, a point cloud, a normal map and a camera estimate out.
+For this use case MoGe-2 is the workhorse: one image in, a point cloud, a normal map and a camera estimate out.
 
 ### 3. Single-image Gaussian splats: Apple SHARP
 
@@ -68,11 +68,11 @@ The last family doesn't just lift what's visible; it *invents* what isn't.
 - **HunyuanWorld 1.0** from Tencent is a source-available alternative. Image-to-world is a two-step process: it first generates a 360° panorama from your image, then builds a layered 3D mesh world from that panorama[^25]. Note that its license is more "source available" than truly open, with use restrictions[^26].
 - **SAM 3D Objects** from Meta reconstructs individual objects (geometry, texture and layout) from a single image and a mask, including the hidden back sides[^27]. It's released under the SAM license, so check the terms before commercial use[^28].
 
-World Labs' own **IMAGE-BLASTER** toolkit shows how these combine: it uses Marble for the environment, cuts dynamic objects out of the image, turns them into separate meshes with Hunyuan 3D, and cleans up the remaining background with image-editing models, all orchestrated through Claude Code skills[^29]. That's close to what we want for game backgrounds.
+World Labs' own **IMAGE-BLASTER** toolkit shows how these combine: it uses Marble for the environment, cuts dynamic objects out of the image, turns them into separate meshes with Hunyuan 3D, and cleans up the remaining background with image-editing models, all orchestrated through Claude Code skills[^29]. That's close to what game backgrounds need.
 
 ## A practical automatic pipeline
 
-Here's how I'd put it together for a fixed-camera game like Onimusha or FF9. Everything except step 7 can run unattended over a whole folder of backgrounds.
+Here's one way to put it together for a fixed-camera game like Onimusha or FF9. Everything except step 7 can run unattended over a whole folder of backgrounds.
 
 **1. Extract the background and its metadata.** Pull out the background layers, plus the camera and walkmesh if the game's format is documented. FF7's field format is well documented[^3], and FF9's PC version has a mature modding tool, Hades Workshop, that can read and rewrite field data[^30]. Even if you can't decode the camera, the background images alone are enough to start.
 

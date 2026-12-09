@@ -1,6 +1,6 @@
 ---
 title: "Isometric Exercise: How to Program It and What It Actually Does"
-date: 2026-11-25
+date: 2026-12-09
 draft: false
 description: "What randomised trials and meta-analyses show about isometric exercise for blood pressure, strength, muscle size and tendons, and how to turn the study protocols into a weekly routine."
 summary: "Four 2-minute wall squats, three times a week, lowered blood pressure more than any other type of exercise in a 270-trial meta-analysis. A research-backed look at isometric training: the protocols, the effects, the limits and the safety questions."
@@ -31,7 +31,7 @@ The three exercises that dominate the research are:
 
 Many popular exercises contain isometric work without being isometric exercises.
 
-- **Planks** are genuine isometric holds: the whole body stays still. They raise blood pressure during the hold much as wall sits do, but I'm not aware of any trial testing plank training for resting blood pressure.[^1]
+- **Planks** are genuine isometric holds: the whole body stays still. They raise blood pressure during the hold much as wall sits do, but no trial appears to have tested plank training for resting blood pressure.[^1]
 - **Carries** (farmer's, suitcase, overhead) come closest among the moving exercises. Your grip, upper back, shoulders and trunk hold a fixed position under load. But your legs are walking, so the exercise as a whole is dynamic. Coaches often call them "loaded isometrics" for the trunk and grip.
 - **Crawls** (bear crawl, leopard crawl) are a form of walking on all fours. The isometric part is the trunk, which has to resist sagging and twisting while the arms and legs move.
 - **Get-ups** move the whole body from lying to standing and back. The main isometric element is the arm holding the weight, with the elbow locked and the shoulder stabilising the load overhead.
@@ -85,7 +85,7 @@ So home training can work, but the effect seems to depend on actually hitting th
 - The group that stopped drifted back to control levels within 4 weeks.
 - No reduced-frequency group kept a significant diastolic reduction.
 
-The maintenance phase lasted only 4 weeks, so we do not know how long a once-a-week habit holds the effect. The practical reading: the benefit needs ongoing training, three sessions a week is best, and one or two is much better than none.
+The maintenance phase lasted only 4 weeks, so it is unknown how long a once-a-week habit holds the effect. The practical reading: the benefit needs ongoing training, three sessions a week is best, and one or two is much better than none.
 
 ### Why might it work?
 

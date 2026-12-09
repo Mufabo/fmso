@@ -1,6 +1,6 @@
 ---
 title: "How to Self-Study a Math Degree"
-date: 2026-11-16
+date: 2026-12-09
 draft: true
 description: "A practical plan for working through the equivalent of an undergraduate mathematics degree on your own: what a math degree actually contains, two curricula you can follow (OSSU and a textbook path), how many hours it really takes, how to study proof-based maths without a teacher, and how to turn it into a real credential if you want one."
 summary: "Everything in an undergraduate maths degree is available for free online: lectures, problem sets, even whole textbooks. What's missing is structure, feedback and a deadline. This post lays out what a degree covers, two concrete curricula, an honest hours estimate, study habits that work for proof-based maths, and part-time distance degrees for when you want the paper too."
@@ -139,7 +139,7 @@ That's a long time, which is the main argument for having a clear plan. It also 
 | 5 | Statistics, complex analysis, topology |
 | 6 | Depth electives in your chosen area, plus a capstone project |
 
-Notice that proofs come **first**, before calculus. Most curricula put them later because schools teach computation first, but if you're self-studying there's no reason to wait. Being comfortable with proofs early makes every later course easier, including calculus. (If you want a gentle start, my earlier post on mathematical proofs is built around a single example: why every four-digit palindrome is divisible by 11.)
+Notice that proofs come **first**, before calculus. Most curricula put them later because schools teach computation first, but if you're self-studying there's no reason to wait. Being comfortable with proofs early makes every later course easier, including calculus. (If you want a gentle start, the earlier post on mathematical proofs is built around a single example: why every four-digit palindrome is divisible by 11.)
 
 ## How to study proof-based maths alone
 

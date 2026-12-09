@@ -1,6 +1,6 @@
 ---
 title: "Communication Protocols: IP, ICMP, UDP, TCP, and HTTP"
-date: 2026-11-21
+date: 2026-12-09
 draft: true
 tags: ["networking", "tcp", "udp", "icmp", "http", "quic", "linux", "internet"]
 categories: ["networking"]
@@ -11,7 +11,7 @@ When you run `curl https://example.com`, at least five protocols cooperate to ge
 
 Each of these protocols does one job and leans on the one below it. Once you see that split, a lot of networking stops feeling like magic: why `ping` works but the website doesn't, why video calls use UDP, why HTTP/3 left TCP behind.
 
-This post goes through the main ones from the bottom up. It fits between my [networking basics post](/posts/20261113_networking-basics-for-lfcs/), which covers addressing and routing, and the [DNS post](/posts/20261113_dns-how-the-internet-finds-anything/), which covers name resolution.
+This post goes through the main ones from the bottom up. It fits between the [networking basics post](/posts/20261113_networking-basics-for-lfcs/), which covers addressing and routing, and the [DNS post](/posts/20261113_dns-how-the-internet-finds-anything/), which covers name resolution.
 
 ## The stack: one job per layer
 
@@ -52,7 +52,7 @@ It makes almost no promises. Packets can be lost, duplicated, delivered out of o
 A few IP header fields matter for the rest of this post:
 
 - **Source and destination address.** Where it came from and where it's going.
-- **TTL** (IPv4) or **Hop Limit** (IPv6). A counter that every router decrements by one. When it hits zero, the packet is dropped. This stops packets from looping forever, and as we'll see, it's also how `traceroute` works.
+- **TTL** (IPv4) or **Hop Limit** (IPv6). A counter that every router decrements by one. When it hits zero, the packet is dropped. This stops packets from looping forever, and it's also how `traceroute` works.
 - **Protocol** (IPv4) or **Next Header** (IPv6). A number that says what's inside: `1` for ICMP, `6` for TCP, `17` for UDP, `58` for ICMPv6.[^3] This is how the receiving kernel knows which code should handle the payload.
 - **Don't Fragment (DF) flag** (IPv4). Tells routers not to split a packet that's too big for the next link. IPv6 routers never fragment at all.
 
@@ -190,7 +190,7 @@ sudo tcpdump -ni lo 'icmp or udp port 9998' &
 echo hi | nc -u -w1 127.0.0.1 9998
 ```
 
-That last example shows a nice detail: when a UDP packet hits a closed port, the kernel answers with **ICMP Destination Unreachable, code 3 (port unreachable)**. TCP handles the same case differently, as we'll see next.
+That last example shows a nice detail: when a UDP packet hits a closed port, the kernel answers with **ICMP Destination Unreachable, code 3 (port unreachable)**. TCP handles the same case differently, as the next section shows.
 
 ## TCP: a reliable stream over an unreliable network
 
@@ -327,7 +327,7 @@ Strictly speaking, TLS isn't part of the four-layer picture, but almost all real
 - **Integrity**: nobody can change it without being detected
 - **Authentication**: the server proves its identity with a certificate (and the client can too, with mutual TLS)
 
-TLS 1.3, defined in RFC 8446, cut the handshake to a single round trip, removed old and weak algorithms, and encrypts more of the handshake itself.[^18] So a fresh HTTPS connection over TCP costs one round trip for TCP and one for TLS before the first HTTP byte can be sent. Certificate management in Kubernetes is covered in my [cert-manager post](/posts/20261120_intro-to-cert-manager-on-kubernetes/).
+TLS 1.3, defined in RFC 8446, cut the handshake to a single round trip, removed old and weak algorithms, and encrypts more of the handshake itself.[^18] So a fresh HTTPS connection over TCP costs one round trip for TCP and one for TLS before the first HTTP byte can be sent. Certificate management in Kubernetes is covered in the [cert-manager post](/posts/20261120_intro-to-cert-manager-on-kubernetes/).
 
 ## HTTP: the language of the web
 
@@ -413,7 +413,7 @@ Each request stands on its own. The server isn't required to remember anything b
 - **Connection IDs instead of the 4-tuple.** When your phone switches from Wi-Fi to mobile data, your IP changes. A TCP connection would break. A QUIC connection keeps going.
 - **Encrypted transport headers.** Middleboxes can't see or meddle with most of the transport state, which also means they can't "ossify" the protocol by depending on details of it.
 
-Why build on UDP instead of making a new IP protocol number? Because the internet is full of firewalls and NAT devices that only pass TCP and UDP. A new protocol number would never get through. UDP is the escape hatch, which brings us back to the point from earlier: UDP's simplicity is what makes it useful to build on.
+Why build on UDP instead of making a new IP protocol number? Because the internet is full of firewalls and NAT devices that only pass TCP and UDP. A new protocol number would never get through. UDP is the escape hatch, which leads back to the point from earlier: UDP's simplicity is what makes it useful to build on.
 
 Servers advertise HTTP/3 with an `Alt-Svc` header (or a DNS `HTTPS` record), so browsers usually start on HTTP/2 and switch once they know HTTP/3 is available. If UDP 443 is blocked, they quietly fall back.
 

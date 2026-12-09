@@ -1,6 +1,6 @@
 ---
 title: "The Twelve-Factor App: Fifteen Years On"
-date: 2026-11-14
+date: 2026-12-09
 draft: true
 description: "A practical walk through the twelve factors for building cloud-native applications: what each one means, how it maps to containers and Kubernetes today, where it has aged, and what the open source revival of the methodology is trying to fix."
 summary: "Written in 2011 by Heroku's co-founder, the Twelve-Factor App is still the checklist cloud-native services are quietly judged against. Here is what each factor means, how it looks on Kubernetes, and where it shows its age."
@@ -222,10 +222,10 @@ Yes. It's short (you can read the whole thing in half an hour), and most of it d
 
 Treat it as a set of questions rather than a checklist:
 
-- Can I build this exact artifact again from a commit?
-- Can I run the same artifact in every environment, changing only config?
+- Can you build this exact artifact again from a commit?
+- Can you run the same artifact in every environment, changing only config?
 - Can the platform kill any instance at any time without losing data?
-- Can I scale by adding instances?
+- Can you scale by adding instances?
 - Does the platform get everything it needs (logs, health, signals) through a few well-defined channels?
 
 If the answer to all five is yes, you have the substance of a twelve-factor app, whether or not you followed every line of the 2011 text.

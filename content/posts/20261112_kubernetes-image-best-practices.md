@@ -1,6 +1,6 @@
 ---
 title: "Best Practices When Building Images for Kubernetes Clusters"
-date: 2026-11-26
+date: 2026-12-09
 draft: false
 tags: ["kubernetes", "docker", "containers", "devops", "security", "go"]
 summary: "A practical checklist for building small, safe container images that run well on Kubernetes, from the Dockerfile to the pod spec, with examples in Go."
@@ -8,7 +8,7 @@ summary: "A practical checklist for building small, safe container images that r
 
 You build the image with Docker, but on a cluster the image is run by Kubernetes, through containerd or CRI-O, not by Docker (Kubernetes removed its built-in Docker support in 1.24[^1]). That changes what "a good image" means. The size, the build cache, and the supply chain matter exactly as much as before. But everything that a `docker run` command line would normally provide, like the user, the capabilities, the health check, the restart behaviour, and the secrets, now comes from the pod spec. The image has to be built so that it works under those settings, ideally under the strictest ones Kubernetes offers.
 
-This post collects the practices I keep coming back to, in four parts: **building the image**, **securing it**, **handling certificates**, and **running it on the cluster**. The examples use a small Go HTTP service, but the ideas carry over to any stack.
+This post collects the practices worth coming back to, in four parts: **building the image**, **securing it**, **handling certificates**, and **running it on the cluster**. The examples use a small Go HTTP service, but the ideas carry over to any stack.
 
 ## Building the image
 
@@ -83,7 +83,7 @@ coverage.out
 
 Start from official or verified images, and pick the smallest one that works. For interpreted languages that usually means a `-slim` or Alpine variant. For a static Go binary you can go much further and ship an image with no operating system userland at all.
 
-My default for Go services is `FROM scratch`. It is not really an image: `scratch` is a reserved name that tells the builder to start from nothing, so your first instruction becomes the first filesystem layer, and you can't pull it or run it[^8]. The result contains exactly what you copy in. There is no shell, no package manager, and no operating system distribution with its own package inventory to track, verify, and patch. What remains is your binary, its Go dependencies, and whatever files you copy in, such as the CA bundle. Scan the final image anyway, and check the binary's dependencies with `govulncheck` (see [Scan and lint](#scan-and-lint)).
+A good default for Go services is `FROM scratch`. It is not really an image: `scratch` is a reserved name that tells the builder to start from nothing, so your first instruction becomes the first filesystem layer, and you can't pull it or run it[^8]. The result contains exactly what you copy in. There is no shell, no package manager, and no operating system distribution with its own package inventory to track, verify, and patch. What remains is your binary, its Go dependencies, and whatever files you copy in, such as the CA bundle. Scan the final image anyway, and check the binary's dependencies with `govulncheck` (see [Scan and lint](#scan-and-lint)).
 
 The price is that you supply everything the binary quietly depends on. The Dockerfile at the top of this post already does, and each line is there for a reason:
 
@@ -97,7 +97,7 @@ The price is that you supply everything the binary quietly depends on. The Docke
 
 Distroless images are `scratch` with those gaps already filled. `gcr.io/distroless/static` adds exactly four things: CA certificates, an `/etc/passwd`, a `/tmp` directory, and timezone data[^9]. It is still only around 2 MiB[^10]. On top of that you get a `:nonroot` tag, `:debug` tags that include a BusyBox shell, and images signed with cosign[^10].
 
-I switch to it in two cases. The first is cgo: a binary that links against glibc can't run on `scratch`, and `distroless/base` adds glibc and libssl (`base-nossl` adds glibc alone)[^9]. The second is when a team would rather have someone else maintain the certificate bundle than own those extra lines.
+It is worth switching to in two cases. The first is cgo: a binary that links against glibc can't run on `scratch`, and `distroless/base` adds glibc and libssl (`base-nossl` adds glibc alone)[^9]. The second is when a team would rather have someone else maintain the certificate bundle than own those extra lines.
 
 | | `scratch` | `distroless/static` |
 |---|---|---|

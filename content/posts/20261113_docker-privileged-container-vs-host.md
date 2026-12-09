@@ -1,6 +1,6 @@
 ---
 title: "Docker: Privileged Containers vs Running Directly on the Host"
-date: 2026-11-13
+date: 2026-12-09
 draft: true
 description: "What docker run --privileged actually turns off, how close a privileged container is to a root process on the host, what isolation is left, and what to use instead."
 summary: "A privileged container looks like a container, but security-wise it is very close to running as root on the host. Here is what --privileged removes, what it leaves in place, and how to get the access you need without it."
@@ -76,7 +76,7 @@ Namespaces change what a process can *see*. Capabilities, seccomp and the LSM pr
 
 A privileged container has `CAP_SYS_ADMIN` and can access every host device, so the host's disks are visible in `/dev` and the container has the rights to mount them. From there, the host's entire filesystem is reachable and writable; the private mount namespace no longer matters, because the data behind it is right there. The same applies to kernel interfaces that are normally masked or read-only: with `/proc` and `/sys` writable and seccomp off, a privileged process can influence the host kernel in ways a confined container cannot.
 
-It isn't even necessary to work through the disk. Dropping the namespace flags — `--pid=host`, `--network=host`, and so on — hands over the host's process and network views directly, and a privileged container with `CAP_SYS_ADMIN` can enter other namespaces regardless. Security researchers have documented several reliable escape techniques for privileged containers (abusing the cgroup v1 `release_agent` mechanism is a well-known one), and the recurring conclusion is the same: `--privileged` provides far more access than any single escape even requires[^7][^8]. I'm deliberately not giving a working exploit here; the point for an operator is that these are understood, published techniques, not theoretical ones.
+It isn't even necessary to work through the disk. Dropping the namespace flags — `--pid=host`, `--network=host`, and so on — hands over the host's process and network views directly, and a privileged container with `CAP_SYS_ADMIN` can enter other namespaces regardless. Security researchers have documented several reliable escape techniques for privileged containers (abusing the cgroup v1 `release_agent` mechanism is a well-known one), and the recurring conclusion is the same: `--privileged` provides far more access than any single escape even requires[^7][^8]. A working exploit is deliberately left out here; the point for an operator is that these are understood, published techniques, not theoretical ones.
 
 The takeaway: **do not reason about a privileged container as "a container with extra permissions."** Reason about it as a root process on the host that happens to start in a chroot-like view. If you wouldn't hand the workload root on the host, don't give it `--privileged`.
 

@@ -1,12 +1,12 @@
 ---
 title: "Planning a Port: Onimusha: Warlords into Elden Ring"
-date: 2026-11-11
+date: 2026-12-09
 draft: true
 tags: ["modding", "elden-ring", "onimusha", "reverse-engineering"]
 summary: "A practical plan for bringing Onimusha: Warlords into Elden Ring's engine, borrowing the converter approach from the Morrowind port."
 ---
 
-After looking at how InfernoPlus ported Morrowind into Elden Ring[^1], I wanted to work out what it would take to do the same with **Onimusha: Warlords**. I originally sketched this with Sekiro as the target, but Elden Ring is the better first choice, for two reasons:
+After InfernoPlus ported Morrowind into Elden Ring[^1], the obvious question is what it would take to do the same with **Onimusha: Warlords**. An earlier sketch used Sekiro as the target, but Elden Ring is the better first choice, for two reasons:
 
 1. **Tooling.** Elden Ring has the most actively developed FromSoftware modding tools, including collision and navmesh support that older games lack (more on that below).
 2. **Prior art.** JortPob, the open-source Morrowind converter, already solves "generate new maps for Elden Ring from another game's data"[^2]. Its code and setup are a working reference.
@@ -22,11 +22,11 @@ So the Morrowind approach, where a program reads the old level files and writes 
 - **A converter** for everything that is 3D or data.
 - **A rebuild** of the environments as real geometry.
 
-The trick I want to try for the second part is **camera projection mapping**: recover each room's camera, build simple blockout geometry, and project the original painted background onto it from that camera. Near the original camera angle, that looks almost identical to the original game. It won't hold up from every angle, but it's a far better starting point than modelling Inabayama Castle from scratch.
+The trick to try for the second part is **camera projection mapping**: recover each room's camera, build simple blockout geometry, and project the original painted background onto it from that camera. Near the original camera angle, that looks almost identical to the original game. It won't hold up from every angle, but it's a far better starting point than modelling Inabayama Castle from scratch.
 
 ## Legal approach
 
-I'll follow the JortPob model. The mod ships no Morrowind data and requires players to own both games[^4]. For Onimusha, that means:
+This plan follows the JortPob model. The mod ships no Morrowind data and requires players to own both games[^4]. For Onimusha, that means:
 
 - Publish only the converter and original work (blockout and environment models, scripts, configs).
 - The converter reads the player's own copy of Onimusha: Warlords and builds everything else, including the projected background textures, on their machine.
@@ -46,7 +46,7 @@ I'll follow the JortPob model. The mod ships no Morrowind data and requires play
 **Onimusha side**
 
 - **The 2019 remaster on Steam**, the version that came to Windows that year[^7].
-- **A hex editor**, to identify the archive and file formats. I haven't confirmed which engine or archive format the remaster uses, so this is step one.
+- **A hex editor**, to identify the archive and file formats. Which engine or archive format the remaster uses is unconfirmed, so this is step one.
 - **Noesis**, for previewing and converting model, texture and animation formats, extended with Python plugins where formats are unknown[^8].
 - **Blender**, for blockouts, projection mapping and cleanup.
 
@@ -139,7 +139,7 @@ Run the converter over every room, connect them, populate enemies and items, and
 
 ## Next step
 
-Milestone 0. Install the remaster, open the data files in a hex editor, and find out what we are dealing with.
+Milestone 0. Install the remaster, open the data files in a hex editor, and find out what the files contain.
 
 ## References
 

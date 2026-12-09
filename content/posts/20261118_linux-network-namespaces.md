@@ -1,6 +1,6 @@
 ---
 title: "Linux Network Namespaces: Building Container Networking by Hand"
-date: 2026-11-18
+date: 2026-12-09
 draft: true
 description: "A hands-on introduction to Linux network namespaces: what they isolate, how to create them with ip netns, connecting them with veth pairs and a bridge, giving them internet access with NAT, and how Docker and Kubernetes use the same building blocks."
 summary: "Every container gets its own network stack, and that stack is just a Linux network namespace. Here is what a network namespace isolates, how to build one by hand with veth pairs, a bridge and NAT, and how to use the same knowledge to debug Docker and Kubernetes networking."
@@ -9,7 +9,7 @@ tags: ["linux", "networking", "namespaces", "containers", "docker", "kubernetes"
 
 When you run `docker run nginx`, the container gets its own `eth0`, its own IP address, its own routing table and its own `localhost`. It can listen on port 80 even though another container on the same machine is also listening on port 80. None of this is magic, and none of it is Docker. It is a Linux kernel feature called a **network namespace**, and you can build the whole thing yourself with a handful of `ip` commands.
 
-This post does exactly that. We start with an empty namespace, connect two of them with a virtual cable, put them on a virtual switch, give them internet access, and then look at how Docker and Kubernetes use the same pieces. Once you have built it by hand, container networking stops being a black box, and debugging it becomes a lot less guesswork.
+This post does exactly that. The walkthrough starts with an empty namespace, connects two of them with a virtual cable, puts them on a virtual switch, gives them internet access, and then looks at how Docker and Kubernetes use the same pieces. Once you have built it by hand, container networking stops being a black box, and debugging it becomes a lot less guesswork.
 
 You need a Linux machine (a VM is fine), root access, and the `iproute2` package, which every modern distribution ships.
 
@@ -60,7 +60,7 @@ $ sudo ip netns exec red ip link
 
 That is the entire network of `red`: a single loopback interface, and it isn't even up. No `eth0`, no routes, no way out. `ip netns exec red <command>` runs any command inside the namespace, so you can just as well start a shell there with `sudo ip netns exec red bash` and poke around. `ip route`, `ss -tlnp` and `iptables -L` will all come back empty.
 
-A useful shorthand: `ip -n red <...>` is the same as `ip netns exec red ip <...>`. I'll use it from here on.
+A useful shorthand: `ip -n red <...>` is the same as `ip netns exec red ip <...>`. The rest of the post uses it.
 
 Bring up loopback in both namespaces first, because a lot of software silently assumes `127.0.0.1` works:
 
@@ -265,7 +265,7 @@ That explains several Kubernetes behaviours that otherwise seem arbitrary:
 - A Pod has a single IP address, no matter how many containers it has.
 - A container restarting inside a Pod keeps the Pod's IP, because the namespace (held by the sandbox) survives.
 
-Setting up the namespace's interfaces is delegated to the CNI plugin. The runtime calls the plugin with the path of the new namespace, and the plugin does more or less what we did by hand: create a veth pair, move one end into the namespace, assign an IP, add routes.[^cni] Plugins differ mostly in what they do with the host end: attach it to a bridge, route to it directly, or hand it to eBPF programs.
+Setting up the namespace's interfaces is delegated to the CNI plugin. The runtime calls the plugin with the path of the new namespace, and the plugin does more or less what was done by hand above: create a veth pair, move one end into the namespace, assign an IP, add routes.[^cni] Plugins differ mostly in what they do with the host end: attach it to a bridge, route to it directly, or hand it to eBPF programs.
 
 With containerd, pod namespaces usually *are* registered under `/run/netns` with names like `cni-1a2b3c4d-...`, so on a node you can often do:
 

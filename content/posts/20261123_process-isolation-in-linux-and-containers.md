@@ -1,8 +1,8 @@
 ---
 title: "Process Isolation in Linux: What a Container Really Is"
-date: 2026-12-08
+date: 2026-12-09
 draft: true
-description: "How Linux isolates processes, from virtual memory and UIDs to namespaces, cgroups, capabilities, seccomp, LSMs and pivot_root, and how container runtimes combine them into what we call a container. Covers what a runtime does step by step, how Kubernetes maps securityContext onto these features, why containers are weaker than VMs, and the options in between (user namespaces, gVisor, Kata). With a hands-on lab that builds a container by hand."
+description: "How Linux isolates processes, from virtual memory and UIDs to namespaces, cgroups, capabilities, seccomp, LSMs and pivot_root, and how container runtimes combine them into what is called a container. Covers what a runtime does step by step, how Kubernetes maps securityContext onto these features, why containers are weaker than VMs, and the options in between (user namespaces, gVisor, Kata). With a hands-on lab that builds a container by hand."
 summary: "There is no such thing as a container in the Linux kernel. There are processes, and a handful of features that restrict what a process can see, use and do. Turn all of them on at once and you have a container. Here is what each feature does, how runtimes combine them, and where the isolation ends."
 tags: ["linux", "containers", "docker", "kubernetes", "security", "namespaces", "cgroups"]
 categories: ["Programming"]
@@ -97,7 +97,7 @@ Every resource flag you've used maps to one of these:
 | Kubernetes `limits.cpu` | `cpu.max` (CPU bandwidth quota, often called CFS quota, which is what causes throttling) |
 | Kubernetes `requests.cpu` | `cpu.weight` (relative share) |
 
-When a container exceeds `memory.max`, the kernel's OOM killer kills a process **inside that cgroup**, not some random process on the host. That's the `OOMKilled` status in Kubernetes. My post on [right-sizing resource requests]({{< relref "20261119_right-sizing-kubernetes-resource-requests.md" >}}) goes into how to pick the numbers.
+When a container exceeds `memory.max`, the kernel's OOM killer kills a process **inside that cgroup**, not some random process on the host. That's the `OOMKilled` status in Kubernetes. The post on [right-sizing resource requests]({{< relref "20261119_right-sizing-kubernetes-resource-requests.md" >}}) goes into how to pick the numbers.
 
 `pids.max` deserves a special mention: without it, a fork bomb in one container takes down the whole node.
 
@@ -175,7 +175,7 @@ None of these steps needs Docker. The lab at the end does most of them by hand w
 
 ## How Kubernetes maps onto this
 
-A **pod** is a set of containers that share some namespaces and not others. Before any app container starts, the container runtime (asked by the kubelet) creates a pod sandbox that holds the pod's **network, IPC and UTS** namespaces, plus the **user** namespace with `hostUsers: false`. Every app container joins those. With containerd the sandbox is a tiny `pause` container that just sleeps; CRI-O usually runs no process at all and keeps the namespaces alive as files under `/var/run/netns`, `/var/run/ipcns` and `/var/run/utsns`. That's why containers in a pod reach each other on `localhost` and share a hostname. Each container keeps its own **mount** namespace (its own image filesystem) and, by default, its own **PID** namespace, unless you set `shareProcessNamespace: true`. My post on [multi-container pods]({{< relref "20261117_multi-container-pods.md" >}}) shows patterns that rely on this.
+A **pod** is a set of containers that share some namespaces and not others. Before any app container starts, the container runtime (asked by the kubelet) creates a pod sandbox that holds the pod's **network, IPC and UTS** namespaces, plus the **user** namespace with `hostUsers: false`. Every app container joins those. With containerd the sandbox is a tiny `pause` container that just sleeps; CRI-O usually runs no process at all and keeps the namespaces alive as files under `/var/run/netns`, `/var/run/ipcns` and `/var/run/utsns`. That's why containers in a pod reach each other on `localhost` and share a hostname. Each container keeps its own **mount** namespace (its own image filesystem) and, by default, its own **PID** namespace, unless you set `shareProcessNamespace: true`. The post on [multi-container pods]({{< relref "20261117_multi-container-pods.md" >}}) shows patterns that rely on this.
 
 Almost every isolation setting in a pod spec is one of the features above. Most live in `securityContext`; the `host*` fields sit directly under the pod's `spec`, and `resources` belongs to each container:
 
@@ -327,7 +327,7 @@ cat /proc/self/cgroup   # 0::/ — the cgroup namespace hides the real path
 id                      # uid=0(root): still real root, see step 6
 ```
 
-(We use `chroot` here for simplicity; a real runtime uses `pivot_root` for the reasons above. A runtime also mounts a small `tmpfs` on `/dev` with the usual device nodes, such as `null`, `zero` and `urandom`. Our box has none, so we create the two we need with `mknod`, which works because we're still full root.)
+(The lab uses `chroot` here for simplicity; a real runtime uses `pivot_root` for the reasons above. A runtime also mounts a small `tmpfs` on `/dev` with the usual device nodes, such as `null`, `zero` and `urandom`. The box has none, so the lab creates the two it needs with `mknod`, which works because the shell is still full root.)
 
 ### 4. Hit the limits
 
@@ -394,7 +394,7 @@ docker run --rm alpine grep -E 'Cap(Eff|Bnd)|Seccomp|NoNewPrivs' /proc/self/stat
 capsh --decode=00000000a80425fb   # lists them by name (libcap2-bin on Debian/Ubuntu, libcap on RHEL)
 ```
 
-Our hand-made box isolates visibility and resources but not privilege: root in it could still `mount` the host disk, load a kernel module or change the clock. That's the gap capabilities, seccomp, LSMs and user namespaces close, and roughly what `--privileged` reopens.
+The hand-made box isolates visibility and resources but not privilege: root in it could still `mount` the host disk, load a kernel module or change the clock. That's the gap capabilities, seccomp, LSMs and user namespaces close, and roughly what `--privileged` reopens.
 
 ### 7. A rootless box with a user namespace
 

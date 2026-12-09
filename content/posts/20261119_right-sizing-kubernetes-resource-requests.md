@@ -1,6 +1,6 @@
 ---
 title: "How to Figure Out Resource Requests for Kubernetes Pods"
-date: 2026-11-19
+date: 2026-12-09
 draft: true
 description: "A practical method for choosing CPU and memory requests and limits for Kubernetes Pods: measure real usage, read the right percentiles, handle runtime quirks, and keep the numbers current with VPA and in-place resize."
 summary: "Most resource requests are guesses copied from another service. Here is a repeatable way to replace them with numbers based on what your containers actually use, and to keep them right as the workload changes."
@@ -18,7 +18,7 @@ This post is a practical method for setting them properly. It doesn't need speci
 4. Watch for the signs that the numbers are wrong.
 5. Revisit them regularly, ideally with help from automation.
 
-My post on the Vertical Pod Autoscaler covers how VPA automates most of this. This post is about how to do it yourself, and how to understand the numbers VPA hands you.
+The post on the Vertical Pod Autoscaler covers how VPA automates most of this. This post is about how to do it yourself, and how to understand the numbers VPA hands you.
 
 ## What requests and limits do
 

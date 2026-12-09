@@ -1,6 +1,6 @@
 ---
 title: "How to Sleep Better: What the Research Actually Says"
-date: 2026-11-07
+date: 2026-12-09
 draft: true
 tags: ["sleep", "health", "evidence"]
 summary: "A short, evidence-first guide to better sleep: what the strongest studies support, what's weaker than it sounds, and where to start."
@@ -81,7 +81,7 @@ A meta-analysis of studies on warm baths and showers found that water around 40â
 
 ### First: some waking is normal
 
-Waking briefly during the night is part of normal sleep. Most of us move through several sleep cycles each night and come close to waking between them, usually without remembering it. A meta-analysis of 65 sleep-lab and actigraphy studies of healthy people found that time awake after first falling asleep naturally increases with age, while sleep efficiency goes down.[^11] Waking at 3 am isn't a sign that something is broken. It becomes a problem when you can't get back to sleep, when it happens most nights, or when it leaves you tired during the day.
+Waking briefly during the night is part of normal sleep. Most people move through several sleep cycles each night and come close to waking between them, usually without remembering it. A meta-analysis of 65 sleep-lab and actigraphy studies of healthy people found that time awake after first falling asleep naturally increases with age, while sleep efficiency goes down.[^11] Waking at 3 am isn't a sign that something is broken. It becomes a problem when you can't get back to sleep, when it happens most nights, or when it leaves you tired during the day.
 
 ### What helps
 

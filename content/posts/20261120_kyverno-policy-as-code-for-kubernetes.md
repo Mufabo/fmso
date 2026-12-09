@@ -1,6 +1,6 @@
 ---
 title: "Kyverno: Policy as Code for Kubernetes"
-date: 2026-11-20
+date: 2026-12-09
 draft: true
 description: "What Kyverno is, how it plugs into the Kubernetes API server, and how to write validating, mutating, generating, image-verifying and deleting policies with the CEL-based policy types that replaced ClusterPolicy in Kyverno 1.20."
 summary: "Kyverno lets you write cluster rules as Kubernetes resources: reject bad Pods, fill in safe defaults, create per-namespace boilerplate, verify image signatures and clean up old objects. With Kyverno 1.20 the old ClusterPolicy API is gone, so here is the tour using the new CEL-based policy types."
@@ -8,7 +8,7 @@ tags: ["kubernetes", "kyverno", "policy as code", "admission control", "security
 categories: ["Programming"]
 ---
 
-In my [post on admission webhooks](/posts/20261117_create-your-own-kubernetes-admission-webhook/) we built `pod-guard`, a small Go service that rejects Pods without a `team` label and fills in safe defaults. It worked, but it came with a lot of work around it: TLS certificates, a highly available Deployment, idempotent JSON patches, metrics and a break-glass plan. And it only knew two rules.
+The [post on admission webhooks](/posts/20261117_create-your-own-kubernetes-admission-webhook/) built `pod-guard`, a small Go service that rejects Pods without a `team` label and fills in safe defaults. It worked, but it came with a lot of work around it: TLS certificates, a highly available Deployment, idempotent JSON patches, metrics and a break-glass plan. And it only knew two rules.
 
 **Kyverno** is the answer to "I want rules like that, but I don't want to write and run a webhook for each one". It's a policy engine for Kubernetes: you install it once, and then you write policies as ordinary Kubernetes resources. Kyverno takes care of the webhook, the certificates and the reporting.
 
@@ -59,7 +59,7 @@ Kyverno also has a `PolicyException` type to exempt specific resources from a po
                  └─────────────────────────────────────────────────────────┘
 ```
 
-What I wrote about webhooks in general still applies. Mutation runs before validation, Kyverno is in the critical path of every request it matches, and if it's down while its policies are set to fail closed, those requests are rejected. The difference is that you run *one* well-tested webhook instead of writing your own for each rule.
+What holds for webhooks in general still applies here. Mutation runs before validation, Kyverno is in the critical path of every request it matches, and if it's down while its policies are set to fail closed, those requests are rejected. The difference is that you run *one* well-tested webhook instead of writing your own for each rule.
 
 ## Installing it
 
@@ -111,12 +111,12 @@ spec:
       message: "Images must use an explicit tag other than 'latest', or a digest."
 ```
 
-If you've read my posts on [privilege escalation](/posts/20261116_preventing-privilege-escalation-in-kubernetes/) or admission webhooks, most of this will look familiar. `matchConstraints`, `variables` and `validations` with CEL `expression`s work just as they do in a native Kubernetes `ValidatingAdmissionPolicy`. Kyverno adds a few things on top:
+If you've read the posts on [privilege escalation](/posts/20261116_preventing-privilege-escalation-in-kubernetes/) or admission webhooks, most of this will look familiar. `matchConstraints`, `variables` and `validations` with CEL `expression`s work just as they do in a native Kubernetes `ValidatingAdmissionPolicy`. Kyverno adds a few things on top:
 
 - **`validationActions`** decides what happens when a check fails. `Deny` rejects the request, `Warn` lets it through with a warning, and `Audit` lets it through and only records the result in a policy report[^6]. A good rollout starts with `Audit`, looks at the reports, and switches to `Deny` once they're clean.
 - **`evaluation.background`** has Kyverno re-check resources that already exist. Admission control only sees new requests. The background scan tells you about the Pods that were running before the policy existed[^6].
 - **`autogen`** creates matching rules for Deployments, StatefulSets, Jobs and the other workload types. Without it, a Deployment with a bad Pod template is accepted, and the error only appears later, when the ReplicaSet controller tries to create the Pod. With autogen, `kubectl apply` on the Deployment fails right away, with the message where the user can see it[^6].
-- **Kyverno's CEL libraries.** Functions like `image()` parse image references, so you don't have to split strings by hand the way I did in Go. Other libraries can read other cluster resources (`resource.Get`, `resource.List`), call HTTP endpoints, read cached data from a `GlobalContextEntry`, decode X.509 certificates, and more[^7].
+- **Kyverno's CEL libraries.** Functions like `image()` parse image references, so you don't have to split strings by hand the way `pod-guard` did in Go. Other libraries can read other cluster resources (`resource.Get`, `resource.List`), call HTTP endpoints, read cached data from a `GlobalContextEntry`, decode X.509 certificates, and more[^7].
 
 The last point is the main reason to choose Kyverno over a plain `ValidatingAdmissionPolicy`. Native policies can only see the request itself and a parameter object. Kyverno policies can look things up.
 
@@ -347,7 +347,7 @@ Kubernetes now has `ValidatingAdmissionPolicy` (stable since v1.30) and `Mutatin
 | Test without a cluster | Limited | `kyverno apply`, `kyverno test` | `gator` |
 | Extra component to run | None | Yes | Yes |
 
-My rule of thumb:
+A rule of thumb:
 
 - **Simple field checks and defaults** with no lookups: use native admission policies. There's nothing extra to install, and no webhook that can go down.
 - **Anything that needs generation, image verification, cleanup, lookups or reporting:** Kyverno. If your team already writes Kubernetes YAML and some CEL, there's not much new to learn.

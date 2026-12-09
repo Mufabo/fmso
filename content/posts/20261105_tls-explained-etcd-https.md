@@ -1,6 +1,6 @@
 ---
 title: "TLS Explained: How It Works, With HTTPS and etcd as Examples"
-date: 2026-11-05
+date: 2026-12-09
 draft: true
 description: "What TLS does, the cryptography it is built from, how the TLS 1.3 handshake works step by step, and how it is used in practice: by your browser for HTTPS and by etcd to protect the heart of a Kubernetes cluster with mutual TLS."
 summary: "TLS is the protocol that puts the S in HTTPS and keeps your Kubernetes secrets safe on the wire. Here is what it actually does, how a TLS 1.3 handshake works, and how it looks in two very different settings: a browser talking to a website, and etcd talking to its clients and peers."
@@ -31,7 +31,7 @@ The third point is the one people underestimate. Encryption without authenticati
 
 What TLS does *not* do:
 
-- It doesn't hide **who** you are talking to. IP addresses are visible, and so (usually) is the hostname, as we'll see.
+- It doesn't hide **who** you are talking to. IP addresses are visible, and so (usually) is the hostname, as shown below.
 - It doesn't protect data **at rest**. etcd's data on disk is not encrypted by TLS.
 - It doesn't say anything about whether the server is **trustworthy**. A phishing site can have a perfectly valid certificate for `paypa1-login.com`.
 
@@ -82,7 +82,7 @@ A **certificate** (X.509) is a small document that says, in effect, *"this publi
 
 Certificates form a **chain**: the server's (leaf) certificate is signed by an intermediate CA, which is signed by a root CA. The client has a **trust store**, a list of root certificates it trusts in advance. Validation means building a chain from the leaf up to one of those roots and checking every signature, date and constraint along the way.
 
-Who is in the trust store is the big difference between our two examples. For HTTPS, it's the ~150 public roots shipped by your OS and browser. For etcd, it's usually exactly one CA that you created yourself.
+Who is in the trust store is the big difference between the two examples. For HTTPS, it's the ~150 public roots shipped by your OS and browser. For etcd, it's usually exactly one CA that you created yourself.
 
 ## The TLS 1.3 handshake
 

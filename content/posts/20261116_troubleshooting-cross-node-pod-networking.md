@@ -1,6 +1,6 @@
 ---
 title: "Pods Can't Reach Pods on Other Nodes: A Troubleshooting Guide"
-date: 2026-11-16
+date: 2026-12-09
 draft: true
 description: "A step-by-step method for debugging Kubernetes pod networking when Pods on the same node can talk to each other but pings to Pods on other nodes time out: CNI health, pod CIDR routes, tunnel interfaces, firewall ports for VXLAN, IP-in-IP and Geneve, kernel forwarding, and tracing packets with tcpdump."
 summary: "Same-node pod traffic works, cross-node traffic times out. That symptom rules out half the stack straight away. Here is where to look next, in order, and how to use tcpdump to find exactly where the packet disappears."
@@ -10,7 +10,7 @@ categories: ["Programming"]
 
 It's a classic: Pods on the same node can ping each other fine, but pings to Pods on any other node just time out. You'll see it on fresh kubeadm clusters, in Vagrant labs, and in cloud clusters where someone tightened a security group.
 
-The good news is that the symptom itself tells you a lot. This post walks through where to look, in the order I'd look.
+The good news is that the symptom itself tells you a lot. This post walks through where to look, in a sensible order.
 
 ## What the symptom tells you
 
@@ -63,7 +63,7 @@ First, check that each node has a different, non-overlapping range:
 kubectl get nodes -o custom-columns=NAME:.metadata.name,CIDR:.spec.podCIDR
 ```
 
-(Some CNIs, like Calico with its own IPAM, ignore `spec.podCIDR` and track blocks themselves. My post on IPAM in Kubernetes covers the details.)
+(Some CNIs, like Calico with its own IPAM, ignore `spec.podCIDR` and track blocks themselves. The post on IPAM in Kubernetes covers the details.)
 
 Then look at the routing table on a node:
 

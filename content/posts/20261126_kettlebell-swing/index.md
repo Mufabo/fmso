@@ -1,6 +1,6 @@
 ---
 title: "The Kettlebell Swing: Technique, Bell Weights, Programs and What the Studies Show"
-date: 2026-11-30
+date: 2026-12-09
 draft: false
 description: "How to do a hardstyle kettlebell swing, which bell to buy, six sample programs, and what the research on swings actually measured."
 summary: "In a six-week study of swings versus jump squats, half-squat strength rose about 10% and jump height about 20% across both groups. The study detected no difference between the groups. A practical guide to the swing: technique, common faults, bell weights, programs and the studies behind it."
@@ -17,7 +17,7 @@ This post covers how to perform the swing, what weight to start with, six sample
 
 The swing is a **hip hinge** done explosively. You push your hips back with a fairly straight back and only a little knee bend, then snap them forward to stand tall. That snap sends the bell forward and up to about chest height. Your arms don't lift the bell; they connect it to your hips.
 
-What follows is the **hardstyle** or Russian swing, as taught by StrongFirst and the RKC. The bell floats to roughly chest height. The CrossFit-style "American" swing goes overhead; it shifts work from the hips to the shoulders and upper back, so I leave it out here.
+What follows is the **hardstyle** or Russian swing, as taught by StrongFirst and the RKC. The bell floats to roughly chest height. The CrossFit-style "American" swing goes overhead; it shifts work from the hips to the shoulders and upper back, so it is left out here.
 
 The swing belongs in the deadlift family, not the squat family. Mark Wildman's demo shows this well: hips go back, shins stay nearly vertical, and the spine stays in line from the crown of the head to the tailbone.
 
@@ -183,8 +183,8 @@ Based on Pavel Tsatsouline's *Kettlebell Simple & Sinister* (revised and updated
 
 Two things are easy to blur here:
 
-- **Daily practice.** This is what you do most days. Rest as long as you need between sets so every rep stays crisp; the session is meant to leave you fresher, not wrecked. My own adaptation: rest until your breathing has calmed enough to talk in full sentences.
-- **The timed test.** 100 swings in 5 minutes. One way to pace it is to start a set every 30 seconds. It's a benchmark you test occasionally, not the daily pace. My own rule (not the book's): once I pass it comfortably with my current bell, I start practising with the next size.
+- **Daily practice.** This is what you do most days. Rest as long as you need between sets so every rep stays crisp; the session is meant to leave you fresher, not wrecked. An adaptation that is not from the book: rest until your breathing has calmed enough to talk in full sentences.
+- **The timed test.** 100 swings in 5 minutes. One way to pace it is to start a set every 30 seconds. It's a benchmark you test occasionally, not the daily pace. A rule that is not from the book: once you pass it comfortably with your current bell, start practising with the next size.
 
 The book's own load-cycling schedule is more detailed than this; read it if you want to follow the program exactly.
 
@@ -205,15 +205,15 @@ The BELL trial in older adults (more on that below) included a month of 100 swin
 
 ## What the research says
 
-The swing has been studied more than most single exercises, but almost all of the studies are small (10–40 participants) and short (one session to 12 weeks). The 2019 scoping review by Meigh and colleagues covered 99 kettlebell publications. It found that effect sizes were mostly trivial to small, and that our confidence in them is low to very low.[^14] Keep that in mind while reading the results below.
+The swing has been studied more than most single exercises, but almost all of the studies are small (10–40 participants) and short (one session to 12 weeks). The 2019 scoping review by Meigh and colleagues covered 99 kettlebell publications. It found that effect sizes were mostly trivial to small, and that confidence in them is low to very low.[^14] Keep that in mind while reading the results below.
 
 ### Strength and power
 
-- **Lake & Lauder (2012).** 21 young men; swings (12 × 30 s/30 s, twice a week, 6 weeks) or jump squats. Across both groups, half-squat strength rose about 10% and jump height about 20%. The study detected no difference between the groups. There was no untrained control group, so we can't tell how much of the gain the training itself caused.[^4]
+- **Lake & Lauder (2012).** 21 young men; swings (12 × 30 s/30 s, twice a week, 6 weeks) or jump squats. Across both groups, half-squat strength rose about 10% and jump height about 20%. The study detected no difference between the groups. There was no untrained control group, so it is impossible to tell how much of the gain the training itself caused.[^4]
 - **Otto et al. (2012).** 30 men did either weightlifting (high pulls, power cleans, back squats) or kettlebell work (swings, accelerated swings, goblet squats), twice a week for 6 weeks. Both groups improved, but squat strength rose more in the weightlifting group. Vertical jump and body composition didn't differ between groups.[^6]
 - **Santos Junior et al. (2024).** 53 trained men and women, 12 × 30 s maximal swings, twice a week for 12 weeks. Deadlift 1RM rose by about 12% in both sexes and countermovement jump by 13% in men and 7% in women. There was no control group.[^13]
 
-My take: swings are a good tool for hip power and decent for strength, especially for people who don't lift heavy. They don't replace heavy squats or deadlifts for maximal strength.
+Overall: swings are a good tool for hip power and decent for strength, especially for people who don't lift heavy. They don't replace heavy squats or deadlifts for maximal strength.
 
 ### Conditioning and heart rate
 
@@ -243,7 +243,7 @@ My take: swings are a good tool for hip power and decent for strength, especiall
   There was no randomised control group, and the lead author is a kettlebell instructor, a conflict of interest the paper declares.[^15]
 - **Chen et al. (2018).** 33 women aged 65–75 with sarcopenia. Eight weeks of kettlebell training, twice a week, increased muscle mass, grip strength and back strength compared with controls, and the gains persisted after 4 weeks of detraining.[^18]
 
-### What we don't know
+### What is not known
 
 There are no large or long-term trials. There are hardly any comparisons with a matched barbell program at equal effort. Almost nothing has been published on hypertrophy. A practical article from Dr. Muscle sums up the hypertrophy case fairly: swings build the posterior chain and conditioning, but for muscle growth you still want heavier compound lifts in the 8–12 rep range.[^19]
 

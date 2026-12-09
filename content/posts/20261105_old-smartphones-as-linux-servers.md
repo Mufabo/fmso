@@ -1,6 +1,6 @@
 ---
 title: "Turning Old Smartphones into Linux Servers"
-date: 2026-11-05
+date: 2026-12-09
 draft: true
 description: "Three ways to turn a retired Android phone into a small, low-power Linux server: Termux on stock Android, Android's built-in Linux Terminal, and replacing Android entirely with Nura (formerly postmarketOS). Includes how to choose a phone, step-by-step setup, networking, battery safety and what to run on it."
 summary: "That phone in your drawer has an eight-core ARM CPU, several gigabytes of RAM, Wi-Fi and a built-in UPS. Here is how to turn it into a real Linux server: what works on stock Android, when to replace Android with mainline Linux, and how to deal with the parts that make phones awkward servers, starting with the battery."
@@ -8,7 +8,7 @@ tags: ["linux", "homelab", "android", "postmarketos", "nura", "termux", "self-ho
 categories: ["Programming"]
 ---
 
-Most of us have at least one old phone in a drawer. A flagship from 2018 or 2019 has an eight-core 64-bit ARM CPU, 4 to 8 GB of RAM, fast flash storage, Wi-Fi, Bluetooth, a camera, a screen, and a battery that doubles as an uninterruptible power supply. It idles at a watt or two. As a computer, it is more capable than a Raspberry Pi 4, and it's free because you already own it.
+Most people have at least one old phone in a drawer. A flagship from 2018 or 2019 has an eight-core 64-bit ARM CPU, 4 to 8 GB of RAM, fast flash storage, Wi-Fi, Bluetooth, a camera, a screen, and a battery that doubles as an uninterruptible power supply. It idles at a watt or two. As a computer, it is more capable than a Raspberry Pi 4, and it's free because you already own it.
 
 Phones are also awkward servers. They are designed to sleep aggressively, kill background work, and run a locked-down vendor kernel that stopped getting updates years ago. They have no Ethernet port, a battery that was never meant to sit at 100% for years, and a USB port that has to do power, networking and storage at once.
 
@@ -118,7 +118,7 @@ Termux is the right choice for trying the idea out, for phones nothing else supp
 
 Starting with Android 16, Google ships a **Terminal** app (enabled in Developer options) that boots a Debian virtual machine using the **Android Virtualization Framework (AVF)**: Google's crosvm virtual machine monitor on top of the pKVM hypervisor. Unlike Termux, this is a real Linux kernel with systemd, real root inside the VM, and port forwarding from the VM to the phone that the app lets you configure.
 
-The catch for our purposes is hardware. The Terminal app needs a device whose hypervisor allows non-protected VMs, which in practice means recent Pixels (Pixel 6 and later) and a handful of newer flagships. Snapdragon phones on stock firmware are generally not supported.[^4] If you have a retired Pixel 6 or 7, it's worth a try; for the typical drawer phone from 2018, it's not an option.
+The catch for this purpose is hardware. The Terminal app needs a device whose hypervisor allows non-protected VMs, which in practice means recent Pixels (Pixel 6 and later) and a handful of newer flagships. Snapdragon phones on stock firmware are generally not supported.[^4] If you have a retired Pixel 6 or 7, it's worth a try; for the typical drawer phone from 2018, it's not an option.
 
 It also inherits Android's background restrictions: the VM is tied to the Terminal app, which Android can and will stop.
 

@@ -1,6 +1,6 @@
 ---
 title: "Helm for Kubernetes: Charts, Releases and Templates Explained"
-date: 2026-12-07
+date: 2026-12-09
 draft: false
 description: "A practical introduction to Helm 4, the Kubernetes package manager: what charts, releases and values are, how to install and upgrade applications, how to write your own chart, and what changed from Helm 3."
 summary: "Helm turns a pile of Kubernetes YAML into a versioned, configurable package you can install, upgrade and roll back with one command. Here is how it works, how to write your own chart, and what Helm 4 changes."
@@ -359,7 +359,7 @@ One more thing to test that isn't on that list: `--wait`. The new kstatus-based 
 
 ## Helm vs Kustomize, and GitOps
 
-Kustomize, built into `kubectl`, takes the opposite approach: no templates, just plain YAML plus patches layered on top for each environment. It's simpler to read and has nothing to learn, but it has no notion of a package, a version, a release or a rollback, and it doesn't handle "install this third-party app with these settings" nearly as well. (Its patching model has its own subtleties; I've written them up in [Kustomize Patches]({{< relref "20261207_kustomize-patches.md" >}}).)
+Kustomize, built into `kubectl`, takes the opposite approach: no templates, just plain YAML plus patches layered on top for each environment. It's simpler to read and has nothing to learn, but it has no notion of a package, a version, a release or a rollback, and it doesn't handle "install this third-party app with these settings" nearly as well. (Its patching model has its own subtleties; they are written up in [Kustomize Patches]({{< relref "20261207_kustomize-patches.md" >}}).)
 
 In practice, many teams use both: Helm for third-party software and anything distributed to others, Kustomize for in-house apps with a few environment overlays. GitOps tools like Argo CD and Flux render Helm charts natively, so you can keep the chart and values in Git and let the controller do the `helm upgrade`. Note that Argo CD renders charts with `helm template` and applies the result itself, so `helm list` won't show those apps; Flux's helm-controller does create real Helm releases.
 

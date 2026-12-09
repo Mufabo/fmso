@@ -1,6 +1,6 @@
 ---
 title: "What Is a CNAPP? The Commercial Platforms and Their Open Source Alternatives"
-date: 2026-11-12
+date: 2026-12-09
 draft: true
 description: "What a Cloud-Native Application Protection Platform (CNAPP) is, the capabilities it bundles (CSPM, CWPP, CIEM, DSPM, CDR), how the major vendors (Wiz, Palo Alto Cortex Cloud, CrowdStrike, Microsoft Defender for Cloud, Orca, Sysdig, Aqua) differ, and which open source tools cover the same ground."
 summary: "CNAPP is the category that swallowed cloud security: posture, workloads, identities, data and runtime in one platform. Here's what it means, who sells it, and how far open source tools like Prowler, Cartography, Trivy, Checkov, Kubescape and Falco can take you."
@@ -20,14 +20,14 @@ Before CNAPP, a security team might buy a posture management tool, a workload pr
 
 | Acronym | Stands for | Question it answers |
 |---|---|---|
-| CSPM | Cloud Security Posture Management | Is my cloud configured safely? (public buckets, open security groups, logging off) |
+| CSPM | Cloud Security Posture Management | Is your cloud configured safely? (public buckets, open security groups, logging off) |
 | KSPM | Kubernetes Security Posture Management | Same question, for clusters |
-| CWPP | Cloud Workload Protection Platform | Are my VMs, containers and functions vulnerable or compromised? |
+| CWPP | Cloud Workload Protection Platform | Are your VMs, containers and functions vulnerable or compromised? |
 | CIEM | Cloud Infrastructure Entitlement Management | Who can access what, and do they need to? |
-| DSPM | Data Security Posture Management | Where is my sensitive data, and who can reach it? |
+| DSPM | Data Security Posture Management | Where is your sensitive data, and who can reach it? |
 | IaC scanning | Infrastructure as Code scanning | Will this Terraform create a misconfiguration before it's applied? |
-| CDR | Cloud Detection and Response | Is someone attacking me right now? |
-| AI-SPM | AI Security Posture Management | What AI services and models do I run, and are they configured safely? |
+| CDR | Cloud Detection and Response | Is someone attacking you right now? |
+| AI-SPM | AI Security Posture Management | What AI services and models do you run, and are they configured safely? |
 
 Not every CNAPP has all of these, and Gartner itself notes that no product is best at every capability.[^5] Over time, runtime visibility and detection have moved from optional extras to expected parts of the platform.[^6]
 

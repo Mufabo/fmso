@@ -1,6 +1,6 @@
 ---
 title: "Kubeconfig: Treat It Like a Shell Script"
-date: 2026-11-11
+date: 2026-12-09
 draft: true
 tags: ["kubernetes", "kubectl", "security", "kubeconfig"]
 summary: "A kubeconfig looks like harmless YAML, but it can run programs, read local files and send your credentials somewhere else. Here is why you should review one before using it, and how to lock kubectl down."
@@ -12,7 +12,7 @@ If they had sent you `setup.sh` instead, you would probably have opened it first
 
 ## It's not just connection details
 
-Most of us think of a kubeconfig as a small address book: a server URL, a CA certificate, a token or client certificate, and a context that ties them together. That is what it usually contains. But the format supports quite a bit more, and several of those features are exactly what an attacker wants.
+Most people think of a kubeconfig as a small address book: a server URL, a CA certificate, a token or client certificate, and a context that ties them together. That is what it usually contains. But the format supports quite a bit more, and several of those features are exactly what an attacker wants.
 
 ### 1. `exec` runs a program, as you
 
@@ -136,7 +136,7 @@ A few things to know:
 
 - Entries are matched by resolving full paths; neither symlinks nor shell globs are resolved.[^9] An absolute path is stricter than a bare name, since a bare name is looked up on your `PATH`.
 - In v1.35 the field was called `name`; from v1.36 it is `command`, with `name` kept as a deprecated alias while kuberc is in beta.[^9] Use `command` on current versions.
-- This is a **kubectl** setting. As far as I can tell from the docs, it doesn't automatically protect other client-go tools (Helm, k9s, IDE plugins, your own Go code), so the review step above still matters.
+- This is a **kubectl** setting. According to the docs, it doesn't automatically protect other client-go tools (Helm, k9s, IDE plugins, your own Go code), so the review step above still matters.
 - It covers exec plugins only. It doesn't stop a hostile config from using `tokenFile`, pointing at a malicious server, or disabling TLS verification.
 
 ### If you write tools that accept kubeconfigs
@@ -145,7 +145,7 @@ If your service lets users upload a kubeconfig, don't pass it straight to `clien
 
 ## Summary
 
-A kubeconfig is configuration that can execute commands, read files and redirect traffic. The format is doing what it was designed to do. The problem is that we habitually treat these files as inert data. Read them before you use them, keep foreign ones isolated, and set a `credentialPluginPolicy` in your `kuberc` so kubectl only runs the helpers you've chosen.
+A kubeconfig is configuration that can execute commands, read files and redirect traffic. The format is doing what it was designed to do. The problem is that these files are habitually treated as inert data. Read them before you use them, keep foreign ones isolated, and set a `credentialPluginPolicy` in your `kuberc` so kubectl only runs the helpers you've chosen.
 
 [^1]: [Organizing Cluster Access Using kubeconfig Files — Kubernetes Documentation](https://raw.githubusercontent.com/kubernetes/website/6f1e5a9b1e7dce93a8afc425b41d8653e71e7f1e/content/en/docs/concepts/configuration/organize-cluster-access-kubeconfig.md)
 [^2]: [Client Authentication (v1) — Kubernetes API reference](https://v1-36.docs.kubernetes.io/docs/reference/config-api/client-authentication.v1/)

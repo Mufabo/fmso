@@ -1,6 +1,6 @@
 ---
 title: 'Six seconds are enough'
-date: 2026-10-27
+date: 2026-12-09
 draft: false
 tags: [fitness, health]
 ---
@@ -99,7 +99,7 @@ The usual approaches are a 5-day loading phase of about 20 g a day, or simply 3â
 The results are consistent and promising, but they come from small, short studies, so treat them as a strong hint rather than settled fact.
 
 - **Small samples.** Most training groups had 6 to 16 people.
-- **Short durations.** Most interventions lasted 2 to 12 weeks, so we know little about what happens over a year.
+- **Short durations.** Most interventions lasted 2 to 12 weeks, so little is known about what happens over a year.
 - **Few research groups.** Much of the work comes from three or four labs, mostly using cycle ergometers.
 - **Likely overestimation.** A meta-analysis of 55 sprint interval training studies found a medium overall benefit for physical performance. It also found 41 very large effect sizes and evidence of small-study bias, and its authors warned that reported effects are probably inflated.[^28]
 

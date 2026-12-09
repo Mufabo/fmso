@@ -1,6 +1,6 @@
 ---
 title: "Strength Training With Only Exercise Snacks: What the Research Says About Greasing the Groove"
-date: 2026-12-02
+date: 2026-12-09
 draft: false
 description: "Can you build real strength without ever doing a workout? What frequency research, micro-dose eccentric studies and resistance exercise snack trials say about grease-the-groove style training."
 summary: "One 3-second lowering effort a day, five days a week, made arms over 10% stronger in four weeks. Cramming the same work into one weekly session did nothing. A research-backed look at building strength from snacks alone."
@@ -14,7 +14,7 @@ A follow-up was even more striking. Six of those contractions a day, five days a
 
 That is the core question of this post: can you get meaningfully stronger with nothing but short, frequent bouts spread through the day, and no workouts at all? Strength coaches have a name for one version of this, "greasing the groove." Exercise scientists call another version resistance exercise snacks. The two ideas come from different worlds but are converging on the same answer.
 
-For the cardio side of exercise snacks (stair sprints, VO2max and the UK Biobank data), see my earlier post on [exercise snacks]({{< relref "20261031_exercise-snacks.md" >}}). This one is only about strength.
+For the cardio side of exercise snacks (stair sprints, VO2max and the UK Biobank data), see the earlier post on [exercise snacks]({{< relref "20261031_exercise-snacks.md" >}}). This one is only about strength.
 
 ## Two traditions, one idea
 
@@ -103,13 +103,13 @@ All differences between groups were statistically significant. Note the pattern:
 
 **Office workers, 10 minutes a workday (Brandt et al., 2024, *Frontiers in Public Health*)[^1].** Women with desk jobs who did little or no resistance training did 10 minutes of bodyweight exercise snacks during working hours, five days a week, for 12 weeks. The snack group gained 0.42 kg of muscle mass while controls lost 0.16 kg. Strength did not differ significantly between groups, although trunk and upper-body push strength trended in the snack group's favour. Participants chose their own group rather than being randomised, so treat this as a pilot.
 
-**Older adults.** The Bath pilot[^7] had healthy older adults do two 5-minute snacks a day for 28 days and found better sit-to-stand performance (+31%), leg power and thigh muscle size. An Australian trial[^3] randomised older adults to 9-minute snacks once, twice or three times a day for four weeks. Adherence was 97%, 82% and 81% respectively, which is a useful reality check: more snacks per day means more missed snacks. The 2026 *British Journal of Sports Medicine* meta-analysis found that snacks improved muscular endurance in older adults but not maximal strength.[^9] My [exercise snacks]({{< relref "20261031_exercise-snacks.md" >}}) post covers these trials in more detail.
+**Older adults.** The Bath pilot[^7] had healthy older adults do two 5-minute snacks a day for 28 days and found better sit-to-stand performance (+31%), leg power and thigh muscle size. An Australian trial[^3] randomised older adults to 9-minute snacks once, twice or three times a day for four weeks. Adherence was 97%, 82% and 81% respectively, which is a useful reality check: more snacks per day means more missed snacks. The 2026 *British Journal of Sports Medicine* meta-analysis found that snacks improved muscular endurance in older adults but not maximal strength.[^9] The [exercise snacks]({{< relref "20261031_exercise-snacks.md" >}}) post covers these trials in more detail.
 
 **Bodyweight progressions can match weights.** A related, non-snack study is useful here. Moderately trained men who did progressively harder push-up variations three times a week for four weeks improved their bench press 1RM similarly to men who trained on the bench press itself.[^6] Bodyweight work can build real strength, but only if the exercise keeps getting harder.
 
 ## What about greasing the groove itself?
 
-I could not find a peer-reviewed trial that tests GTG as Pavel describes it: many easy, submaximal sets of one movement through the day, compared against a normal programme. Some blog posts cite such studies, but I couldn't verify them. GTG's support is indirect:
+There seems to be no peer-reviewed trial that tests GTG as Pavel describes it: many easy, submaximal sets of one movement through the day, compared against a normal programme. Some blog posts cite such studies, but they could not be verified. GTG's support is indirect:
 
 - **Supported:** early strength gains are largely neural;[^10][^2] high frequency allows lots of practice without much fatigue;[^4] spreading work out can beat cramming it, at least for very low volumes;[^15][^16] splitting a session into bouts doesn't lose much.[^17]
 - **Not tested:** whether sets at around 50% of maximum, never close to failure, build as much strength as harder snacks; how long progress continues before it stalls; whether gains in, say, pull-up reps transfer to other strength measures.
@@ -125,7 +125,7 @@ GTG is a plausible, well-grounded method, not a proven one. The strongest positi
 
 ## A snacks-only strength routine
 
-This is my reading of the studies above, not a tested programme. It combines GTG's easy practice with the harder efforts that worked in the snack trials.
+This is an interpretation of the studies above, not a tested programme. It combines GTG's easy practice with the harder efforts that worked in the snack trials.
 
 **Pick 3–4 movements** that together cover the body:
 

@@ -1,6 +1,6 @@
 ---
 title: "An Introduction to Logging with the EFK Stack"
-date: 2026-11-20
+date: 2026-12-09
 draft: true
 description: "How container logging works in Kubernetes, what Elasticsearch, Fluent Bit (or Fluentd) and Kibana each do, and how to build a working EFK pipeline with the ECK operator and Fluent Bit's YAML configuration, plus retention, structured logs and the pitfalls that bite first."
 summary: "kubectl logs is fine until a Pod is gone, a node dies, or the bug spans twelve services. The EFK stack (Elasticsearch, Fluent Bit and Kibana) gives you one searchable place for all of it. Here is how the pieces fit together and how to set them up."
@@ -70,7 +70,7 @@ Kubernetes deliberately doesn't solve this. It provides no storage for logs; it 
 The Kubernetes docs describe three patterns for cluster-level logging[^1]:
 
 1. **A node agent.** A DaemonSet runs one collector on every node, reads the files under `/var/log/containers`, and ships them. Applications don't need to change at all. This is by far the most common pattern, and it's what EFK uses.
-2. **A sidecar.** For applications that can only log to files, a sidecar container tails the file and either writes it to its own stdout (so the node agent picks it up) or ships it directly. (I covered sidecars in my post on multi-container Pods.)
+2. **A sidecar.** For applications that can only log to files, a sidecar container tails the file and either writes it to its own stdout (so the node agent picks it up) or ships it directly. (Sidecars are covered in the post on multi-container Pods.)
 3. **Push from the application.** The application sends logs straight to the backend over the network. This couples your code to your logging backend and loses logs whenever the backend is slow or down, so use it only if you have a good reason.
 
 ## The components
@@ -158,7 +158,7 @@ helm install elastic-operator elastic/eck-operator \
   --namespace elastic-system --create-namespace
 ```
 
-(See my post on Helm if Helm is new to you.)
+(See the post on Helm if Helm is new to you.)
 
 ### Step 2: Create an Elasticsearch cluster
 
@@ -433,7 +433,7 @@ So, if you control the application:
 
 **Backpressure and lost logs.** If Elasticsearch is down or slow, Fluent Bit buffers. When the memory buffer is full, it stops reading files, and if the kubelet rotates a file away before Fluent Bit gets back to it, those lines are lost. For production, enable filesystem buffering (`storage.type: filesystem`) so Fluent Bit can buffer to disk, and watch its metrics on port 2020.
 
-**Running as superuser.** The example uses the `elastic` user to keep things short. In production, create a dedicated user or API key whose role can only create documents in `k8s-logs-*`, and give Fluent Bit that. If a node is compromised, the attacker gets write access to logs, not your whole cluster. (See my post on Kubernetes Secrets for how to keep that credential safe.)
+**Running as superuser.** The example uses the `elastic` user to keep things short. In production, create a dedicated user or API key whose role can only create documents in `k8s-logs-*`, and give Fluent Bit that. If a node is compromised, the attacker gets write access to logs, not your whole cluster. (See the post on Kubernetes Secrets for how to keep that credential safe.)
 
 **Cost.** Logs are often the largest data volume in a cluster. Drop what you never read (health checks, debug logs in production) at the collector with a `grep` filter, rather than paying to store and index it.
 

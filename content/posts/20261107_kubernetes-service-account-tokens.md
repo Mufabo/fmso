@@ -1,6 +1,6 @@
 ---
 title: "Using Kubernetes Service Account Tokens"
-date: 2026-12-07
+date: 2026-12-09
 draft: false
 description: "What Kubernetes service account tokens are, how Pods get them, how to use them inside and outside the cluster, how to validate and revoke them, and how to move off long-lived Secret-based tokens."
 summary: "Every Pod in Kubernetes gets an identity and a token to prove it. Here is what that token is, how it gets into your Pod, how to use it to talk to the API server and to other systems, and how to keep it short-lived and safe."
@@ -45,7 +45,7 @@ Two properties matter for everything that follows:
 
 1. Read `kid` from the header and look up the matching public key. For Kubernetes, the keys are published at the cluster's JWKS endpoint, covered later in this post.
 2. Verify the signature with that key.
-3. Check the claims: is `iss` the issuer I trust, is `aud` me, has `exp` passed?
+3. Check the claims: is `iss` a trusted issuer, is `aud` the verifier itself, has `exp` passed?
 
 Kubernetes signs tokens with an asymmetric key, RSA or ECDSA (`RS256`, `ES256`, `ES384` or `ES512`).[^1] Only the control plane holds the private key (the API server signs TokenRequest tokens; `kube-controller-manager` uses it for legacy Secret-based tokens); the public keys can be handed out freely, because they can verify tokens but not create them. That is what lets systems outside the cluster validate tokens without ever being able to forge one.
 
@@ -96,7 +96,7 @@ Anyone who holds the token can use it until it expires. Treat it like a password
 
 ## A short history: from Secrets to bound tokens
 
-Service account tokens used to work very differently, and the old way still haunts many clusters, so it's worth knowing how we got here.
+Service account tokens used to work very differently, and the old way still haunts many clusters, so it's worth knowing how things got here.
 
 **Before v1.22: Secret-based tokens.** For every service account, a controller created a Secret of type `kubernetes.io/service-account-token` holding a JWT with no expiry and no audience. Pods mounted that Secret. The token was valid as long as the Secret existed, which was usually forever, and anyone who could read Secrets in the namespace could copy it and use it from anywhere.
 

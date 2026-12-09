@@ -1,6 +1,6 @@
 ---
 title: "Building an Open Source CNAPP: What It Takes and What's Missing"
-date: 2026-11-12
+date: 2026-12-09
 draft: true
 description: "A capability-by-capability look at replacing a commercial CNAPP (Wiz, Cortex Cloud, CrowdStrike, Defender for Cloud, Orca) with open source tools: what Prowler, Cartography, Trivy, Falco, PMapper, Presidio and DefectDojo cover, where the real gaps are (DSPM, IAM path coverage, agentless VM scanning, correlation, threat research), and what it costs in people and infrastructure."
 summary: "You can replace most of a commercial CNAPP's checks with open source. You can't download its correlation engine, its research team or its UI. Here's a gap-by-gap breakdown and what it would take to close each one."
@@ -8,7 +8,7 @@ tags: ["security", "cloud", "cnapp", "cspm", "ciem", "dspm", "open source"]
 categories: ["Security"]
 ---
 
-In the [previous post]({{< relref "20261112_cnapp-and-open-source-alternatives" >}}) I explained what a CNAPP is and mapped its capabilities onto open source tools. The natural follow-up question: could you skip the commercial platforms (Wiz, Palo Alto's Cortex Cloud, CrowdStrike, Microsoft Defender for Cloud, Orca and the rest) and run on open source alone? What would that take, and what would still be missing?
+The [previous post]({{< relref "20261112_cnapp-and-open-source-alternatives" >}}) explained what a CNAPP is and mapped its capabilities onto open source tools. The natural follow-up question: could you skip the commercial platforms (Wiz, Palo Alto's Cortex Cloud, CrowdStrike, Microsoft Defender for Cloud, Orca and the rest) and run on open source alone? What would that take, and what would still be missing?
 
 The short answer: you can replace most of the **checks**. What you can't download is the **product around them**: the correlation that turns millions of findings into a short ranked list, the same depth of coverage on every cloud, the research team, and the workflow. Those you'd have to build and staff yourself. Some of it is a few weeks of glue code. Some of it, like data security posture management, is a genuine gap with no good open source answer today.
 
@@ -149,7 +149,7 @@ And the work to run it:
 
 - **Infrastructure.** Prowler App (API, workers, Postgres), Neo4j, DefectDojo, a SIEM or log pipeline, Falco and Kubescape in every cluster, scheduled jobs in every cloud account. None of it is exotic, but it's a platform to operate, patch and back up.
 - **Glue code.** Orchestrating VM snapshot scans, the DSPM sampler, writing graph context into DefectDojo, mapping findings to owners (through tags or code ownership files), and multicloud credential management.
-- **People.** This is my own rough estimate rather than a sourced figure: for a mid-sized, multicloud estate, expect something like two to four engineers spending a large share of their time building and then running the stack, plus detection engineering on top. A smaller single-cloud shop running mostly Kubernetes could get by with less, because the covered parts of the scorecard are exactly the parts it needs.
+- **People.** This is a rough estimate rather than a sourced figure: for a mid-sized, multicloud estate, expect something like two to four engineers spending a large share of their time building and then running the stack, plus detection engineering on top. A smaller single-cloud shop running mostly Kubernetes could get by with less, because the covered parts of the scorecard are exactly the parts it needs.
 - **Time.** Posture, IaC and runtime coverage take weeks. The graph and prioritization layer takes months to become trustworthy. DSPM is a project in its own right.
 
 ## Is it worth it?
