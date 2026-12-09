@@ -5,7 +5,6 @@ draft: true
 description: "A long-form, beginner-friendly introduction to writing mathematical proofs. It takes one small, surprising fact (every four-digit palindrome is divisible by 11) and uses it to show what a proof is, how to turn a claim into precise mathematics, how to write a direct proof, how proofs go wrong, and how to generalise."
 summary: "1221, 4554, 9009, 7337: every four-digit palindrome is a multiple of 11. Checking examples won't tell you why, and won't tell you it's always true. A proof will. This post uses that one fact to teach how mathematical proofs work, from definitions and quantifiers to a full written proof, common mistakes, other proof techniques, and a machine-checked version."
 tags: ["mathematics", "proofs", "logic", "number-theory", "divisibility", "palindromes", "lean"]
-categories: ["Mathematics"]
 ---
 
 Pick any four-digit number that reads the same forwards and backwards: **1221**, **4554**, **7337**, **9009**. Now divide it by 11:
@@ -28,7 +27,7 @@ This post is an introduction to mathematical proof, built entirely around that o
 - a complete, carefully written proof of the palindrome claim;
 - a feel for how proofs go wrong;
 - a tour of the other standard proof techniques, each illustrated on the same theme;
-- a generalisation to palindromes of any length, and a look at what a fully machine-checked proof looks like.
+- a generalisation to palindromes of any length, and an example of a fully machine-checked proof.
 
 No background beyond school algebra is needed.
 
@@ -370,7 +369,7 @@ Notice the asymmetry: proving a universal statement needs a general argument; di
 
 ## Generalising: palindromes of even length
 
-Whenever you prove something, it's worth asking what the proof *actually used*. Ours used one thing: in a four-digit palindrome, every digit appears in a pair of positions whose powers of 10 have opposite signs modulo 11. That doesn't depend on the number having exactly four digits. It depends on the number having an **even** number of digits.
+Whenever you prove something, it's worth asking what the proof *actually used*. The modular proof used one thing: in a four-digit palindrome, every digit appears in a pair of positions whose powers of 10 have opposite signs modulo 11. That doesn't depend on the number having exactly four digits. It depends on the number having an **even** number of digits.
 
 > **Theorem.** Every palindrome with an even number of digits is divisible by 11.
 
@@ -478,19 +477,19 @@ Notice that the formal version doesn't need the digit ranges at all: it proves t
 - **Quantifiers tell you what to do.** "For all" means argue about an arbitrary object. "There exists" means produce a witness. One counterexample disproves a "for all".
 - **Find the idea, then write it carefully.** *abba* = 1001a + 110b = 11(91a + 10b). That one observation is the whole proof; the rest is presentation.
 - **The same theorem has many proofs.** Direct, exhaustive, by divisibility rule, modular, by contradiction. Each teaches a technique, and the best one explains *why*.
-- **Ask what your proof actually used.** Ours used only the even number of digits, which gives the general theorem: every even-length palindrome is divisible by 11. The counterexample 131 shows why odd lengths fail.
+- **Ask what your proof actually used.** The modular proof used only the even number of digits, which gives the general theorem: every even-length palindrome is divisible by 11. The counterexample 131 shows why odd lengths fail.
 - **Proofs can be checked by machine.** In a proof assistant like Lean, the four-digit case is three lines, and the computer verifies every step.
 
 ## Further reading
 
 - Daniel J. Velleman, [*How to Prove It: A Structured Approach*](https://doi.org/10.1017/9781108539890) (Cambridge University Press). The standard introduction to proof-writing, with a strong focus on logic and quantifiers.
 - Richard Hammack, [*Book of Proof*](https://richardhammack.github.io/BookOfProof/). A clear introductory text, freely available online from the author.
-- George Pólya, [*How to Solve It*](https://doi.org/10.1515/9781400828678). The classic on how to *find* proofs: heuristics like working examples, specialising, and generalising.
+- George Pólya, [*How to Solve It*](https://doi.org/10.1515/9781400828678) (Princeton University Press). The classic on how to *find* proofs: heuristics like working examples, specialising, and generalising.
 - Kevin Houston, [*How to Think Like a Mathematician*](https://doi.org/10.1017/CBO9780511808258) (Cambridge University Press). A practical guide for students starting university mathematics.
 - [*Mathematics in Lean*](https://leanprover-community.github.io/mathematics_in_lean/) and [*Theorem Proving in Lean 4*](https://lean-lang.org/theorem_proving_in_lean4/), from the Lean community. Free tutorials for writing fully formal proofs.
 
-[^1]: Weisstein EW. [Prime-Generating Polynomial](https://mathworld.wolfram.com/Prime-GeneratingPolynomial.html), Wolfram MathWorld.
-[^2]: Weisstein EW. [Four-Color Theorem](https://mathworld.wolfram.com/Four-ColorTheorem.html), Wolfram MathWorld.
-[^3]: Weisstein EW. [Divisibility Tests](https://mathworld.wolfram.com/DivisibilityTests.html), Wolfram MathWorld.
+[^1]: [Prime-Generating Polynomial](https://mathworld.wolfram.com/Prime-GeneratingPolynomial.html), Eric W. Weisstein, Wolfram MathWorld.
+[^2]: [Four-Color Theorem](https://mathworld.wolfram.com/Four-ColorTheorem.html), Eric W. Weisstein, Wolfram MathWorld.
+[^3]: [Divisibility Tests](https://mathworld.wolfram.com/DivisibilityTests.html), Eric W. Weisstein, Wolfram MathWorld.
 [^4]: [The Rocq Prover](https://rocq-prover.org/), formerly known as the Coq Proof Assistant.
 [^5]: [Mathlib.Tactic.Ring.Basic](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Tactic/Ring/Basic.html), Mathlib documentation for the `ring` tactic.
