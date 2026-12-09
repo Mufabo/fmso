@@ -5,7 +5,6 @@ draft: true
 description: "How Linux turns a disk into the directory tree you use every day: block devices and device nodes, major and minor numbers, partitions and partition tables, what a file system actually stores, the VFS and mounting, and logical volume management with LVM. With a hands-on lab you can run safely on loop devices."
 summary: "A disk is just a long row of numbered blocks. Everything between that and /home/you/notes.txt is a stack of layers: block device, partition, maybe RAID or encryption, maybe LVM, a file system, and a mount. Here is each layer, what it does and the commands that show it."
 tags: ["linux", "storage", "block devices", "file systems", "lvm", "lfcs"]
-categories: ["Programming"]
 ---
 
 When you save a file, you think in names and folders: `/home/you/notes.txt`. The disk thinks in nothing of the sort. To the hardware, an SSD is a long row of numbered blocks, and all it knows how to do is "read block 1,048,576" or "write these 4 KiB to block 22". Everything in between is software, and on Linux that software is a stack of small, separate layers you can inspect and rearrange.
@@ -109,7 +108,7 @@ And this is why `dd if=image.iso of=/dev/sdb` writes a bootable USB stick: it co
 
 The `8, 0` and `8, 1` in the `ls -l` output, where a normal file shows its size, are the device's **major** and **minor** numbers. The name `/dev/sda` is only a label; the numbers are what the kernel actually uses. The major number picks the driver, the minor number picks which device that driver handles.
 
-The official registry lists the static allocations. Major 8 is the SCSI disk driver (which also handles SATA and USB disks), and each disk gets 16 minors: the whole disk plus up to 15 partitions, so `sda` is 8:0, `sda1` is 8:1, `sdb` is 8:16.[^2] Major 7 is loop devices. Newer drivers like NVMe and device-mapper get their numbers dynamically, which is why they show up as 259 and 253 in the `lsblk` output above. The registry itself notes that Linux now has extensive support for dynamic device numbering, with sysfs and udev handling the naming.[^2]
+The official registry lists the static allocations. Major 8 is the SCSI disk driver (which also handles SATA and USB disks), and each disk gets 16 minors: the whole disk plus up to 15 partitions, so `sda` is 8:0, `sda1` is 8:1, `sdb` is 8:16.[^2] Major 7 is loop devices. Newer drivers work differently. NVMe partitions and disks use major 259, the "Block Extended Major", a fixed entry whose minors are handed out dynamically. Device-mapper gets its major at load time from the range reserved for local and experimental use (240 to 254), usually 253. That's where the 259 and 253 in the `lsblk` output above come from. The registry itself notes that Linux now has extensive support for dynamic device numbering, with sysfs and udev handling the naming.[^2]
 
 ### Device names
 
@@ -224,7 +223,7 @@ Use GPT for anything new. MBR survives on old BIOS machines and some small devic
 
 A typical `fdisk` session for a new data disk: `g` (new GPT table), `n` (new partition, accept defaults to use the whole disk), `t` to set the type if it's going to be LVM or swap, `w` to write. After changing the table of a disk that's in use, tell the kernel to re-read it with `partprobe /dev/sdb` (or `partx -u`).
 
-Do you need a partition at all? Not strictly: you can put a file system or an LVM physical volume directly on `/dev/sdb`. But a partition table makes it obvious to people and tools that the disk is in use, so most guides, including Red Hat's, recommend a single partition covering the disk even when it's going to be an LVM physical volume.[^6]
+Do you need a partition at all? Not strictly: you can put a file system or an LVM physical volume directly on `/dev/sdb`. But a partition table makes it obvious to people and tools that the disk is in use, so most guides recommend a single partition covering the disk even when it's going to be an LVM physical volume. Red Hat's documentation recommends the same layout, giving performance as its reason.[^6]
 
 ## File systems
 
@@ -307,6 +306,7 @@ There are also file systems you use daily without thinking about it:
 ### Creating and checking file systems
 
 ```bash
+# Pick one. mkfs.xfs and mkfs.btrfs refuse a device that already holds a file system unless you add -f
 sudo mkfs.ext4 -L data /dev/sdb1          # ext4 with a label
 sudo mkfs.xfs -L data /dev/sdb1           # XFS
 sudo mkfs.btrfs -L data /dev/sdb1         # Btrfs
@@ -514,7 +514,7 @@ sudo lvcreate --thin -n vm2 -V 40G vg_data/pool0     # 80 GiB promised from 50 G
 sudo lvs                                             # watch Data% of pool0
 ```
 
-Thin snapshots (`lvcreate -s vg_data/vm1`, no size needed) are cheap and don't slow the origin the way classic ones do, which is why VM platforms and Kubernetes CSI drivers like TopoLVM use thin pools. The danger is overcommit: if the pool reaches 100%, writes to every thin volume in it fail. Monitor it, or set `thin_pool_autoextend_threshold` in `/etc/lvm/lvm.conf` so LVM grows the pool automatically while the VG has free space.
+Thin snapshots (`lvcreate -s vg_data/vm1`, no size needed) are cheap and don't slow the origin the way classic ones do. They are created with activation skipped, so activate one with `lvchange -ay -K` before mounting it. Their low cost is why VM platforms and Kubernetes CSI drivers like TopoLVM use thin pools. The danger is overcommit: if the pool reaches 100%, writes to every thin volume in it fail. Monitor it, or set `thin_pool_autoextend_threshold` in `/etc/lvm/lvm.conf` so LVM grows the pool automatically while the VG has free space.
 
 ## Two more layers worth knowing
 
@@ -614,7 +614,7 @@ Worth trying next, on the same setup: build it with XFS instead of ext4 and try 
 |---|---|---|
 | `No space left on device`, but `df -h` shows free space | Out of inodes | `df -i`; delete small files, or recreate the FS with more inodes |
 | `df` shows the disk full, `du` finds much less | Deleted files still held open by a process | `sudo lsof +L1`; restart the process (classic with rotated logs) |
-| `du` shows more than `df` used, or files "vanish" | Something is mounted over a directory that had files in it | Unmount and look, or `mount --bind / /mnt/root` and inspect underneath |
+| `df` shows more used than `du` finds, or files "vanish" | Something is mounted over a directory that had files in it | Unmount and look, or `mount --bind / /mnt/root` and inspect underneath |
 | Boot drops into emergency mode after adding a disk | fstab entry for a missing device, or a typo | Fix fstab; add `nofail`; always run `mount -a` before rebooting |
 | `lvextend` worked, `df` shows the old size | File system not resized | `resize2fs /dev/vg/lv` or `xfs_growfs /mountpoint`; use `-r` next time |
 | New partition doesn't show up | Kernel hasn't re-read the table | `partprobe /dev/sdX` or `partx -u /dev/sdX` |
@@ -652,7 +652,7 @@ If you came here from Kubernetes: a PersistentVolume backed by a CSI driver like
 
 ## References
 
-[^1]: [Configuring LVM logical volumes using the web console](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/managing_systems_using_the_rhel_9_web_console/using-the-web-console-for-configuring-lvm-logical-volumes_system-management-using-the-rhel-8-web-console), Red Hat Enterprise Linux 9 documentation.
+[^1]: [Interactively installing RHEL from installation media](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html-single/interactively_installing_rhel_from_installation_media/index), Red Hat Enterprise Linux 9 documentation.
 [^2]: [Linux allocated devices (4.x+ version)](https://docs.kernel.org/admin-guide/devices.html), Linux kernel documentation.
 [^3]: [lsblk(8)](https://man7.org/linux/man-pages/man8/lsblk.8.html), Linux manual page.
 [^4]: [Multi-Queue Block IO Queueing Mechanism (blk-mq)](https://docs.kernel.org/block/blk-mq.html), Linux kernel documentation.
