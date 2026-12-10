@@ -1,7 +1,7 @@
 ---
 title: "IPAM in Kubernetes: Who Hands Out the IP Addresses?"
 date: 2026-12-09
-draft: true
+draft: false
 description: "How IP address management works in Kubernetes: node pod CIDRs, CNI IPAM plugins, the block, pool and cloud-native models used by Calico, Cilium and the AWS VPC CNI, Service IP allocation with ServiceCIDR, and how to plan address space so you don't run out."
 summary: "Every Pod and every Service in Kubernetes needs an IP address, but Kubernetes itself hands out surprisingly few of them. Here is who actually allocates pod and Service IPs, the main IPAM models CNI plugins use, and how to size your ranges before they run out."
 tags: ["kubernetes", "networking", "ipam", "cni", "calico", "cilium", "platform engineering"]

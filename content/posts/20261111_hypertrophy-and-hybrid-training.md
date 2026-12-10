@@ -1,7 +1,7 @@
 ---
 title: "Hypertrophy and Hybrid Training: What the Best Studies Show"
 date: 2026-12-09
-draft: true
+draft: false
 description: "What meta-analyses and well-controlled trials say about building muscle, and how to combine hypertrophy training with strength, power and cardio without losing gains."
 summary: "Volume and effort drive muscle growth; load, frequency and periodisation matter far less for size than for strength. Cardio barely dents hypertrophy if you plan it well, but power is the quality most easily blunted by a hybrid program."
 tags: ["hypertrophy", "strength training", "concurrent training", "power", "cardio", "exercise", "evidence"]
