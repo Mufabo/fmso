@@ -1,11 +1,10 @@
 ---
 title: "Building an Open Source CNAPP: What It Takes and What's Missing"
-date: 2026-12-09
+date: 2026-12-10
 draft: true
 description: "A capability-by-capability look at replacing a commercial CNAPP (Wiz, Cortex Cloud, CrowdStrike, Defender for Cloud, Orca) with open source tools: what Prowler, Cartography, Trivy, Falco, PMapper, Presidio and DefectDojo cover, where the real gaps are (DSPM, IAM path coverage, agentless VM scanning, correlation, threat research), and what it costs in people and infrastructure."
 summary: "You can replace most of a commercial CNAPP's checks with open source. You can't download its correlation engine, its research team or its UI. Here's a gap-by-gap breakdown and what it would take to close each one."
 tags: ["security", "cloud", "cnapp", "cspm", "ciem", "dspm", "open source"]
-categories: ["Security"]
 ---
 
 The [previous post]({{< relref "20261112_cnapp-and-open-source-alternatives" >}}) explained what a CNAPP is and mapped its capabilities onto open source tools. The natural follow-up question: could you skip the commercial platforms (Wiz, Palo Alto's Cortex Cloud, CrowdStrike, Microsoft Defender for Cloud, Orca and the rest) and run on open source alone? What would that take, and what would still be missing?
@@ -94,7 +93,7 @@ Missing pieces: equally deep rule sets for Azure activity logs and GCP audit log
 
 ### Findings aggregation and workflow
 
-You need one place where findings from all these tools land, get deduplicated, assigned and tracked. The open source answer is OWASP DefectDojo, which imports output from hundreds of tools, deduplicates overlapping findings and integrates with Jira.[^14] Its maintainers are clear that the open source edition has limited UI, metrics and reporting compared with their paid edition.[^15]
+You need one place where findings from all these tools land, get deduplicated, assigned and tracked. The open source answer is OWASP DefectDojo, which imports output from hundreds of tools, deduplicates overlapping findings and integrates with Jira.[^14] The company behind it lists only core metrics for the free Community Edition; its executive dashboards and custom report builder are part of the paid Pro edition.[^15]
 
 DefectDojo also doesn't know your cloud graph. It can tell you a CVE was found by three scanners; it can't tell you the affected VM is internet-facing. So the prioritization step, combining graph context with findings into a risk score, is something you design yourself, typically by writing graph query results back into DefectDojo as severity adjustments or tags.
 
@@ -175,26 +174,26 @@ So the honest answer to "what's missing" is: one product (DSPM), a lot of glue, 
 ## References
 
 [^1]: [Google Completes Acquisition of Wiz](https://www.nasdaq.com/press-release/google-completes-acquisition-wiz-2026-03-11), Google press release via Nasdaq, March 11, 2026.
-[^2]: [Trivy Compromised: Everything You Need to Know about the Latest Supply Chain Attack](https://wiz.io/blog/trivy-compromised-teampcp-supply-chain-attack), Wiz Research, March 2026.
-[^3]: [Prowler 5.17.0 release notes](https://newreleases.io/project/github/prowler-cloud/prowler/release/5.17.0), Prowler on GitHub.
+[^2]: [Trivy Compromised: Everything You Need to Know about the Latest Supply Chain Attack](https://www.wiz.io/blog/trivy-compromised-teampcp-supply-chain-attack), Wiz Research, March 2026.
+[^3]: [Prowler 5.17.0 release notes](https://github.com/prowler-cloud/prowler/releases/tag/5.17.0), Prowler on GitHub.
 [^4]: [Attack Paths](https://docs.prowler.com/user-guide/tutorials/prowler-app-attack-paths), Prowler documentation.
 [^5]: [Prowler README: Attack Paths](https://github.com/prowler-cloud/prowler), Prowler on GitHub.
 [^6]: [Top 7 Open-Source Cloud Entitlement and CIEM Tools](https://startwithidentity.com/articles/top-7-open-source-cloud-entitlement-ciem-tools/), Start with Identity, August 2026.
 [^7]: [Introducing Pathfinding.cloud](https://securitylabs.datadoghq.com/articles/introducing-pathfinding.cloud/), Datadog Security Labs, December 17, 2025.
 [^8]: [5 AWS IAM Privesc Scanners vs 57 Paths: Coverage from 7% to 93%](https://haitmg.pl/blog/aws-iam-privesc-scanners-benchmark/), April 2026 (author also maintains one of the tools tested).
-[^9]: [Introducing Pathfinding Labs](https://securitylabs.datadoghq.com/articles/introducing-pathfinding-labs.md), Datadog Security Labs, 2026.
+[^9]: [Introducing Pathfinding Labs](https://securitylabs.datadoghq.com/articles/introducing-pathfinding-labs/), Datadog Security Labs, 2026.
 [^10]: [trivy vm](https://trivy.dev/docs/latest/guide/references/configuration/cli/trivy_vm/), Trivy CLI reference.
 [^11]: [Virtual Machine Image](https://trivy.dev/docs/latest/target/vm), Trivy documentation.
 [^12]: [Falco Open Source Adds AWS Cloud Security Monitoring](https://sysdig.com/press-releases/falco-open-source-adds-aws-cloud-security-monitoring), Sysdig, October 2021.
 [^13]: [Palo Alto Networks Reboots CNAPP: The Shift from Prisma Cloud to Cortex Cloud](https://www.delloro.com/palo-alto-networks-reboots-cnapp-the-shift-from-prisma-cloud-to-cortex-cloud/), Dell'Oro Group.
 [^14]: [DefectDojo](https://appsecsanta.com/defectdojo), AppSec Santa, July 2026.
-[^15]: [About DefectDojo](https://docs.defectdojo.com/get_started/about/about_defectdojo/), DefectDojo documentation.
-[^16]: [Choosing a DSPM tool](https://orca.security/?p=73359), Orca Security.
+[^15]: [DefectDojo Pricing: Pro Plans and Free Community Edition](https://defectdojo.com/pricing), DefectDojo.
+[^16]: [Choosing a DSPM tool](https://orca.security/resources/cloud-security-learning/best-dspm-tools/), Orca Security.
 [^17]: [Presidio: Data Protection and De-identification SDK](https://microsoft.github.io/presidio), Microsoft.
-[^18]: [How to Evaluate Wiz: Common FAQs](https://wiz.io/es-es/academy/cloud-security/how-to-evaluate-wiz-faq), Wiz Academy.
-[^19]: [Introducing Cortex Cloud](https://www.paloaltonetworks.com/blog/?p=334105), Palo Alto Networks blog, 2025.
-[^20]: [Prowler 5.18.0 release notes](https://newreleases.io/project/github/prowler-cloud/prowler/release/5.18.0), Prowler on GitHub.
+[^18]: [AI Security Posture Management (AI-SPM)](https://www.wiz.io/solutions/ai-spm), Wiz.
+[^19]: [Introducing Cortex Cloud](https://www.paloaltonetworks.com/blog/2025/02/announcing-innovations-cortex-cloud/), Palo Alto Networks blog, 2025.
+[^20]: [Prowler 5.18.0 release notes](https://github.com/prowler-cloud/prowler/releases/tag/5.18.0), Prowler on GitHub.
 [^21]: [Wiz review: the graph-based CNAPP](https://ssojet.com/security-vendors/cnapp/wiz/), SSOJet, 2026.
-[^22]: [Best Cloud Security CNAPP Platforms in 2026](https://cipherssecurity.com/?p=15453), Ciphers Security, August 2026.
-[^23]: [Top 10 CNAPP tools for cloud security management in 2026](https://cloudaware.com/blog/cnapp-tools/), Cloudaware.
+[^22]: [Best Cloud Security CNAPP Platforms in 2026](https://cipherssecurity.com/best-cloud-security-cnapp-platforms-2026/), Ciphers Security, August 2026.
+[^23]: [What is Cloud Security Posture Management (CSPM)](https://learn.microsoft.com/en-us/azure/defender-for-cloud/concept-cloud-security-posture-management), Microsoft Learn.
 [^24]: [Wiz Joins Google: CNAPP Market Consolidation Risks](https://labs.cloudsecurityalliance.org/research/csa-research-note-wiz-google-cnapp-market-consolidation-2026/), Cloud Security Alliance, March 13, 2026.
